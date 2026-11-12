@@ -15,11 +15,13 @@ import { ToastComponent } from './components/toast/toast.component';
 import { LangToggleComponent } from './components/lang-toggle/lang-toggle.component';
 import { AppFooterComponent } from './components/app-footer/app-footer.component';
 import { ClaudeIconComponent } from './shared/ui/claude-icon/claude-icon.component';
+import { GrabadorVideoComponent } from './shared/ui/presentacion-videos/grabador-video.component';
+import { GrabacionVideoService } from './services/grabacion-video.service';
 
 @Component({
     selector: 'app-root',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastComponent, TranslatePipe, LangToggleComponent, AppFooterComponent, ClaudeIconComponent],
+    imports: [RouterOutlet, RouterLink, RouterLinkActive, ToastComponent, TranslatePipe, LangToggleComponent, AppFooterComponent, ClaudeIconComponent, GrabadorVideoComponent],
     templateUrl: './app.component.html',
     styleUrl: './app.component.css'
 })
@@ -27,6 +29,8 @@ export class AppComponent {
   private authService            = inject(AuthSupabaseService);
   private realtimeNotifications  = inject(RealtimeNotificationsService);
   private router                 = inject(Router);
+  /** El grabador de videos vive aquí, no en las páginas: ver la plantilla. */
+  protected grabacion            = inject(GrabacionVideoService);
 
   user      = toSignal(this.authService.user$);
   rolPerfil = toSignal(this.authService.rol$);

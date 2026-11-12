@@ -21,11 +21,12 @@ import { ExpedienteDetalle, ArchivoRow, debeAvanzarEstado, nombreServicio } from
 import { ServicioCompleto } from '../../../data/servicio.repository';
 import { FILE_LIMITS, validateFile } from '../../../shared/validators/file.validator';
 import { CampoExtra, CamposFaltantesComponent, listaEstable } from '../../../shared/ui/campos-faltantes/campos-faltantes.component';
+import { VideoExpedienteComponent } from '../../../shared/ui/presentacion-videos/video-expediente.component';
 
 @Component({
     selector: 'app-admin-to-estimate-edit',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, TranslatePipe, MatterportInfoComponent, AvisoArchivadoComponent, ArchivarExpedienteComponent, BotonArchivarComponent, CamposFaltantesComponent],
+    imports: [FormsModule, TranslatePipe, MatterportInfoComponent, AvisoArchivadoComponent, ArchivarExpedienteComponent, BotonArchivarComponent, CamposFaltantesComponent, VideoExpedienteComponent],
     templateUrl: './edit.component.html',
     styleUrl: './edit.component.css'
 })
@@ -87,6 +88,17 @@ export class AdminToEstimateEditComponent implements OnInit {
 
   estimadores             = signal<PerfilNombre[]>([]);
   estimadorSeleccionadoId = signal<string>('');
+
+  // ── Video de presentación del estimador ────────────────────────────────────
+  // Se gestiona el del estimador *guardado*, no el del select: el enlace se
+  // graba al momento y sólo lo ven el cliente y los constructores si es del
+  // estimador asignado. Cambiar el select no basta hasta guardar.
+  estimadorGuardadoId = signal<string>('');
+  nombreEstimadorGuardado = computed(() => {
+    const e = this.estimadores().find(x => x.id === this.estimadorGuardadoId());
+    return e ? `${e.nombre} ${e.apellido}`.trim() : '';
+  });
+  estimadorSinGuardar = computed(() => this.estimadorSeleccionadoId() !== this.estimadorGuardadoId());
 
   // ── Invitación a constructores ─────────────────────────────────────────────
   constructores        = signal<PerfilInvitable[]>([]);
@@ -168,6 +180,7 @@ export class AdminToEstimateEditComponent implements OnInit {
       }
       this.estimadores.set(lista);
       this.estimadorSeleccionadoId.set(detalle.estimador_id ?? '');
+      this.estimadorGuardadoId.set(detalle.estimador_id ?? '');
 
       if (estimacion) {
         if (estimacion.fecha_visita_real) {
@@ -439,6 +452,8 @@ export class AdminToEstimateEditComponent implements OnInit {
         await this.expedienteService.actualizarEstado(this.expedienteId, 'estimado');
         this.detalle.update(d => d ? { ...d, estado: 'estimado' } : d);
       }
+      // El video pasa a ser el del estimador recién guardado.
+      this.estimadorGuardadoId.set(estimadorId);
       this.hasDraft.set(true);
       this.exitoMsg.set('estimator_form.success_estimation');
       return true;
@@ -482,6 +497,8 @@ export class AdminToEstimateEditComponent implements OnInit {
         }),
         this.expedienteService.asignarEstimador(this.expedienteId, estimadorId),
       ]);
+      // El video pasa a ser el del estimador recién guardado.
+      this.estimadorGuardadoId.set(estimadorId);
       this.hasDraft.set(true);
       this.exitoVisitaMsg.set('estimator_form.success_draft');
     } catch (e: any) {

@@ -7,7 +7,16 @@ import { Subject, firstValueFrom, filter, map, take, timeout, catchError, of } f
 import { toObservable } from '@angular/core/rxjs-interop';
 import { Database, RolUsuario, TablesUpdate } from '../types/supabase';
 
+/** Sesión: lo que tarda Supabase en leer (y, si hace falta, renovar) el token guardado. */
 const AUTH_TIMEOUT_MS = 8_000;
+/**
+ * Rol: llega con la consulta a `perfil`, que va detrás de la renovación del
+ * token (con reintentos si la red falla). En una pestaña nueva o al recargar
+ * puede pasar de 8 s; cortarla antes hacía que los guards tomaran a un
+ * administrador por «sin rol» y lo mandaran a su dashboard. Sólo es un tope
+ * para una petición colgada: la consulta termina siempre (rol o null).
+ */
+const ROL_TIMEOUT_MS = 30_000;
 
 export type PerfilCache = {
   nombre:     string;
@@ -274,7 +283,8 @@ export class AuthSupabaseService {
   // Estado actual de auth, leído de los signals (no de user$/rol$, que
   // pueden ir un ciclo por detrás). Los observables solo sirven de aviso
   // de cambio mientras se espera; el valor siempre sale del signal.
-  // Si no se resuelve en AUTH_TIMEOUT_MS se asume sin sesión / sin rol.
+  // Si no se resuelve en AUTH_TIMEOUT_MS / ROL_TIMEOUT_MS se asume sin
+  // sesión / sin rol.
   // ----------------------------------------------------------
   async esperarUsuario(): Promise<User | null> {
     if (this.initializedSig()) return this.userSig();
@@ -297,7 +307,7 @@ export class AuthSupabaseService {
         map(() => this.rolSig()),
         filter((r): r is RolUsuario | null => r !== undefined),
         take(1),
-        timeout(AUTH_TIMEOUT_MS),
+        timeout(ROL_TIMEOUT_MS),
         catchError(() => of(null)),
       )
     );
@@ -307,7 +317,14 @@ export class AuthSupabaseService {
   // Ruta de inicio según rol del usuario
   // ----------------------------------------------------------
   async getHomeRoute(): Promise<string> {
-    const rol = await this.esperarRol();
+    return this.rutaInicio(await this.esperarRol());
+  }
+
+  /**
+   * Ruta de inicio de un rol ya resuelto. Los guards la usan con el mismo rol
+   * que evaluaron: volver a esperarlo (getHomeRoute) podía devolver otro.
+   */
+  rutaInicio(rol: RolUsuario | null): string {
     if (rol === 'administrador') return '/admin/dashboard';
     if (rol === 'constructor')   return '/builder/dashboard';
     if (rol === 'estimador')     return '/estimator/dashboard';

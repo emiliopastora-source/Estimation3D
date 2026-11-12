@@ -424,6 +424,15 @@
       <app-footer />
     }
     <app-toast />
+
+    <!-- Grabador de videos de presentación: uno para toda la app, fuera de las
+         páginas, para que la grabación siga al navegar por el menú. Se carga
+         la primera vez que alguien pide grabar y se cierra con la sesión. -->
+    @if (user()) {
+      @defer (when grabacion.solicitado()) {
+        <app-grabador-video />
+      }
+    }
   </main>
 
 </div>

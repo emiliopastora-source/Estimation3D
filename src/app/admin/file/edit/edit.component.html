@@ -638,10 +638,11 @@
         <div class="sidebar-sticky d-flex flex-column gap-4">
 
           <!-- ───────────────────────────────────────────────────────
-               TARJETA 4 · CONTRATO (solo lectura)
+               TARJETA 4 · CONTRATO (solo lectura) + video del constructor
           ──────────────────────────────────────────────────────── -->
           <!-- Un contrato por oferta adjudicada. La tarjeta lleva el
-               constructor delante: con varios es lo único que las distingue. -->
+               constructor delante: con varios es lo único que las distingue.
+               Lo único que se edita aquí es su video de presentación. -->
           @if (contratos().length > 0) {
             <div class="detail-card">
               <div class="detail-card__head">
@@ -688,6 +689,20 @@
                       <p class="info-label mt-3">{{ 'dashboard_client.work_description' | translate }}</p>
                       <p class="descripcion-block mb-0">{{ c.descripcion_trabajo }}</p>
                     }
+
+                    <!-- Video con el que el constructor se presenta en el
+                         expediente. No es dato del contrato (que sigue siendo
+                         de solo lectura): cada acción se guarda al momento. -->
+                    <div class="contrato-video">
+                      <p class="info-label d-flex align-items-center mb-2">
+                        <i class="bi bi-camera-video me-1" aria-hidden="true"></i>{{ 'expediente_video.title' | translate }}
+                      </p>
+                      <app-video-expediente [expedienteId]="id"
+                                            [perfilId]="c.constructor_id"
+                                            [admin]="true"
+                                            [nombre]="c.constructor_nombre"
+                                            [explicacion]="false" />
+                    </div>
                   </div>
                   @if (!last) { <hr class="detail-divider my-3" /> }
                 }

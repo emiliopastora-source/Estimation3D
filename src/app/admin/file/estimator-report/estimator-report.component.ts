@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,16 +16,18 @@ import { MatterportService } from '../../../services/matterport.service';
 import { MatterportModelo } from '../../../models/matterport.model';
 import { MatterportInfoComponent } from '../../../shared/ui/matterport-info/matterport-info.component';
 import { CampoExtra, CamposFaltantesComponent, listaEstable } from '../../../shared/ui/campos-faltantes/campos-faltantes.component';
+import { VideoExpedienteComponent } from '../../../shared/ui/presentacion-videos/video-expediente.component';
 
 /**
  * Informe del estimador de un expediente (admin).
  * Extraído de admin/file/edit: contiene el formulario de estimación,
- * los tours 3D, las fotos del sitio y los documentos técnicos.
+ * los tours 3D, las fotos del sitio, los documentos técnicos y el video de
+ * presentación del estimador.
  */
 @Component({
     selector: 'app-admin-file-estimator-report',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, TranslatePipe, MatterportInfoComponent, CamposFaltantesComponent],
+    imports: [FormsModule, TranslatePipe, MatterportInfoComponent, CamposFaltantesComponent, VideoExpedienteComponent],
     templateUrl: './estimator-report.component.html',
     styleUrl: './estimator-report.component.css'
 })
@@ -54,6 +56,18 @@ export class AdminFileEstimatorReportComponent implements OnInit {
   // ── Formulario de estimación ───────────────────────────────────────────────
   estimadores             = signal<PerfilNombre[]>([]);
   estimadorSeleccionadoId = signal<string>('');
+
+  // ── Video de presentación del estimador ────────────────────────────────────
+  // Se gestiona el del estimador *guardado*, no el del select: el enlace se
+  // graba al momento y sólo lo ven el cliente y los constructores si es del
+  // estimador asignado. Cambiar el select no basta hasta guardar el informe.
+  estimadorGuardadoId = signal<string>('');
+  asignadoCargado     = signal(false);
+  nombreEstimadorGuardado = computed(() => {
+    const e = this.estimadores().find(x => x.id === this.estimadorGuardadoId());
+    return e ? `${e.nombre} ${e.apellido}`.trim() : '';
+  });
+  estimadorSinGuardar = computed(() => this.estimadorSeleccionadoId() !== this.estimadorGuardadoId());
 
   fechaVisitaReal     = '';
   horaVisitaReal      = '';
@@ -146,6 +160,7 @@ export class AdminFileEstimatorReportComponent implements OnInit {
     try {
       const detalle = await this.expedienteService.getDetalle(this.expedienteId());
       this.estimadorSeleccionadoId.set(detalle.estimador_id ?? '');
+      this.estimadorGuardadoId.set(detalle.estimador_id ?? '');
 
       // El estimador ya asignado se conserva como opción aunque hoy esté
       // inactivo o tenga otro rol, para no perder la asignación existente.
@@ -155,6 +170,8 @@ export class AdminFileEstimatorReportComponent implements OnInit {
       }
     } catch (e: any) {
       console.error('[AdminFileEstimatorReport] estimador asignado:', e.message);
+    } finally {
+      this.asignadoCargado.set(true);
     }
   }
 
@@ -431,6 +448,8 @@ export class AdminFileEstimatorReportComponent implements OnInit {
       } else {
         await this.expedienteService.reasignarEstimador(this.expedienteId(), estimadorId);
       }
+      // El video pasa a ser el del estimador recién guardado.
+      this.estimadorGuardadoId.set(estimadorId);
       const est = this.estimadores().find(x => x.id === estimadorId);
       if (est) this.estimadorAsignado.emit(`${est.nombre} ${est.apellido}`.trim());
       this.hasEstimacion.set(true);

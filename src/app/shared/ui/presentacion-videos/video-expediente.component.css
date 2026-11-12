@@ -70,6 +70,13 @@
   font-weight: var(--ds-weight-bold);
 }
 
+/* ── Modo administrador: aviso cuando no hay videos para elegir ───────────── */
+.ve-note {
+  margin: 0;
+  font-size: var(--ds-text-sm);
+  color: var(--ds-ink-muted);
+}
+
 /* ── Diálogo: elegir de mis videos ────────────────────────────────────────── */
 .ve-dialog {
   width: min(100% - 2rem, 34rem);

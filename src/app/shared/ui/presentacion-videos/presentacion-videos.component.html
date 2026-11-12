@@ -9,7 +9,8 @@
       </p>
     </div>
     <div class="pv__actions">
-      <button type="button" class="btn btn-outline-primary pv-btn" (click)="nuevaGrabacion()">
+      <button type="button" class="btn btn-outline-primary pv-btn" (click)="nuevaGrabacion()"
+              [disabled]="grabacion.enCurso()">
         <span class="pv-dot" aria-hidden="true"></span>
         {{ 'presentation_videos.actions.new_recording' | translate }}
       </button>
@@ -148,7 +149,6 @@
   }
 </section>
 
-<app-grabador-video (grabado)="alGrabar($event)" />
 
 <app-reproductor-video
   [video]="abierto()"

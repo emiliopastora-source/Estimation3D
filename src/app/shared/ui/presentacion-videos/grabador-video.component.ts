@@ -1,23 +1,14 @@
 import {
   ChangeDetectionStrategy, Component, DestroyRef, ElementRef, NgZone, afterNextRender,
-  computed, inject, output, signal, viewChild,
+  computed, effect, inject, signal, viewChild,
 } from '@angular/core';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastService } from '../../../services/toast.service';
+import { GrabacionVideoService, GrabadorRegistrado } from '../../../services/grabacion-video.service';
 import {
-  DURACION_MAX_MS, ModoGrabacion, SesionGrabacion, abrirCamara, abrirMicro, capturarFotograma,
-  detenerStream, formatoDuracion, pedirPantalla, puedeGrabar, puedeGrabarPantalla,
+  DURACION_MAX_MS, TAMANO_CORTE_BYTES, TAMANO_MAX_BYTES, ModoGrabacion, SesionGrabacion, abrirCamara, abrirMicro, capturarFotograma,
+  detenerStream, formatoDuracion, formatoTamano, pedirPantalla, puedeGrabar, puedeGrabarPantalla,
 } from './grabacion';
-
-/** Lo que el grabador entrega al terminar; el padre lo sube. */
-export interface GrabacionTerminada {
-  blob:       Blob;
-  duracionMs: number;
-  miniatura:  Blob | null;
-  ancho:      number | null;
-  alto:       number | null;
-  modo:       ModoGrabacion;
-}
 
 type Fase = 'cerrado' | 'preparando' | 'cuenta' | 'grabando' | 'guardando';
 
@@ -29,12 +20,18 @@ interface Preferencias {
   camId: string;
   micId: string;
   audioSistema: boolean;
+  /** «Pantalla y cámara»: la imagen de la cámara se ve (y se graba) desde el inicio. */
+  mostrarCamara: boolean;
   tamBurbuja: number;
 }
 
 const PREFS_KEY = 'e3d.grabador';
-const PIP_CAMARA = { width: 280, height: 280 };
 const PIP_BARRA  = { width: 260, height: 64 };
+/**
+ * Con cámara: la imagen cuadrada y, debajo, la franja de los controles (del
+ * alto de PIP_BARRA; en CSS es `--rec-float-barra`), siempre a la vista.
+ */
+const PIP_CAMARA = { width: 280, height: 280 + PIP_BARRA.height };
 const BURBUJA_MIN = 96;
 const BURBUJA_MAX = 480;
 
@@ -43,7 +40,9 @@ interface DocumentPictureInPicture {
 }
 
 function leerPrefs(): Preferencias {
-  const base: Preferencias = { modo: 'pantalla_camara', camId: '', micId: '', audioSistema: true, tamBurbuja: 200 };
+  const base: Preferencias = {
+    modo: 'pantalla_camara', camId: '', micId: '', audioSistema: true, mostrarCamara: true, tamBurbuja: 200,
+  };
   try {
     const guardado = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
     return { ...base, ...guardado };
@@ -82,10 +81,19 @@ function copiarEstilos(origen: Document, destino: Document): void {
  *   descartar.
  * · Burbuja redonda de la cámara sobre la página: se arrastra y cambia de
  *   tamaño con − / + o con la rueda.
- * · Al cambiar de pestaña, cámara y controles pasan a una ventana flotante
- *   (Document Picture-in-Picture), que siempre es rectangular.
+ * · Al empezar, cámara y controles se abren en una ventana flotante (Document
+ *   Picture-in-Picture), siempre encima, también en otras pestañas y
+ *   aplicaciones. La imagen se ve por defecto; «Mostrar mi imagen» del diálogo
+ *   cambia ese defecto, y durante la grabación se oculta o muestra con un botón.
+ *   Si se cierra la ventana, la cámara vuelve a la burbuja de la página y la
+ *   ventana se reabre al cambiar de pestaña (Chrome 120+).
  * · Con la extensión de Chrome (carpeta `extension/`), la burbuja redonda y la
  *   barra se dibujan en cualquier pestaña y no hace falta la ventana flotante.
+ *
+ * Hay uno solo, en el armazón de la app (`AppComponent`): las páginas lo abren
+ * con `GrabacionVideoService.abrir()`. Por eso la grabación sigue al navegar
+ * por el menú, y al terminar el servicio guarda lo grabado aunque la página
+ * que la pidió ya no esté. Sólo se corta al cerrar sesión o la pestaña.
  *
  * Basado en «Capas» (mynhar.github.io/app-grabar-video-com).
  */
@@ -101,13 +109,11 @@ function copiarEstilos(origen: Document, destino: Document): void {
         '(window:resize)': 'colocarBurbuja()',
     }
 })
-export class GrabadorVideoComponent {
+export class GrabadorVideoComponent implements GrabadorRegistrado {
   private readonly zone      = inject(NgZone);
   private readonly toast     = inject(ToastService);
   private readonly translate = inject(TranslateService);
-
-  /** Grabación terminada y no vacía. */
-  readonly grabado = output<GrabacionTerminada>();
+  private readonly servicio  = inject(GrabacionVideoService);
 
   private readonly dialogo   = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
   private readonly descarte  = viewChild.required<ElementRef<HTMLDialogElement>>('descarte');
@@ -131,6 +137,7 @@ export class GrabadorVideoComponent {
   readonly camId        = signal(this.prefs.camId);
   readonly micId        = signal(this.prefs.micId);
   readonly audioSistema = signal(this.prefs.audioSistema);
+  readonly mostrarCamara = signal(this.prefs.mostrarCamara);
 
   // ── Preparación ──────────────────────────────────────────────────────────
   readonly fase      = signal<Fase>('cerrado');
@@ -217,13 +224,19 @@ export class GrabadorVideoComponent {
     afterNextRender(() => {
       document.body.append(this.capa().nativeElement);
       window.postMessage({ source: 'e3d-app', type: 'ping' }, location.origin);
+      this.servicio.registrar(this);
     });
 
+    // Las páginas desactivan «Grabar» mientras hay una grabación abierta.
+    effect(() => this.servicio.enCurso.set(this.fase() !== 'cerrado'));
+
+    // Sólo pasa al cerrar sesión: el grabador vive en el armazón.
     inject(DestroyRef).onDestroy(() => {
       this.sesion?.cancelar();
       this.desmontar(false);
       this.liberarPreparacion();
       this.capa()?.nativeElement.remove();
+      this.servicio.desregistrar(this);
     });
   }
 
@@ -288,6 +301,11 @@ export class GrabadorVideoComponent {
     this.guardarPrefs();
   }
 
+  alternarMostrarCamara(valor: boolean): void {
+    this.mostrarCamara.set(valor);
+    this.guardarPrefs();
+  }
+
   etiquetaDispositivo(d: MediaDeviceInfo, i: number, tipo: 'cam' | 'mic'): string {
     if (d.label) return d.label;
     return this.translate.instant(`presentation_videos.recorder.${tipo}_n`, { n: i + 1 });
@@ -302,7 +320,7 @@ export class GrabadorVideoComponent {
   private guardarPrefs(): void {
     this.prefs = {
       modo: this.modo(), camId: this.camId(), micId: this.micId(),
-      audioSistema: this.audioSistema(), tamBurbuja: this.burbuja().tam,
+      audioSistema: this.audioSistema(), mostrarCamara: this.mostrarCamara(), tamBurbuja: this.burbuja().tam,
     };
     try { localStorage.setItem(PREFS_KEY, JSON.stringify(this.prefs)); } catch { /* modo privado */ }
   }
@@ -419,11 +437,13 @@ export class GrabadorVideoComponent {
     const audioCtx = new AudioContext();
     void audioCtx.resume();
     const pantallaP = modo !== 'camara' ? pedirPantalla(this.audioSistema()) : Promise.resolve(null);
-    // Sin cámara no hay burbuja: la ventana flotante es el único control fuera
-    // de la pestaña, y sólo se puede abrir con este clic. La extensión ya
-    // dibuja sus propios controles.
-    const ventanaP = modo !== 'camara' && !this.streamCam() && !this.hayExtension()
-      ? this.pedirVentana(false)
+    // Los controles flotantes se abren desde el inicio, con la imagen de la
+    // cámara si la hay y se quiere mostrar: así siguen a la vista (y la cámara
+    // sale en el video) aunque se cambie de pestaña o de aplicación. Sólo se
+    // pueden abrir con este clic. La extensión ya dibuja sus propios controles.
+    const conCamara = modo === 'pantalla_camara' && !!this.streamCam() && this.mostrarCamara();
+    const ventanaP = modo !== 'camara' && !this.hayExtension()
+      ? this.pedirVentana(conCamara)
       : Promise.resolve(null);
 
     void this.arrancar(modo, audioCtx, pantallaP, ventanaP);
@@ -464,7 +484,8 @@ export class GrabadorVideoComponent {
     this.dimensiones = null;
     this.tiempoMs.set(0);
     this.pausada.set(false);
-    this.camOculta.set(false);
+    // «Mostrar mi imagen» apagado: empieza oculta y se puede mostrar al grabar.
+    this.camOculta.set(modo === 'pantalla_camara' && !!camara && !this.mostrarCamara());
     this.tituloPrevio = document.title;
     this.colocarBurbuja();
 
@@ -516,6 +537,13 @@ export class GrabadorVideoComponent {
     if (ms >= DURACION_MAX_MS) {
       this.toast.show(this.translate.instant('presentation_videos.recorder.limit_reached', { max: this.maxTexto }), 'info');
       void this.terminar();
+    } else if (s.bytes >= TAMANO_CORTE_BYTES) {
+      // No debería pasar con la tasa elegida; si pasa, se guarda lo grabado
+      // en vez de perderlo al subir un archivo mayor que el bucket.
+      this.toast.show(this.translate.instant('presentation_videos.recorder.size_reached', {
+        max: formatoTamano(TAMANO_MAX_BYTES),
+      }), 'info');
+      void this.terminar();
     }
   }
 
@@ -550,7 +578,7 @@ export class GrabadorVideoComponent {
       return;
     }
     window.focus();
-    this.grabado.emit({
+    void this.servicio.guardar({
       blob, duracionMs, miniatura, modo,
       ancho: dims?.width ?? null,
       alto:  dims?.height ?? null,
@@ -628,8 +656,9 @@ export class GrabadorVideoComponent {
     this.sincExt();
   }
 
+  /** Cerrar o recargar la pestaña corta la grabación y la subida: se pide confirmar. */
   alSalir(e: BeforeUnloadEvent): void {
-    if (this.sesion) e.preventDefault();
+    if (this.sesion || this.servicio.subidas().length) e.preventDefault();
   }
 
   // ── Burbuja de la cámara ─────────────────────────────────────────────────
@@ -789,11 +818,12 @@ export class GrabadorVideoComponent {
     const win = v.win;
     const marcoW = win.outerWidth - win.innerWidth;
     const marcoH = win.outerHeight - win.innerHeight;
+    // Crece la imagen; la franja de los controles mantiene su alto.
     const lado = Math.min(
-      screen.availHeight - marcoH,
-      Math.max(200, Math.max(win.innerWidth, win.innerHeight) + delta),
+      screen.availHeight - marcoH - PIP_BARRA.height,
+      Math.max(200, win.innerWidth + delta),
     );
-    this.redimensionar(win, lado + marcoW, lado + marcoH);
+    this.redimensionar(win, lado + marcoW, lado + PIP_BARRA.height + marcoH);
   }
 
   private redimensionar(win: Window, w: number, h: number): void {

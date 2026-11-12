@@ -1,13 +1,14 @@
 import {
   ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, input, signal, viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgbDropdown, NgbDropdownItem, NgbDropdownMenu, NgbDropdownToggle } from '@ng-bootstrap/ng-bootstrap';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LangService } from '../../../services/lang.service';
 import { PerfilVideoService, VideoError } from '../../../services/perfil-video.service';
 import { ToastService } from '../../../services/toast.service';
+import { GrabacionVideoService } from '../../../services/grabacion-video.service';
 import { DbPerfilVideo } from '../../../types/supabase';
-import { GrabacionTerminada, GrabadorVideoComponent } from './grabador-video.component';
 import { ReproductorVideoComponent } from './reproductor-video.component';
 import {
   TAMANO_MAX_BYTES, TIPOS_VIDEO, formatoDuracion, formatoRelativo, formatoTamano, leerMetadatos, nombreDescarga,
@@ -33,14 +34,16 @@ interface Pendiente { clave: string; titulo: string; }
  * cámara o ambas) o subir varios, y la biblioteca para verlos, buscarlos,
  * ordenarlos, renombrarlos, descargarlos o eliminarlos.
  *
- * Cada acción se guarda al momento, fuera del formulario del perfil.
+ * Cada acción se guarda al momento, fuera del formulario del perfil. Grabar lo
+ * hace el grabador del armazón (`GrabacionVideoService`): la grabación sigue
+ * aunque se navegue a otra página, y lo guardado aparece aquí al volver.
  */
 @Component({
     selector: 'app-presentacion-videos',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         TranslatePipe, NgbDropdown, NgbDropdownToggle, NgbDropdownMenu, NgbDropdownItem,
-        GrabadorVideoComponent, ReproductorVideoComponent,
+        ReproductorVideoComponent,
     ],
     templateUrl: './presentacion-videos.component.html',
     styleUrl: './presentacion-videos.component.css'
@@ -50,6 +53,7 @@ export class PresentacionVideosComponent implements OnInit {
   private readonly toast     = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly lang      = inject(LangService);
+  protected readonly grabacion = inject(GrabacionVideoService);
 
   readonly perfilId = input.required<string>();
   /** Nombre del usuario, para el texto de ayuda. */
@@ -61,7 +65,6 @@ export class PresentacionVideosComponent implements OnInit {
     this.propio() ? 'presentation_videos.hint_self'
       : this.nombre() ? 'presentation_videos.hint_named' : 'presentation_videos.hint');
 
-  private readonly grabador     = viewChild.required(GrabadorVideoComponent);
   private readonly archivoInput = viewChild.required<ElementRef<HTMLInputElement>>('archivoInput');
   private readonly dlgRenombrar = viewChild.required<ElementRef<HTMLDialogElement>>('dlgRenombrar');
   private readonly dlgEliminar  = viewChild.required<ElementRef<HTMLDialogElement>>('dlgEliminar');
@@ -72,7 +75,15 @@ export class PresentacionVideosComponent implements OnInit {
   readonly miniaturas = signal<Record<string, string>>({});
   readonly cargando   = signal(true);
   readonly errorCarga = signal(false);
-  readonly pendientes = signal<Pendiente[]>([]);
+  /** Archivos que se están subiendo desde aquí. */
+  private readonly archivosEnSubida = signal<Pendiente[]>([]);
+  /** Lo que se está subiendo: grabaciones de este perfil (vengan de donde vengan) y archivos. */
+  readonly pendientes = computed<Pendiente[]>(() => [
+    ...this.grabacion.subidas()
+      .filter(s => s.destino.perfilId === this.perfilId())
+      .map(s => ({ clave: s.clave, titulo: s.titulo })),
+    ...this.archivosEnSubida(),
+  ]);
   readonly consulta   = signal('');
   readonly orden      = signal<Orden>(leerOrden());
 
@@ -114,6 +125,16 @@ export class PresentacionVideosComponent implements OnInit {
       : totalTxt;
   });
 
+  constructor() {
+    // Una grabación de este perfil terminó de guardarse (quizá empezó en otra
+    // página): entra en la lista. Si se grabó para la biblioteca, se abre.
+    this.grabacion.guardadas$.pipe(takeUntilDestroyed()).subscribe(g => {
+      if (g.destino.perfilId !== this.perfilId()) return;
+      void this.agregar(g.video);
+      if (!g.destino.expedienteId) this.abierto.set(g.video);
+    });
+  }
+
   ngOnInit(): void {
     void this.cargar();
   }
@@ -150,43 +171,7 @@ export class PresentacionVideosComponent implements OnInit {
   // ── Grabar ───────────────────────────────────────────────────────────────
 
   nuevaGrabacion(): void {
-    void this.grabador().abrir();
-  }
-
-  async alGrabar(g: GrabacionTerminada): Promise<void> {
-    const titulo = this.translate.instant('presentation_videos.default_title', {
-      fecha: new Intl.DateTimeFormat(this.lang.current(), {
-        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-      }).format(new Date()),
-    });
-    const clave = crypto.randomUUID();
-    this.pendientes.update(l => [{ clave, titulo }, ...l]);
-    try {
-      const meta = g.miniatura ? null : await leerMetadatos(g.blob);
-      const video = await this.service.crear({
-        perfilId:   this.perfilId(),
-        titulo,
-        archivo:    g.blob,
-        miniatura:  g.miniatura ?? meta?.miniatura ?? null,
-        duracionMs: g.duracionMs,
-        ancho:      g.ancho,
-        alto:       g.alto,
-        origen:     'grabacion',
-        modo:       g.modo,
-      });
-      await this.agregar(video);
-      this.toast.show(this.translate.instant('presentation_videos.toast.saved'), 'success', 3000);
-      this.abierto.set(video);
-    } catch (e) {
-      // La grabación no se pierde: se descarga en este equipo.
-      this.descargarBlob(g.blob, nombreDescarga(titulo, g.blob.type));
-      this.toast.show(
-        `${this.mensajeError(e)} ${this.translate.instant('presentation_videos.errors.downloaded_copy')}`,
-        'danger', 9000,
-      );
-    } finally {
-      this.pendientes.update(l => l.filter(p => p.clave !== clave));
-    }
+    this.grabacion.abrir({ perfilId: this.perfilId() });
   }
 
   // ── Subir ────────────────────────────────────────────────────────────────
@@ -217,7 +202,7 @@ export class PresentacionVideosComponent implements OnInit {
     }
 
     const clave = crypto.randomUUID();
-    this.pendientes.update(l => [{ clave, titulo }, ...l]);
+    this.archivosEnSubida.update(l => [{ clave, titulo }, ...l]);
     try {
       const meta = await leerMetadatos(archivo);
       const video = await this.service.crear({
@@ -236,12 +221,13 @@ export class PresentacionVideosComponent implements OnInit {
     } catch (e) {
       this.toast.show(this.mensajeError(e), 'danger');
     } finally {
-      this.pendientes.update(l => l.filter(p => p.clave !== clave));
+      this.archivosEnSubida.update(l => l.filter(p => p.clave !== clave));
     }
   }
 
   private async agregar(video: DbPerfilVideo): Promise<void> {
-    this.videos.update(l => [video, ...l]);
+    // Sin duplicar: la lista pudo recargarse mientras se subía.
+    this.videos.update(l => [video, ...l.filter(x => x.id !== video.id)]);
     const urls = await this.service.urlsMiniaturas([video]).catch(() => ({}));
     this.miniaturas.update(m => ({ ...m, ...urls }));
   }
@@ -273,15 +259,6 @@ export class PresentacionVideosComponent implements OnInit {
     } catch {
       this.toast.show(this.translate.instant('presentation_videos.errors.download'), 'danger');
     }
-  }
-
-  private descargarBlob(blob: Blob, nombre: string): void {
-    const url = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement('a'), { href: url, download: nombre });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
 
   // ── Renombrar ────────────────────────────────────────────────────────────

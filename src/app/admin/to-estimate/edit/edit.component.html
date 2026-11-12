@@ -666,6 +666,33 @@
               }
             </div>
 
+            <!-- Video de presentación del estimador guardado (no del select).
+                 Cada acción se graba al momento, sin pasar por los botones. -->
+            <div class="fued-field fued-video">
+              <p class="fued-label">
+                <i class="bi bi-camera-video" aria-hidden="true"></i>{{ 'expediente_video.title' | translate }}
+                <span class="fued-opt">({{ 'common.optional' | translate }})</span>
+              </p>
+              @if (estimadorGuardadoId()) {
+                @if (estimadorSinGuardar()) {
+                  <p class="fued-field-hint fued-video__notice">
+                    <i class="bi bi-info-circle" aria-hidden="true"></i>
+                    {{ 'admin_estimate.video_unsaved_estimator' | translate:{ nombre: nombreEstimadorGuardado() } }}
+                  </p>
+                }
+                <!-- Se rehace al guardar otro estimador: carga su video y sus videos. -->
+                @for (id of [estimadorGuardadoId()]; track id) {
+                  <app-video-expediente [expedienteId]="expedienteId"
+                                        [perfilId]="id"
+                                        [admin]="true"
+                                        [nombre]="nombreEstimadorGuardado()"
+                                        [explicacion]="false" />
+                }
+              } @else {
+                <p class="fued-field-hint">{{ 'admin_estimate.video_need_estimator' | translate }}</p>
+              }
+            </div>
+
             <!-- Fecha + Hora real de visita -->
             <div class="fued-field-row">
               <div class="fued-field">

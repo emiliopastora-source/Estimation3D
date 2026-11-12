@@ -704,6 +704,28 @@
               }
             </div>
 
+            <!-- Video de presentación del constructor elegido. No depende de la
+                 oferta: cada acción se graba al momento, como en la página del
+                 constructor, y el cliente lo ve cuando la oferta está viva. -->
+            <div class="fued-field fued-video">
+              <p class="fued-label mb-0">
+                <i class="bi bi-person-video3" aria-hidden="true"></i>{{ 'expediente_video.title' | translate }}
+                <span class="fued-opt">({{ 'common.optional' | translate }})</span>
+              </p>
+              @if (constructorSeleccionadoId()) {
+                <!-- Se rehace al cambiar de constructor: carga su video y sus videos. -->
+                @for (id of [constructorSeleccionadoId()]; track id) {
+                  <app-video-expediente [expedienteId]="expedienteId"
+                                        [perfilId]="id"
+                                        [admin]="true"
+                                        [nombre]="constructorSeleccionadoNombre"
+                                        [explicacion]="false" />
+                }
+              } @else {
+                <p class="fued-field-hint">{{ 'admin_offer.video_need_constructor' | translate }}</p>
+              }
+            </div>
+
             <!-- Servicios de la oferta (solo con varios en el expediente) -->
             @if (multiServicio()) {
               <div class="fued-field">
@@ -864,40 +886,6 @@
                   {{ 'make_offer.attach' | translate }}
                   <input type="file" accept=".pdf" multiple class="fued-file-input"
                          (change)="onDocumentos($event)" />
-                </label>
-              </div>
-
-              <div class="fued-attach-row">
-                <div class="fued-attach-icon fued-attach-icon--video">
-                  <i class="bi bi-camera-video"></i>
-                </div>
-                <div class="fued-attach-info">
-                  <p class="fued-attach-name">
-                    {{ 'make_offer.video_opt' | translate }}
-                    <span class="fued-opt">({{ 'common.optional' | translate }})</span>
-                  </p>
-                  @if (videoOferta()) {
-                    <p class="fued-attach-status fued-attach-status--new">
-                      <i class="bi bi-check-circle" aria-hidden="true"></i>
-                      <span class="fued-attach-fname" [title]="videoOferta()!.name">{{ videoOferta()!.name }}</span>
-                    </p>
-                  } @else if (videoActual()) {
-                    <p class="fued-attach-status fued-attach-status--saved">
-                      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
-                      <span class="fued-attach-fname" [title]="videoActual()!.nombre_archivo">{{ videoActual()!.nombre_archivo }}</span>
-                      <button class="fued-view-link" type="button"
-                              (click)="verArchivo(videoActual()!)">
-                        {{ 'make_offer.view' | translate }}
-                      </button>
-                    </p>
-                  } @else {
-                    <p class="fued-attach-empty">{{ 'make_offer.no_video' | translate }}</p>
-                  }
-                </div>
-                <label class="fued-btn-upload mb-0 flex-shrink-0">
-                  <i class="bi bi-upload"></i>
-                  {{ (videoActual() && !videoOferta()) ? ('make_offer.replace' | translate) : ('make_offer.attach' | translate) }}
-                  <input type="file" accept="video/*" class="fued-file-input" (change)="onVideo($event)" />
                 </label>
               </div>
             </div>

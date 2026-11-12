@@ -1,8 +1,9 @@
 <div class="ve">
-  @if (editable()) {
-    <p class="ve__hint">{{ 'expediente_video.hint' | translate:{ max: maxTamano } }}</p>
-  } @else {
-    <p class="ve__hint">{{ 'expediente_video.hint_locked' | translate }}</p>
+  @if (explicacion()) {
+    <p class="ve__hint">
+      {{ (admin() ? 'expediente_video.admin.hint' : editable() ? 'expediente_video.hint' : 'expediente_video.hint_locked')
+         | translate:{ max: maxTamano, nombre: nombre() } }}
+    </p>
   }
 
   @if (cargando()) {
@@ -74,15 +75,35 @@
       } @else {
         <div class="ve-empty">
           <i class="bi bi-person-video3" aria-hidden="true"></i>
-          <p>{{ (editable() ? 'expediente_video.empty' : 'expediente_video.empty_locked') | translate }}</p>
+          <p>
+            {{ (admin() ? 'expediente_video.admin.empty' : editable() ? 'expediente_video.empty' : 'expediente_video.empty_locked')
+               | translate:{ nombre: nombre() } }}
+          </p>
         </div>
       }
     }
 
     <!-- ── Agregar o cambiar ──────────────────────────────────────────────── -->
-    @if (editable()) {
+    @if (editable() && admin()) {
+      <!-- El administrador sólo usa los videos que la persona ya tiene. -->
+      @if (otros().length) {
+        <div class="ve-actions" role="group" [attr.aria-label]="'expediente_video.actions_label' | translate">
+          <button type="button" class="btn btn-sm btn-outline-primary ve-btn" (click)="abrirBiblioteca()" [disabled]="ocupado()">
+            <i class="bi bi-collection-play" aria-hidden="true"></i>
+            {{ (actual() ? 'expediente_video.admin.change' : 'expediente_video.admin.choose') | translate }}
+            <span class="ve-count">{{ otros().length }}</span>
+          </button>
+        </div>
+      } @else {
+        <p class="ve-note">
+          {{ (biblioteca().length ? 'expediente_video.admin.no_others' : 'expediente_video.admin.no_library') | translate }}
+        </p>
+      }
+
+    } @else if (editable()) {
       <div class="ve-actions" role="group" [attr.aria-label]="'expediente_video.actions_label' | translate">
-        <button type="button" class="btn btn-sm btn-outline-primary ve-btn" (click)="grabar()" [disabled]="ocupado()">
+        <button type="button" class="btn btn-sm btn-outline-primary ve-btn" (click)="grabar()"
+                [disabled]="ocupado() || grabacion.enCurso()">
           <span class="ve-dot" aria-hidden="true"></span>
           {{ (actual() ? 'expediente_video.record_other' : 'expediente_video.record') | translate }}
         </button>
@@ -106,19 +127,26 @@
 </div>
 
 <!-- ── Elegir de la biblioteca ──────────────────────────────────────────── -->
-<dialog #dlgElegir class="ve-dialog" aria-labelledby="veElegirTitulo" aria-describedby="veElegirTexto"
+<dialog #dlgElegir class="ve-dialog"
+        [attr.aria-labelledby]="uid + '-titulo'" [attr.aria-describedby]="uid + '-texto'"
         (cancel)="ocupado() && $event.preventDefault()">
   <form (submit)="confirmarEleccion($event)">
     <div class="ve-dialog__head">
-      <h2 id="veElegirTitulo" class="ve-dialog__title">{{ 'expediente_video.choose_title' | translate }}</h2>
-      <p id="veElegirTexto" class="ve-dialog__text">{{ 'expediente_video.choose_text' | translate }}</p>
+      <h2 [id]="uid + '-titulo'" class="ve-dialog__title">
+        {{ (admin() ? 'expediente_video.admin.choose_title' : 'expediente_video.choose_title') | translate:{ nombre: nombre() } }}
+      </h2>
+      <p [id]="uid + '-texto'" class="ve-dialog__text">
+        {{ (admin() ? 'expediente_video.admin.choose_text' : 'expediente_video.choose_text') | translate }}
+      </p>
     </div>
 
     <fieldset class="ve-pick" [disabled]="ocupado()">
-      <legend class="visually-hidden">{{ 'expediente_video.choose_title' | translate }}</legend>
+      <legend class="visually-hidden">
+        {{ (admin() ? 'expediente_video.admin.choose_title' : 'expediente_video.choose_title') | translate:{ nombre: nombre() } }}
+      </legend>
       @for (v of otros(); track v.id) {
         <label class="ve-opt" [class.is-selected]="elegido() === v.id">
-          <input type="radio" name="veVideo" class="ve-opt__radio"
+          <input type="radio" [name]="uid + '-video'" class="ve-opt__radio"
                  [value]="v.id" [checked]="elegido() === v.id" (change)="elegido.set(v.id)">
           <span class="ve-opt__thumb" aria-hidden="true">
             @if (miniaturas()[v.id]; as src) {
@@ -151,8 +179,6 @@
     </div>
   </form>
 </dialog>
-
-<app-grabador-video (grabado)="alGrabar($event)" />
 
 <app-reproductor-video
   [video]="abierto()"

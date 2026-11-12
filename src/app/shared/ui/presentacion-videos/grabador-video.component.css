@@ -467,6 +467,8 @@
 /* Oculta en la página; dentro de la ventana flotante ocupa todo el documento. */
 .rec-float { display: none; }
 .rec-float.is-open {
+  /* Alto de la franja de controles: igual que PIP_BARRA en el componente. */
+  --rec-float-barra: 64px;
   position: fixed;
   inset: 0;
   display: block;
@@ -477,9 +479,9 @@
   user-select: none;
 }
 .rec-float__cam { position: absolute; inset: 0; display: none; place-items: center; }
-.rec-float.has-cam .rec-float__cam { display: grid; }
+.rec-float.has-cam .rec-float__cam { display: grid; bottom: var(--rec-float-barra); }
 .rec-float__cam video {
-  width: calc(min(100vw, 100vh) - 12px);
+  width: calc(min(100vw, 100vh - var(--rec-float-barra)) - 12px);
   aspect-ratio: 1;
   object-fit: cover;
   border-radius: var(--ds-radius-circle);
@@ -516,26 +518,21 @@
   padding: 0 var(--ds-space-3);
   white-space: nowrap;
 }
-/* Con cámara, la barra flota abajo y aparece al pasar el ratón. */
+/* Con cámara: la imagen arriba y los controles debajo, siempre a la vista y
+   sin taparla. */
 .rec-float.has-cam .rec-float__bar {
   position: absolute;
-  left: 50%;
-  bottom: 10px;
-  height: auto;
-  padding: 5px 5px 5px var(--ds-space-3);
-  border-radius: var(--ds-radius-xl);
-  background: color-mix(in oklch, var(--ds-dark-surface-deep) 92%, transparent);
-  box-shadow: var(--ds-shadow-lg);
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--rec-float-barra);
 }
-.rec-float.has-cam .rec-float__bar,
+/* El tamaño, sólo al pasar el ratón: es secundario y va sobre la imagen. */
 .rec-float.has-cam .rec-float__size {
   opacity: 0;
   transition: opacity var(--ds-duration-fast) var(--ds-ease-out);
 }
-.rec-float.has-cam:hover .rec-float__bar,
 .rec-float.has-cam:hover .rec-float__size,
-.rec-float.has-cam:focus-within .rec-float__bar,
 .rec-float.has-cam:focus-within .rec-float__size { opacity: 1; }
 .rec-float__count {
   position: fixed;

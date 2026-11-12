@@ -887,10 +887,7 @@
     "approach_placeholder": "Describe your work plan, methodology, and relevant experience…",
     "attachments": "Attachments",
     "pdf_doc": "PDF document",
-    "video_opt": "Video",
     "no_document": "No document",
-    "no_video": "No video",
-    "replace": "Replace",
     "attach": "Attach",
     "view": "View",
     "checklist_price": "Price",
@@ -1654,7 +1651,9 @@
     "contract_note": "The contract is read-only. Manage it from the Contracts section.",
     "contract_prev_state": "When archived:",
     "more_services_one": "+{{n}} service",
-    "more_services_other": "+{{n}} services"
+    "more_services_other": "+{{n}} services",
+    "video_need_estimator": "Assign an estimator and save the report to see and manage their introduction video.",
+    "video_unsaved_estimator": "You changed the estimator. {{nombre}}'s video is managed here until you save the report."
   },
   "estimator_file_list": {
     "title": "My files",
@@ -1711,7 +1710,9 @@
     "delete_confirm": "Are you sure? The draft, all related files will be deleted and the file will return to 'New' status.",
     "delete_confirm_btn": "Yes, delete",
     "deleting": "Deleting…",
-    "delete_blocked": "Cannot delete an estimation in adjudicated or contracted status."
+    "delete_blocked": "Cannot delete an estimation in adjudicated or contracted status.",
+    "video_need_estimator": "Assign an estimator and save the draft to see and manage their introduction video.",
+    "video_unsaved_estimator": "You changed the estimator. {{nombre}}'s video is managed here until you save."
   },
   "admin_invite": {
     "title": "Builder invitations",
@@ -1806,7 +1807,8 @@
     "adjudicar_pdf_parcial": "Contracts generated, but only {{n}} of {{total}} PDFs. Award again to retry.",
     "oferta_archivado": "Archived",
     "status_archivado": "Archived",
-    "delete_blocked_archivado": "An offer cannot be deleted while the file is archived."
+    "delete_blocked_archivado": "An offer cannot be deleted while the file is archived.",
+    "video_need_constructor": "Choose a contractor to see and manage their introduction video."
   },
   "admin_file": {
     "title": "Files",
@@ -2938,7 +2940,7 @@
     "recorder": {
       "title": "New recording",
       "what": "What do you want to record",
-      "screen_hint": "When you start, the browser will ask what to share: the whole screen, a window or a tab.",
+      "screen_hint": "When you start, the browser will ask what to share. Choose the entire screen to record everything you do, even if you switch pages, tabs or apps; with a window or a tab, only that one is recorded.",
       "camera_off": "The camera is off",
       "camera": "Camera",
       "microphone": "Microphone",
@@ -2946,6 +2948,8 @@
       "no_microphone": "No microphone",
       "cam_n": "Camera {{n}}",
       "mic_n": "Microphone {{n}}",
+      "show_me": "Show my camera while recording",
+      "show_me_hint": "It appears in the floating window, next to the controls, and is part of the video. You can hide or show it while recording.",
       "system_audio": "Include the screen or tab audio",
       "system_audio_hint": "If you also record the microphone, both are mixed.",
       "limit": "{{max}} max",
@@ -2964,6 +2968,7 @@
       "start_failed": "The browser couldn't start recording.",
       "recording": "Recording",
       "limit_reached": "The {{max}} limit was reached: the recording has ended.",
+      "size_reached": "The video reached the {{max}} size limit: the recording has ended.",
       "empty": "The recording is empty.",
       "discarded": "Recording discarded",
       "cancelled": "Recording cancelled",
@@ -3015,6 +3020,17 @@
       "attach": "Couldn't add the video to the file.",
       "attach_saved": "The video was saved to your profile but couldn't be added to the file. Pick it from “Choose from my videos”.",
       "remove": "Couldn't remove the video from the file."
+    },
+    "admin": {
+      "hint": "The video {{nombre}} uses to introduce themselves on this file. You can pick one of their videos, swap it for another or remove it; their videos stay in their profile.",
+      "empty": "{{nombre}} doesn't have a video on this file yet.",
+      "choose": "Choose from their videos",
+      "change": "Swap for another",
+      "no_library": "They don't have any introduction videos in their profile yet.",
+      "no_others": "They have no other videos in their profile.",
+      "choose_title": "{{nombre}}'s videos",
+      "choose_text": "The chosen video is linked to this file and stays in their profile.",
+      "removed": "Video removed from the file. It stays in {{nombre}}'s profile."
     }
   },
   "missing_fields": {

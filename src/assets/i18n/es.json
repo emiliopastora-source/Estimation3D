@@ -887,10 +887,7 @@
     "approach_placeholder": "Describe tu plan de trabajo, metodología y experiencia relevante…",
     "attachments": "Adjuntos",
     "pdf_doc": "Documento PDF",
-    "video_opt": "Video",
     "no_document": "Sin documento",
-    "no_video": "Sin video",
-    "replace": "Reemplazar",
     "attach": "Adjuntar",
     "view": "Ver",
     "checklist_price": "Precio",
@@ -1654,7 +1651,9 @@
     "contract_note": "El contrato es de solo lectura. Gestiónalo desde la sección Contratos.",
     "contract_prev_state": "Al archivar:",
     "more_services_one": "+{{n}} servicio",
-    "more_services_other": "+{{n}} servicios"
+    "more_services_other": "+{{n}} servicios",
+    "video_need_estimator": "Asigna un estimador y guarda el informe para ver y gestionar su video de presentación.",
+    "video_unsaved_estimator": "Cambiaste de estimador. Aquí se gestiona el video de {{nombre}} hasta que guardes el informe."
   },
   "estimator_file_list": {
     "title": "Mis expedientes",
@@ -1711,7 +1710,9 @@
     "delete_confirm": "¿Seguro? Se eliminarán el borrador, todos los archivos y se regresará el expediente a estado 'Nuevo'.",
     "delete_confirm_btn": "Sí, eliminar",
     "deleting": "Eliminando…",
-    "delete_blocked": "No se puede eliminar una estimación en estado adjudicado o contratado."
+    "delete_blocked": "No se puede eliminar una estimación en estado adjudicado o contratado.",
+    "video_need_estimator": "Asigna un estimador y guarda el borrador para ver y gestionar su video de presentación.",
+    "video_unsaved_estimator": "Cambiaste de estimador. Aquí se gestiona el video de {{nombre}} hasta que guardes."
   },
   "admin_invite": {
     "title": "Invitación a constructores",
@@ -1806,7 +1807,8 @@
     "adjudicar_pdf_parcial": "Contratos generados, pero sólo {{n}} PDF de {{total}}. Vuelve a adjudicar para reintentarlo.",
     "oferta_archivado": "Archivada",
     "status_archivado": "Archivado",
-    "delete_blocked_archivado": "No se puede eliminar una oferta cuando el expediente está archivado."
+    "delete_blocked_archivado": "No se puede eliminar una oferta cuando el expediente está archivado.",
+    "video_need_constructor": "Elige un constructor para ver y gestionar su video de presentación."
   },
   "admin_file": {
     "title": "Expedientes",
@@ -2938,7 +2940,7 @@
     "recorder": {
       "title": "Nueva grabación",
       "what": "Qué quieres grabar",
-      "screen_hint": "Al empezar, el navegador te pedirá qué compartir: la pantalla completa, una ventana o una pestaña.",
+      "screen_hint": "Al empezar, el navegador te pedirá qué compartir. Elige la pantalla completa para grabar todo lo que hagas, aunque cambies de página, de pestaña o de aplicación; con una ventana o una pestaña, solo se graba esa.",
       "camera_off": "La cámara está apagada",
       "camera": "Cámara",
       "microphone": "Micrófono",
@@ -2946,6 +2948,8 @@
       "no_microphone": "Sin micrófono",
       "cam_n": "Cámara {{n}}",
       "mic_n": "Micrófono {{n}}",
+      "show_me": "Mostrar mi imagen mientras grabo",
+      "show_me_hint": "Se ve en la ventana flotante, junto a los controles, y queda en el video. Puedes ocultarla o mostrarla mientras grabas.",
       "system_audio": "Incluir el audio de la pantalla o pestaña",
       "system_audio_hint": "Si también grabas el micrófono, los dos se mezclan.",
       "limit": "Máximo {{max}}",
@@ -2964,6 +2968,7 @@
       "start_failed": "El navegador no pudo iniciar la grabación.",
       "recording": "Grabando",
       "limit_reached": "Se alcanzó el máximo de {{max}}: la grabación terminó.",
+      "size_reached": "El video llegó al tamaño máximo de {{max}}: la grabación terminó.",
       "empty": "La grabación quedó vacía.",
       "discarded": "Grabación descartada",
       "cancelled": "Grabación cancelada",
@@ -3015,6 +3020,17 @@
       "attach": "No se pudo agregar el video al expediente.",
       "attach_saved": "El video quedó guardado en tu perfil, pero no se pudo agregar al expediente. Elígelo en «Elegir de mis videos».",
       "remove": "No se pudo quitar el video del expediente."
+    },
+    "admin": {
+      "hint": "El video con el que {{nombre}} se presenta en este expediente. Puedes elegir uno de sus videos, cambiarlo por otro o quitarlo; sus videos siguen en su perfil.",
+      "empty": "{{nombre}} todavía no tiene un video en este expediente.",
+      "choose": "Elegir de sus videos",
+      "change": "Cambiar por otro",
+      "no_library": "Aún no tiene videos de presentación en su perfil.",
+      "no_others": "No tiene otros videos en su perfil.",
+      "choose_title": "Videos de {{nombre}}",
+      "choose_text": "El video elegido se enlaza a este expediente y sigue en su perfil.",
+      "removed": "Video quitado del expediente. Sigue en el perfil de {{nombre}}."
     }
   },
   "missing_fields": {

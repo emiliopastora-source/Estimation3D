@@ -480,6 +480,13 @@
 }
 .ct-anterior--item { margin: calc(-1 * var(--ds-space-2)) 0 var(--ds-space-3); }
 
+/* Video del constructor: separado de los datos del contrato, que no se editan. */
+.contrato-video {
+  margin-top: var(--ds-space-4);
+  padding-top: var(--ds-space-3);
+  border-top: 1px dashed var(--ds-border);
+}
+
 .contrato-item__builder {
   font-size: var(--ds-text-sm);
   font-weight: var(--ds-weight-semibold);

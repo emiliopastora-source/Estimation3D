@@ -1498,6 +1498,13 @@
   margin: 0;
 }
 
+/* Video de presentación: va con el constructor; la línea lo separa de los
+   datos de la oferta. */
+.fued-video {
+  padding-bottom: var(--ds-space-4);
+  border-bottom: 1px dashed var(--ds-border);
+}
+
 .fued-input {
   width: 100%;
   padding: var(--ds-space-2) var(--ds-space-3);
@@ -1585,10 +1592,6 @@
   margin-top: var(--ds-space-2);
 }
 
-.fued-attach-row + .fued-attach-row {
-  margin-top: var(--ds-space-2);
-}
-
 /* Documentos: varios adjuntos + zona de arrastre */
 .fued-attach-row--docs {
   border-style: dashed;
@@ -1650,11 +1653,6 @@
 .fued-attach-icon--pdf {
   background: var(--ds-danger-soft);
   color: var(--ds-danger);
-}
-
-.fued-attach-icon--video {
-  background: var(--ds-info-soft);
-  color: var(--ds-info);
 }
 
 .fued-attach-info {

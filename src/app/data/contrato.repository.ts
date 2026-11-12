@@ -19,6 +19,7 @@ export type ContratoClienteView = {
  */
 export type ContratoExpedienteView = ContratoClienteView & {
   oferta_id:          string;
+  constructor_id:     string;
   constructor_nombre: string;
   /** Estado que tenía al archivarse su expediente. NULL si no está archivado. */
   estado_anterior:    string | null;
@@ -72,14 +73,15 @@ export class ContratoRepository {
   async findAllByExpedienteId(expedienteId: string): Promise<ContratoExpedienteView[]> {
     const { data, error } = await this.db
       .from('contrato')
-      .select('id, oferta_id, precio_final, garantia_anos, estado, estado_anterior, generado_en, firmado_en, url_pdf, descripcion_trabajo, constructor:constructor_id ( nombre, apellido )')
+      .select('id, oferta_id, constructor_id, precio_final, garantia_anos, estado, estado_anterior, generado_en, firmado_en, url_pdf, descripcion_trabajo, constructor:constructor_id ( nombre, apellido )')
       .eq('expediente_id', expedienteId)
       .order('generado_en', { ascending: false });
     if (error) throw new Error(error.message);
 
     return (data ?? []).map(row => {
       const r = row as unknown as ContratoClienteView & {
-        oferta_id: string;
+        oferta_id:      string;
+        constructor_id: string;
         constructor: { nombre: string; apellido: string } | null;
       };
       const c = r.constructor;

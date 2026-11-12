@@ -1,15 +1,16 @@
 import {
   ChangeDetectionStrategy, Component, ElementRef, OnInit, computed, inject, input, signal, viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LangService } from '../../../services/lang.service';
 import { PerfilVideoService, VideoError } from '../../../services/perfil-video.service';
 import { ToastService } from '../../../services/toast.service';
+import { GrabacionVideoService } from '../../../services/grabacion-video.service';
 import { DbPerfilVideo } from '../../../types/supabase';
-import { GrabacionTerminada, GrabadorVideoComponent } from './grabador-video.component';
 import { ReproductorVideoComponent } from './reproductor-video.component';
 import {
-  TAMANO_MAX_BYTES, TIPOS_VIDEO, formatoDuracion, formatoRelativo, formatoTamano, leerMetadatos, nombreDescarga,
+  TAMANO_MAX_BYTES, TIPOS_VIDEO, formatoDuracion, formatoRelativo, formatoTamano, leerMetadatos,
 } from './grabacion';
 
 /** Lo que está en marcha; mientras tanto no se aceptan otras acciones. */
@@ -20,6 +21,9 @@ type Tarea = { tipo: 'subiendo'; titulo: string } | { tipo: 'guardando' } | { ti
  * (opcional).
  *
  * Lo graba (pantalla, cámara o ambas), lo sube o elige uno de su biblioteca.
+ * Grabar lo hace el grabador del armazón (`GrabacionVideoService`): sigue
+ * aunque se navegue a otra página y, al terminar, el video queda en el
+ * expediente igual.
  * Lo nuevo se guarda primero en la biblioteca (`perfil_video`) y después se
  * enlaza al expediente (`expediente_video`); quitarlo del expediente no lo
  * borra de la biblioteca. Cada acción se guarda al momento, fuera del
@@ -27,11 +31,15 @@ type Tarea = { tipo: 'subiendo'; titulo: string } | { tipo: 'guardando' } | { ti
  *
  * Con `editable` en falso (p. ej. una oferta que ya no está pendiente) sólo
  * se ve el video que hay, sin acciones.
+ *
+ * Con `admin`, el administrador gestiona el video de otra persona (p. ej. el
+ * del estimador en admin/file/edit): sólo elige, cambia o quita entre los
+ * videos que esa persona ya tiene; no graba ni sube en su nombre.
  */
 @Component({
     selector: 'app-video-expediente',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, GrabadorVideoComponent, ReproductorVideoComponent],
+    imports: [TranslatePipe, ReproductorVideoComponent],
     templateUrl: './video-expediente.component.html',
     styleUrls: ['./video-slot.css', './video-expediente.component.css']
 })
@@ -40,6 +48,7 @@ export class VideoExpedienteComponent implements OnInit {
   private readonly toast     = inject(ToastService);
   private readonly translate = inject(TranslateService);
   private readonly lang      = inject(LangService);
+  protected readonly grabacion = inject(GrabacionVideoService);
 
   readonly expedienteId = input.required<string>();
   /** Quien se presenta (estimador o constructor): dueño de la biblioteca. */
@@ -48,8 +57,24 @@ export class VideoExpedienteComponent implements OnInit {
   readonly numero       = input('');
   /** Falso: sólo se ve el video que hay (sin grabar, subir, elegir ni quitar). */
   readonly editable     = input(true);
+  /**
+   * El administrador gestiona el video de otra persona: sólo con los videos
+   * que ya tiene (sin grabar ni subir) y con textos en tercera persona.
+   */
+  readonly admin        = input(false);
+  /** Nombre de quien se presenta, para los textos del modo `admin`. */
+  readonly nombre       = input('');
+  /** Falso: sin el párrafo que explica qué es el video (columnas estrechas). */
+  readonly explicacion  = input(true);
 
-  private readonly grabador     = viewChild.required(GrabadorVideoComponent);
+  /**
+   * Prefijo de los id del diálogo. Puede haber varios en la misma página (el
+   * del estimador y el de cada constructor en admin/file/edit): con id fijos,
+   * los `aria-labelledby` apuntarían al diálogo de otro.
+   */
+  private static instancias = 0;
+  readonly uid = `ve${++VideoExpedienteComponent.instancias}`;
+
   private readonly archivoInput = viewChild.required<ElementRef<HTMLInputElement>>('archivoInput');
   private readonly dlgElegir    = viewChild.required<ElementRef<HTMLDialogElement>>('dlgElegir');
 
@@ -66,12 +91,24 @@ export class VideoExpedienteComponent implements OnInit {
 
   /** Los de la biblioteca que se pueden poner en lugar del actual. */
   readonly otros = computed(() => this.biblioteca().filter(v => v.id !== this.actual()?.id));
-  readonly ocupado = computed(() => this.tarea() !== null);
+  /** Grabación para este expediente que se está subiendo (pudo empezar en otra página). */
+  private readonly subidaGrabacion = computed(() => this.grabacion.subidas().find(s =>
+    s.destino.expedienteId === this.expedienteId() && s.destino.perfilId === this.perfilId()) ?? null);
+  readonly ocupado = computed(() => this.tarea() !== null || !!this.subidaGrabacion());
   /** Título de lo que se está subiendo (grabación o archivo), si hay. */
   readonly subiendo = computed(() => {
     const t = this.tarea();
-    return t?.tipo === 'subiendo' ? t.titulo : null;
+    return t?.tipo === 'subiendo' ? t.titulo : this.subidaGrabacion()?.titulo ?? null;
   });
+
+  constructor() {
+    // Una grabación de esta persona terminó de guardarse: entra en su
+    // biblioteca y, si se grabó para este expediente, pasa a ser la de aquí.
+    this.grabacion.guardadas$.pipe(takeUntilDestroyed()).subscribe(g => {
+      if (g.destino.perfilId !== this.perfilId()) return;
+      void this.alGuardarGrabacion(g.video, g.enlazado && g.destino.expedienteId === this.expedienteId());
+    });
+  }
 
   ngOnInit(): void {
     void this.cargar();
@@ -109,49 +146,25 @@ export class VideoExpedienteComponent implements OnInit {
   // ── Grabar ───────────────────────────────────────────────────────────────
 
   grabar(): void {
-    if (this.editable() && !this.ocupado()) void this.grabador().abrir();
+    if (!this.editable() || this.admin() || this.ocupado() || this.grabacion.enCurso()) return;
+    this.grabacion.abrir({
+      perfilId:     this.perfilId(),
+      expedienteId: this.expedienteId(),
+      numero:       this.numero() || undefined,
+    });
   }
 
-  async alGrabar(g: GrabacionTerminada): Promise<void> {
-    const titulo = this.numero()
-      ? this.translate.instant('expediente_video.default_title', { numero: this.numero() })
-      : this.translate.instant('presentation_videos.default_title', {
-          fecha: new Intl.DateTimeFormat(this.lang.current(), {
-            day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-          }).format(new Date()),
-        });
-    this.tarea.set({ tipo: 'subiendo', titulo });
-    let video: DbPerfilVideo;
-    try {
-      const meta = g.miniatura ? null : await leerMetadatos(g.blob);
-      video = await this.service.crear({
-        perfilId:   this.perfilId(),
-        titulo,
-        archivo:    g.blob,
-        miniatura:  g.miniatura ?? meta?.miniatura ?? null,
-        duracionMs: g.duracionMs,
-        ancho:      g.ancho,
-        alto:       g.alto,
-        origen:     'grabacion',
-        modo:       g.modo,
-      });
-    } catch (e) {
-      // La grabación no se pierde: se descarga en este equipo.
-      this.tarea.set(null);
-      this.descargarBlob(g.blob, nombreDescarga(titulo, g.blob.type));
-      this.toast.show(
-        `${this.mensajeError(e)} ${this.translate.instant('presentation_videos.errors.downloaded_copy')}`,
-        'danger', 9000,
-      );
-      return;
-    }
-    await this.agregarYUsar(video);
+  private async alGuardarGrabacion(video: DbPerfilVideo, enlazado: boolean): Promise<void> {
+    this.biblioteca.update(l => [video, ...l.filter(x => x.id !== video.id)]);
+    const urls = await this.service.urlsMiniaturas([video]).catch(() => ({}));
+    this.miniaturas.update(m => ({ ...m, ...urls }));
+    if (enlazado) this.actual.set(video);
   }
 
   // ── Subir ────────────────────────────────────────────────────────────────
 
   subir(): void {
-    if (this.editable() && !this.ocupado()) this.archivoInput().nativeElement.click();
+    if (this.editable() && !this.admin() && !this.ocupado()) this.archivoInput().nativeElement.click();
   }
 
   async alElegirArchivo(event: Event): Promise<void> {
@@ -197,7 +210,7 @@ export class VideoExpedienteComponent implements OnInit {
 
   /** Lo recién creado entra en la biblioteca y pasa a ser el del expediente. */
   private async agregarYUsar(video: DbPerfilVideo): Promise<void> {
-    this.biblioteca.update(l => [video, ...l]);
+    this.biblioteca.update(l => [video, ...l.filter(x => x.id !== video.id)]);
     const urls = await this.service.urlsMiniaturas([video]).catch(() => ({}));
     this.miniaturas.update(m => ({ ...m, ...urls }));
     // Ya está en la biblioteca: si falla el enlace, se puede elegir después.
@@ -249,7 +262,10 @@ export class VideoExpedienteComponent implements OnInit {
     try {
       await this.service.quitarDeExpediente(this.expedienteId(), this.perfilId());
       this.actual.set(null);
-      this.toast.show(this.translate.instant('expediente_video.toast.removed'), 'success', 3000);
+      const aviso = this.admin()
+        ? this.translate.instant('expediente_video.admin.removed', { nombre: this.nombre() })
+        : this.translate.instant('expediente_video.toast.removed');
+      this.toast.show(aviso, 'success', 3000);
     } catch (e) {
       console.error('[VideoExpediente] quitar:', e);
       this.toast.show(this.translate.instant('expediente_video.errors.remove'), 'danger');
@@ -269,14 +285,5 @@ export class VideoExpedienteComponent implements OnInit {
   private mensajeError(e: unknown): string {
     const code = e instanceof VideoError ? e.code : 'guardado';
     return this.translate.instant(`presentation_videos.errors.${code}`, { max: this.maxTamano });
-  }
-
-  private descargarBlob(blob: Blob, nombre: string): void {
-    const url = URL.createObjectURL(blob);
-    const a = Object.assign(document.createElement('a'), { href: url, download: nombre });
-    document.body.append(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
   }
 }

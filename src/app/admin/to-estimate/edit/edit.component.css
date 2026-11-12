@@ -581,6 +581,18 @@
 }
 .fued-select { appearance: auto; cursor: pointer; }
 
+/* ── Video de presentación del estimador ──────────────────────────────────── */
+/* Va con el estimador; la línea lo separa de los datos de la visita. */
+.fued-video {
+  padding-bottom: var(--ds-space-4);
+  border-bottom: 1px dashed var(--ds-border);
+}
+.fued-video__notice {
+  display: flex; align-items: flex-start; gap: var(--ds-space-1);
+  margin: 0 0 var(--ds-space-3);
+}
+.fued-video__notice i { margin-top: 2px; }
+
 /* ── Danger zone ──────────────────────────────────────────────────────────── */
 .fued-danger-zone {
   border-top: 1px solid var(--ds-danger-soft);

@@ -6,7 +6,7 @@ import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { FILE_LIMITS, validateFile } from '../../../shared/validators/file.validator';
+import { FILE_LIMITS } from '../../../shared/validators/file.validator';
 import { ExpedienteService } from '../../../services/expediente.service';
 import { ArchivoService } from '../../../services/archivo.service';
 import { OfertaService } from '../../../services/oferta.service';
@@ -25,11 +25,12 @@ import {
   ServicioOpcion, ServicioSelectorComponent, resumirServicios,
 } from '../../../shared/ui/servicio-selector/servicio-selector.component';
 import { CampoExtra, CamposFaltantesComponent, listaEstable } from '../../../shared/ui/campos-faltantes/campos-faltantes.component';
+import { VideoExpedienteComponent } from '../../../shared/ui/presentacion-videos/video-expediente.component';
 
 @Component({
     selector: 'app-admin-offer-edit',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, TranslatePipe, DecimalPipe, OfertaRepartoComponent, ServicioSelectorComponent, AvisoArchivadoComponent, ArchivarExpedienteComponent, BotonArchivarComponent, CamposFaltantesComponent],
+    imports: [FormsModule, TranslatePipe, DecimalPipe, OfertaRepartoComponent, ServicioSelectorComponent, AvisoArchivadoComponent, ArchivarExpedienteComponent, BotonArchivarComponent, CamposFaltantesComponent, VideoExpedienteComponent],
     templateUrl: './edit.component.html',
     styleUrl: './edit.component.css'
 })
@@ -105,11 +106,10 @@ export class AdminOfferEditComponent implements OnInit {
   descripcion                 = '';
 
   // Documentos: varios por oferta. `documentosOferta` son los pendientes de
-  // subir; `documentosActuales`, los ya guardados. El vídeo sigue siendo único.
+  // subir; `documentosActuales`, los ya guardados. La oferta ya no lleva video
+  // adjunto: el constructor se presenta con su video de presentación.
   documentosOferta   = signal<File[]>([]);
   documentosActuales = signal<ArchivoRow[]>([]);
-  videoOferta        = signal<File | null>(null);
-  videoActual        = signal<ArchivoRow | null>(null);
 
   dragDocs      = signal(false);
   eliminandoDoc = signal<string | null>(null);
@@ -429,9 +429,7 @@ export class AdminOfferEditComponent implements OnInit {
     this.fechaInicio  = oferta.fecha_inicio;
     this.descripcion  = oferta.descripcion;
     this.documentosActuales.set(oferta.documentos ?? []);
-    this.videoActual.set(oferta.videos?.length ? oferta.videos[0] : null);
     this.documentosOferta.set([]);
-    this.videoOferta.set(null);
     this.exitoMsg.set('');
     this.errorEnvio.set('');
   }
@@ -448,9 +446,7 @@ export class AdminOfferEditComponent implements OnInit {
     this.fechaInicio  = '';
     this.descripcion  = '';
     this.documentosActuales.set([]);
-    this.videoActual.set(null);
     this.documentosOferta.set([]);
-    this.videoOferta.set(null);
     this.exitoMsg.set('');
     this.errorEnvio.set('');
   }
@@ -521,16 +517,6 @@ export class AdminOfferEditComponent implements OnInit {
     }
   }
 
-  onVideo(event: Event) {
-    const input = event.target as HTMLInputElement;
-    const file  = input.files?.[0] ?? null;
-    input.value = '';
-    if (!file) { this.videoOferta.set(null); return; }
-    const err = validateFile(file, FILE_LIMITS.VIDEO.maxBytes, FILE_LIMITS.VIDEO.types);
-    if (err) { this.errorEnvio.set(err); return; }
-    this.videoOferta.set(file);
-  }
-
   async enviarOferta() {
     this.errorEnvio.set('');
     this.exitoMsg.set('');
@@ -568,7 +554,7 @@ export class AdminOfferEditComponent implements OnInit {
     try {
       if (esNueva) {
         await this.ofertaService.enviar(
-          this.expedienteId, constructorId, form, docs, this.videoOferta(),
+          this.expedienteId, constructorId, form, docs, null,
         );
         this.enviada.set(true);
         this.exitoMsg.set('make_offer.success_sent');
@@ -580,12 +566,12 @@ export class AdminOfferEditComponent implements OnInit {
         }
       } else {
         await this.ofertaService.actualizar(
-          this.ofertaId()!, constructorId, form, this.videoOferta(),
+          this.ofertaId()!, constructorId, form, null,
         );
         if (docs.length) {
           await this.ofertaService.agregarDocumentos(this.ofertaId()!, constructorId, docs);
         }
-        if (docs.length || this.videoOferta()) {
+        if (docs.length) {
           await this.refrescarArchivos(this.ofertaId()!);
         }
         // Sin esto la tarjeta de «Ofertas recibidas» seguía mostrando el precio
@@ -603,9 +589,7 @@ export class AdminOfferEditComponent implements OnInit {
   private async refrescarArchivos(ofertaId: string) {
     const archivos = await this.archivoService.cargarPorOferta(ofertaId);
     this.documentosActuales.set(archivos.documentos);
-    this.videoActual.set(archivos.videos[0] ?? null);
     this.documentosOferta.set([]);
-    this.videoOferta.set(null);
   }
 
   publicUrl(storagePath: string): string {

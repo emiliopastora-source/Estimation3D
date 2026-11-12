@@ -9,15 +9,24 @@
 export type ModoGrabacion = 'pantalla_camara' | 'pantalla' | 'camara';
 export type EstadoSesion  = 'inactiva' | 'grabando' | 'pausada' | 'detenida';
 
-/** Un video de presentación es corto: a los 3 min la grabación se termina sola. */
-export const DURACION_MAX_MS = 3 * 60_000;
+/** Un video de presentación es corto: a los 5 min la grabación se termina sola. */
+export const DURACION_MAX_MS = 5 * 60_000;
 /** Límite del bucket `presentaciones` (y del plan de Supabase). */
 export const TAMANO_MAX_BYTES = 50 * 1024 * 1024;
 /** Formatos que admite el bucket (y que se pueden subir). */
 export const TIPOS_VIDEO: readonly string[] = ['video/webm', 'video/mp4', 'video/quicktime'];
-/** ~2 Mb/s de video + 128 kb/s de audio: 3 min caben de sobra en 50 MB. */
-const BITS_VIDEO = 2_000_000;
-const BITS_AUDIO = 128_000;
+/**
+ * La tasa sale del tamaño y la duración máximos: una grabación completa usa
+ * el 85 % del bucket (≈1,1 Mb/s de video con 5 min) y deja margen para lo que
+ * el navegador se pase de la tasa pedida. Nunca más de 2 Mb/s.
+ */
+const BITS_AUDIO = 96_000;
+const BITS_VIDEO = Math.min(
+  2_000_000,
+  Math.floor((TAMANO_MAX_BYTES * 8 * 0.85) / (DURACION_MAX_MS / 1000)) - BITS_AUDIO,
+);
+/** Red de seguridad: si aun así el archivo crece demasiado, se termina antes. */
+export const TAMANO_CORTE_BYTES = Math.floor(TAMANO_MAX_BYTES * 0.95);
 
 export const puedeGrabar = (): boolean =>
   typeof window !== 'undefined' && 'MediaRecorder' in window && !!navigator.mediaDevices?.getUserMedia;
@@ -81,6 +90,16 @@ export interface ResultadoGrabacion {
   duracionMs: number;
 }
 
+/** Lo que el grabador entrega al terminar; `GrabacionVideoService` lo sube. */
+export interface GrabacionTerminada {
+  blob:       Blob;
+  duracionMs: number;
+  miniatura:  Blob | null;
+  ancho:      number | null;
+  alto:       number | null;
+  modo:       ModoGrabacion;
+}
+
 /**
  * Una grabación en curso. Emite `fin` cuando la fuente de video se corta desde
  * fuera (el usuario pulsa «Dejar de compartir» del navegador, o desenchufa la
@@ -92,6 +111,8 @@ export class SesionGrabacion extends EventTarget {
 
   private recorder: MediaRecorder | null = null;
   private trozos: Blob[] = [];
+  /** Bytes grabados hasta ahora (suma de los trozos). */
+  bytes = 0;
   private acumulado = 0;
   private desde = 0;
 
@@ -132,7 +153,11 @@ export class SesionGrabacion extends EventTarget {
       videoBitsPerSecond: BITS_VIDEO,
       audioBitsPerSecond: BITS_AUDIO,
     });
-    this.recorder.ondataavailable = e => { if (e.data.size) this.trozos.push(e.data); };
+    this.recorder.ondataavailable = e => {
+      if (!e.data.size) return;
+      this.trozos.push(e.data);
+      this.bytes += e.data.size;
+    };
     this.recorder.start(1000);
     this.desde = performance.now();
     this.estado = 'grabando';

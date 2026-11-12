@@ -887,10 +887,7 @@
     "approach_placeholder": "Décrivez votre plan de travail, votre méthodologie et votre expérience pertinente…",
     "attachments": "Pièces jointes",
     "pdf_doc": "Document PDF",
-    "video_opt": "Vidéo",
     "no_document": "Aucun document",
-    "no_video": "Aucune vidéo",
-    "replace": "Remplacer",
     "attach": "Joindre",
     "view": "Voir",
     "checklist_price": "Prix",
@@ -1654,7 +1651,9 @@
     "contract_note": "Le contrat est en lecture seule. Gérez-le depuis la section Contrats.",
     "contract_prev_state": "À l’archivage :",
     "more_services_one": "+{{n}} service",
-    "more_services_other": "+{{n}} services"
+    "more_services_other": "+{{n}} services",
+    "video_need_estimator": "Assignez un estimateur et enregistrez le rapport pour voir et gérer sa vidéo de présentation.",
+    "video_unsaved_estimator": "Vous avez changé d'estimateur. La vidéo de {{nombre}} se gère ici jusqu'à ce que vous enregistriez le rapport."
   },
   "estimator_file_list": {
     "title": "Mes dossiers",
@@ -1711,7 +1710,9 @@
     "delete_confirm": "Êtes-vous sûr ? Le brouillon et tous les fichiers seront supprimés et le dossier reviendra au statut 'Nouveau'.",
     "delete_confirm_btn": "Oui, supprimer",
     "deleting": "Suppression…",
-    "delete_blocked": "Impossible de supprimer une estimation avec le statut adjugé ou contracté."
+    "delete_blocked": "Impossible de supprimer une estimation avec le statut adjugé ou contracté.",
+    "video_need_estimator": "Assignez un estimateur et enregistrez le brouillon pour voir et gérer sa vidéo de présentation.",
+    "video_unsaved_estimator": "Vous avez changé d'estimateur. La vidéo de {{nombre}} se gère ici jusqu'à ce que vous enregistriez."
   },
   "admin_invite": {
     "title": "Invitation aux constructeurs",
@@ -1806,7 +1807,8 @@
     "adjudicar_pdf_parcial": "Contrats générés, mais seulement {{n}} PDF sur {{total}}. Relancez l'adjudication pour réessayer.",
     "oferta_archivado": "Archivée",
     "status_archivado": "Archivé",
-    "delete_blocked_archivado": "Impossible de supprimer une offre lorsque le dossier est archivé."
+    "delete_blocked_archivado": "Impossible de supprimer une offre lorsque le dossier est archivé.",
+    "video_need_constructor": "Choisissez un constructeur pour voir et gérer sa vidéo de présentation."
   },
   "admin_file": {
     "title": "Dossiers",
@@ -2938,7 +2940,7 @@
     "recorder": {
       "title": "Nouvel enregistrement",
       "what": "Que voulez-vous enregistrer",
-      "screen_hint": "Au démarrage, le navigateur vous demandera quoi partager : l'écran entier, une fenêtre ou un onglet.",
+      "screen_hint": "Au démarrage, le navigateur vous demandera quoi partager. Choisissez l'écran entier pour enregistrer tout ce que vous faites, même si vous changez de page, d'onglet ou d'application ; avec une fenêtre ou un onglet, seul celui-ci est enregistré.",
       "camera_off": "La caméra est éteinte",
       "camera": "Caméra",
       "microphone": "Microphone",
@@ -2946,6 +2948,8 @@
       "no_microphone": "Sans microphone",
       "cam_n": "Caméra {{n}}",
       "mic_n": "Microphone {{n}}",
+      "show_me": "Afficher mon image pendant l'enregistrement",
+      "show_me_hint": "Elle apparaît dans la fenêtre flottante, à côté des commandes, et fait partie de la vidéo. Vous pouvez la masquer ou l'afficher pendant l'enregistrement.",
       "system_audio": "Inclure le son de l'écran ou de l'onglet",
       "system_audio_hint": "Si vous enregistrez aussi le microphone, les deux sont mixés.",
       "limit": "{{max}} maximum",
@@ -2964,6 +2968,7 @@
       "start_failed": "Le navigateur n'a pas pu démarrer l'enregistrement.",
       "recording": "Enregistrement",
       "limit_reached": "Le maximum de {{max}} est atteint : l'enregistrement est terminé.",
+      "size_reached": "La vidéo a atteint la taille maximale de {{max}} : l'enregistrement est terminé.",
       "empty": "L'enregistrement est vide.",
       "discarded": "Enregistrement abandonné",
       "cancelled": "Enregistrement annulé",
@@ -3015,6 +3020,17 @@
       "attach": "Impossible d'ajouter la vidéo au dossier.",
       "attach_saved": "La vidéo est enregistrée dans votre profil, mais n'a pas pu être ajoutée au dossier. Choisissez-la dans « Choisir parmi mes vidéos ».",
       "remove": "Impossible de retirer la vidéo du dossier."
+    },
+    "admin": {
+      "hint": "La vidéo avec laquelle {{nombre}} se présente dans ce dossier. Vous pouvez choisir une de ses vidéos, la remplacer par une autre ou la retirer ; ses vidéos restent dans son profil.",
+      "empty": "{{nombre}} n'a pas encore de vidéo dans ce dossier.",
+      "choose": "Choisir parmi ses vidéos",
+      "change": "Remplacer par une autre",
+      "no_library": "Aucune vidéo de présentation dans son profil pour l'instant.",
+      "no_others": "Aucune autre vidéo dans son profil.",
+      "choose_title": "Vidéos de {{nombre}}",
+      "choose_text": "La vidéo choisie est liée à ce dossier et reste dans son profil.",
+      "removed": "Vidéo retirée du dossier. Elle reste dans le profil de {{nombre}}."
     }
   },
   "missing_fields": {
