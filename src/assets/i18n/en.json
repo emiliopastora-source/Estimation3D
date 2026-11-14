@@ -2921,7 +2921,8 @@
     "mode": {
       "pantalla_camara": "Screen and camera",
       "pantalla": "Screen only",
-      "camara": "Camera only"
+      "camara": "Camera only",
+      "sistema": "Record screen"
     },
     "origin": {
       "grabacion": "Recording",
@@ -2988,7 +2989,26 @@
       "pause": "Pause",
       "resume": "Resume",
       "finish": "Finish",
-      "float": "Open floating controls"
+      "float": "Open floating controls",
+      "system": {
+        "intro": "This device's browser doesn't let a page record the screen. Use the device's own recorder: it captures everything you do, here and in any other tab or app, until you stop it.",
+        "step1_ios": "Open Control Center (swipe down from the top-right corner) and tap Screen Recording. Press and hold the button to turn the microphone on.",
+        "step1_android": "Swipe down twice from the top edge and tap Screen record. Choose the entire screen and turn the microphone on if you want your voice in it.",
+        "step1_otra": "Open your device's screen recorder and start recording, with the microphone on if you want your voice in it.",
+        "step2": "Show whatever you need: this app, other tabs, other apps. When you are done, stop the recording from the top bar.",
+        "step3": "Come back here and choose the video. If it is over {{max}}, we shrink it before saving.",
+        "choose": "Choose the recording",
+        "choose_other": "Choose another",
+        "reduce": "Shrink and save",
+        "needs_reduce": "This recording is over the {{max}} limit. We shrink it before saving: it takes as long as the video lasts ({{dur}}) and this screen has to stay open.",
+        "needs_convert": "This format can't be saved as it is. We convert it before saving: it takes as long as the video lasts ({{dur}}) and this screen has to stay open.",
+        "too_long": "It runs past the limit: only the first {{max}} are saved.",
+        "reducing": "Shrinking the video",
+        "reducing_hint": "Keep this screen open. If you leave, it pauses and picks up when you return.",
+        "trimmed": "The first {{max}} of the recording were saved.",
+        "unreadable": "This browser can't read that video.",
+        "failed": "The video couldn't be shrunk. Try a shorter recording, or upload it from a computer."
+      }
     }
   },
   "expediente_video": {

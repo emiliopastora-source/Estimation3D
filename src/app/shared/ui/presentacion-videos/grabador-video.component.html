@@ -1,5 +1,6 @@
 <!-- ── Preparación ─────────────────────────────────────────────────────────── -->
-<dialog #dialogo class="rec-dialog" aria-labelledby="recTitulo" (close)="alCerrarDialogo()">
+<dialog #dialogo class="rec-dialog" aria-labelledby="recTitulo" (close)="alCerrarDialogo()"
+        (cancel)="progreso() !== null && $event.preventDefault()">
   <div class="rec-dialog__head">
     <h2 id="recTitulo" class="rec-dialog__title">{{ 'presentation_videos.recorder.title' | translate }}</h2>
     <button type="button" class="rec-icon-btn" (click)="cerrar()"
@@ -9,21 +10,60 @@
   </div>
 
   <div class="rec-dialog__body">
-    <fieldset class="rec-modes">
+    <fieldset class="rec-modes" [style.--rec-modos]="modos.length" [disabled]="progreso() !== null">
       <legend class="visually-hidden">{{ 'presentation_videos.recorder.what' | translate }}</legend>
       @for (m of modos; track m.valor) {
-        <label class="rec-mode"
-               [class.is-active]="modo() === m.valor"
-               [class.is-disabled]="!pantallaDisponible && m.valor !== 'camara'">
+        <label class="rec-mode" [class.is-active]="modo() === m.valor" [class.is-disabled]="progreso() !== null">
           <input type="radio" name="recModo" class="visually-hidden"
                  [value]="m.valor" [checked]="modo() === m.valor"
-                 [disabled]="!pantallaDisponible && m.valor !== 'camara'"
                  (change)="cambiarModo(m.valor)">
           <i class="bi {{ m.icono }}" aria-hidden="true"></i>
           <span>{{ m.clave | translate }}</span>
         </label>
       }
     </fieldset>
+
+    @if (modo() === 'sistema') {
+      <!-- Tablet y celular: el navegador no captura la pantalla; la graba el
+           dispositivo y aquí se elige (y, si pesa demasiado, se reduce). -->
+      @if (progreso() !== null) {
+        <div class="rec-reduce" role="status" aria-live="polite">
+          <p class="rec-reduce__pct">{{ progreso() }}<span aria-hidden="true">%</span></p>
+          <div class="rec-reduce__track" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+               [attr.aria-valuenow]="progreso()"
+               [attr.aria-label]="'presentation_videos.recorder.system.reducing' | translate">
+            <span [style.transform]="'scaleX(' + (progreso() ?? 0) / 100 + ')'"></span>
+          </div>
+          <p class="rec-reduce__title">{{ 'presentation_videos.recorder.system.reducing' | translate }}</p>
+          <p class="rec-dialog__text">{{ 'presentation_videos.recorder.system.reducing_hint' | translate }}</p>
+        </div>
+      } @else if (elegido(); as e) {
+        <div class="rec-file">
+          <i class="bi bi-film" aria-hidden="true"></i>
+          <div class="rec-file__text">
+            <p class="rec-file__name">{{ e.archivo.name }}</p>
+            <p class="rec-file__meta">{{ e.tamano }}<span aria-hidden="true"> · </span>{{ e.duracion }}</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary" (click)="elegirGrabacion()">
+            {{ 'presentation_videos.recorder.system.choose_other' | translate }}
+          </button>
+        </div>
+        <p class="rec-dialog__text">
+          {{ (e.pesado ? 'presentation_videos.recorder.system.needs_reduce' : 'presentation_videos.recorder.system.needs_convert') | translate:{ max: maxTamano, dur: e.duracion } }}
+        </p>
+        @if (e.largo) {
+          <p class="rec-hint"><i class="bi bi-info-circle" aria-hidden="true"></i>{{ 'presentation_videos.recorder.system.too_long' | translate:{ max: maxTexto } }}</p>
+        }
+      } @else {
+        <p class="rec-dialog__text">{{ 'presentation_videos.recorder.system.intro' | translate }}</p>
+        <ol class="rec-steps">
+          @for (paso of pasos; track paso) {
+            <li>{{ paso | translate:{ max: maxTamano } }}</li>
+          }
+        </ol>
+      }
+      <input #archivoInput type="file" class="d-none" accept="video/*" (change)="alElegirGrabacion($event)">
+    } @else {
 
     <!-- Vista previa: en los modos de pantalla, la cámara se ve como la burbuja
          que aparecerá encima de lo que se grabe. -->
@@ -111,6 +151,8 @@
         <p class="rec-hint"><i class="bi bi-info-circle" aria-hidden="true"></i>{{ a | translate }}</p>
       }
     </div>
+
+    }
   </div>
 
   <div class="rec-dialog__foot">
@@ -119,13 +161,28 @@
       {{ 'presentation_videos.recorder.limit' | translate:{ max: maxTexto } }}
     </span>
     <div class="rec-dialog__actions">
-      <button type="button" class="btn btn-outline-secondary" (click)="cerrar()">
+      <button type="button" class="btn btn-outline-secondary" (click)="progreso() !== null ? cancelarReduccion() : cerrar()">
         {{ 'common.cancel' | translate }}
       </button>
-      <button type="button" class="btn btn-primary" (click)="empezar()" [disabled]="!puedeEmpezar()">
-        <span class="rec-dot" aria-hidden="true"></span>
-        {{ 'presentation_videos.recorder.start' | translate }}
-      </button>
+      @if (modo() !== 'sistema') {
+        <button type="button" class="btn btn-primary" (click)="empezar()" [disabled]="!puedeEmpezar()">
+          <span class="rec-dot" aria-hidden="true"></span>
+          {{ 'presentation_videos.recorder.start' | translate }}
+        </button>
+      } @else if (elegido() && progreso() === null) {
+        <button type="button" class="btn btn-primary" (click)="reducir()">
+          {{ 'presentation_videos.recorder.system.reduce' | translate }}
+        </button>
+      } @else if (progreso() === null) {
+        <button type="button" class="btn btn-primary" (click)="elegirGrabacion()" [disabled]="leyendo()">
+          @if (leyendo()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+          } @else {
+            <i class="bi bi-folder2-open me-1" aria-hidden="true"></i>
+          }
+          {{ 'presentation_videos.recorder.system.choose' | translate }}
+        </button>
+      }
     </div>
   </div>
 </dialog>

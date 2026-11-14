@@ -2921,7 +2921,8 @@
     "mode": {
       "pantalla_camara": "Écran et caméra",
       "pantalla": "Écran seul",
-      "camara": "Caméra seule"
+      "camara": "Caméra seule",
+      "sistema": "Enregistrer l'écran"
     },
     "origin": {
       "grabacion": "Enregistrement",
@@ -2988,7 +2989,26 @@
       "pause": "Pause",
       "resume": "Reprendre",
       "finish": "Terminer",
-      "float": "Ouvrir les commandes flottantes"
+      "float": "Ouvrir les commandes flottantes",
+      "system": {
+        "intro": "Le navigateur de cet appareil ne permet pas à une page d'enregistrer l'écran. Utilisez l'enregistreur de l'appareil : il capture tout ce que vous faites, ici et dans tout autre onglet ou application, jusqu'à ce que vous l'arrêtiez.",
+        "step1_ios": "Ouvrez le Centre de contrôle (balayez depuis le coin supérieur droit) et touchez Enregistrement de l'écran. Maintenez le bouton appuyé pour activer le micro.",
+        "step1_android": "Balayez deux fois depuis le bord supérieur et touchez Enregistrer l'écran. Choisissez l'écran entier et activez le micro si vous voulez qu'on entende votre voix.",
+        "step1_otra": "Ouvrez l'enregistreur d'écran de votre appareil et lancez l'enregistrement, micro activé si vous voulez qu'on entende votre voix.",
+        "step2": "Montrez ce qu'il vous faut : cette application, d'autres onglets, d'autres applications. Une fois terminé, arrêtez l'enregistrement depuis la barre supérieure.",
+        "step3": "Revenez ici et choisissez la vidéo. Si elle dépasse {{max}}, nous la réduisons avant de l'enregistrer.",
+        "choose": "Choisir l'enregistrement",
+        "choose_other": "En choisir un autre",
+        "reduce": "Réduire et enregistrer",
+        "needs_reduce": "Cet enregistrement dépasse le maximum de {{max}}. Nous le réduisons avant de l'enregistrer : cela prend la durée de la vidéo ({{dur}}) et cet écran doit rester ouvert.",
+        "needs_convert": "Ce format ne peut pas être enregistré tel quel. Nous le convertissons avant de l'enregistrer : cela prend la durée de la vidéo ({{dur}}) et cet écran doit rester ouvert.",
+        "too_long": "Il dépasse la durée maximale : seul le début ({{max}}) est conservé.",
+        "reducing": "Réduction de la vidéo",
+        "reducing_hint": "Laissez cet écran ouvert. Si vous le quittez, la réduction se met en pause et reprend à votre retour.",
+        "trimmed": "Seul le début ({{max}}) de l'enregistrement a été conservé.",
+        "unreadable": "Ce navigateur ne peut pas lire cette vidéo.",
+        "failed": "La vidéo n'a pas pu être réduite. Essayez un enregistrement plus court, ou envoyez-la depuis un ordinateur."
+      }
     }
   },
   "expediente_video": {

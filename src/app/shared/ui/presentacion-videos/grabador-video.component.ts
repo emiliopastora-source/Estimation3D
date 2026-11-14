@@ -6,9 +6,29 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ToastService } from '../../../services/toast.service';
 import { GrabacionVideoService, GrabadorRegistrado } from '../../../services/grabacion-video.service';
 import {
-  DURACION_MAX_MS, TAMANO_CORTE_BYTES, TAMANO_MAX_BYTES, ModoGrabacion, SesionGrabacion, abrirCamara, abrirMicro, capturarFotograma,
-  detenerStream, formatoDuracion, formatoTamano, pedirPantalla, puedeGrabar, puedeGrabarPantalla,
+  DURACION_MAX_MS, TAMANO_CORTE_BYTES, TAMANO_MAX_BYTES, MetadatosVideo, ModoGrabacion, SesionGrabacion, abrirCamara, abrirMicro,
+  capturarFotograma, comprimirVideo, detenerStream, formatoDuracion, formatoTamano, leerMetadatos, necesitaCompresion, pedirPantalla,
+  plataformaMovil, puedeGrabar, puedeGrabarPantalla,
 } from './grabacion';
+
+/**
+ * Lo que se elige en el diálogo. «sistema» sólo existe donde el navegador no
+ * deja capturar la pantalla (tablet, celular): se graba con la grabadora del
+ * dispositivo y se elige el archivo.
+ */
+type ModoUi = ModoGrabacion | 'sistema';
+
+/** Grabación del dispositivo ya elegida, a la espera de reducirse. */
+interface ArchivoElegido {
+  archivo: File;
+  meta:    MetadatosVideo;
+  tamano:  string;
+  duracion: string;
+  /** Pesa más que el bucket (si no, lo que no vale es el formato). */
+  pesado:  boolean;
+  /** Dura más que el máximo: sólo se guardará el principio. */
+  largo:   boolean;
+}
 
 type Fase = 'cerrado' | 'preparando' | 'cuenta' | 'grabando' | 'guardando';
 
@@ -16,7 +36,7 @@ type Fase = 'cerrado' | 'preparando' | 'cuenta' | 'grabando' | 'guardando';
 type Ventana = { tipo: 'doc'; win: Window } | { tipo: 'video' };
 
 interface Preferencias {
-  modo: ModoGrabacion;
+  modo: ModoUi;
   camId: string;
   micId: string;
   audioSistema: boolean;
@@ -89,6 +109,10 @@ function copiarEstilos(origen: Document, destino: Document): void {
  *   ventana se reabre al cambiar de pestaña (Chrome 120+).
  * · Con la extensión de Chrome (carpeta `extension/`), la burbuja redonda y la
  *   barra se dibujan en cualquier pestaña y no hace falta la ventana flotante.
+ * · En tablet y celular el navegador no deja capturar la pantalla: el diálogo
+ *   guía a grabar con la grabadora del dispositivo (que sí graba todo, en
+ *   cualquier pestaña o aplicación) y a elegir el archivo, que se reduce aquí
+ *   si no cabe en el bucket.
  *
  * Hay uno solo, en el armazón de la app (`AppComponent`): las páginas lo abren
  * con `GrabacionVideoService.abrir()`. Por eso la grabación sigue al navegar
@@ -121,19 +145,33 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
   private readonly flotanteEl= viewChild.required<ElementRef<HTMLDivElement>>('contenidoFlotante');
   private readonly pipFuente = viewChild.required<ElementRef<HTMLVideoElement>>('pipFuente');
   private readonly medidor   = viewChild<ElementRef<HTMLSpanElement>>('medidor');
+  private readonly archivoInput = viewChild.required<ElementRef<HTMLInputElement>>('archivoInput');
 
   readonly maxTexto = formatoDuracion(DURACION_MAX_MS);
+  readonly maxTamano = formatoTamano(TAMANO_MAX_BYTES);
   readonly pantallaDisponible = puedeGrabarPantalla();
 
-  readonly modos: { valor: ModoGrabacion; clave: string; icono: string }[] = [
-    { valor: 'pantalla_camara', clave: 'presentation_videos.mode.pantalla_camara', icono: 'bi-person-video3' },
-    { valor: 'pantalla',        clave: 'presentation_videos.mode.pantalla',        icono: 'bi-display' },
-    { valor: 'camara',          clave: 'presentation_videos.mode.camara',          icono: 'bi-camera-video' },
+  readonly modos: { valor: ModoUi; clave: string; icono: string }[] = this.pantallaDisponible
+    ? [
+        { valor: 'pantalla_camara', clave: 'presentation_videos.mode.pantalla_camara', icono: 'bi-person-video3' },
+        { valor: 'pantalla',        clave: 'presentation_videos.mode.pantalla',        icono: 'bi-display' },
+        { valor: 'camara',          clave: 'presentation_videos.mode.camara',          icono: 'bi-camera-video' },
+      ]
+    : [
+        { valor: 'sistema',         clave: 'presentation_videos.mode.sistema',         icono: 'bi-record-circle' },
+        { valor: 'camara',          clave: 'presentation_videos.mode.camara',          icono: 'bi-camera-video' },
+      ];
+
+  /** Pasos de la guía, con el primero escrito para el dispositivo. */
+  readonly pasos = [
+    `presentation_videos.recorder.system.step1_${plataformaMovil()}`,
+    'presentation_videos.recorder.system.step2',
+    'presentation_videos.recorder.system.step3',
   ];
 
   // ── Preferencias (sólo comodidad de este navegador) ──────────────────────
   private prefs = leerPrefs();
-  readonly modo         = signal<ModoGrabacion>(this.prefs.modo);
+  readonly modo         = signal<ModoUi>(this.prefs.modo);
   readonly camId        = signal(this.prefs.camId);
   readonly micId        = signal(this.prefs.micId);
   readonly audioSistema = signal(this.prefs.audioSistema);
@@ -148,6 +186,14 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
   readonly errorCam  = signal<string | null>(null);
   readonly errorMic  = signal<string | null>(null);
 
+  // ── Grabación del dispositivo (modo «sistema») ───────────────────────────
+  /** Leyendo el archivo recién elegido. */
+  readonly leyendo  = signal(false);
+  readonly elegido  = signal<ArchivoElegido | null>(null);
+  /** Porcentaje de la reducción en curso; `null` si no hay ninguna. */
+  readonly progreso = signal<number | null>(null);
+  private reduccion: AbortController | null = null;
+
   /** Valor mostrado en cada select: el dispositivo abierto, el preferido o «ninguno». */
   readonly camSeleccion = computed(() => this.seleccion(this.camaras(), this.streamCam(), this.camId()));
   readonly micSeleccion = computed(() => this.seleccion(this.micros(), this.streamMic(), this.micId()));
@@ -155,7 +201,7 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
   readonly avisos = computed<string[]>(() => {
     const modo = this.modo();
     const lista: string[] = [];
-    if (!this.pantallaDisponible) lista.push('presentation_videos.recorder.screen_unsupported');
+    if (modo === 'sistema') return lista;
     const ec = this.errorCam();
     if (modo !== 'pantalla' && ec) lista.push(`presentation_videos.recorder.cam_${ec}`);
     const em = this.errorMic();
@@ -167,7 +213,7 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
   });
 
   readonly puedeEmpezar = computed(() =>
-    this.fase() === 'preparando' && (this.modo() !== 'camara' || !!this.streamCam()));
+    this.fase() === 'preparando' && this.modo() !== 'sistema' && (this.modo() !== 'camara' || !!this.streamCam()));
 
   // ── Grabación ────────────────────────────────────────────────────────────
   private sesion: SesionGrabacion | null = null;
@@ -248,7 +294,8 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
       this.toast.show(this.translate.instant('presentation_videos.recorder.unsupported'), 'danger');
       return;
     }
-    if (!this.pantallaDisponible) this.modo.set('camara');
+    // Las preferencias pueden venir de otro navegador o de antes de este modo.
+    if (!this.modos.some(m => m.valor === this.modo())) this.modo.set(this.modos[0].valor);
     this.fase.set('preparando');
     this.dialogo().nativeElement.showModal();
 
@@ -271,6 +318,9 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
   alCerrarDialogo(): void {
     this.quitarDevicechange?.();
     this.quitarDevicechange = null;
+    this.reduccion?.abort();
+    this.elegido.set(null);
+    this.leyendo.set(false);
     if (this.fase() !== 'preparando') return;
     this.liberarPreparacion();
     this.fase.set('cerrado');
@@ -278,7 +328,9 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
 
   // ── Preparación ──────────────────────────────────────────────────────────
 
-  cambiarModo(modo: ModoGrabacion): void {
+  cambiarModo(modo: ModoUi): void {
+    if (this.progreso() !== null) return;
+    this.elegido.set(null);
     this.modo.set(modo);
     this.guardarPrefs();
     void this.sincronizarDispositivos();
@@ -326,8 +378,9 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
   }
 
   private async sincronizarDispositivos(): Promise<void> {
-    const quiereCam = this.modo() !== 'pantalla' && this.camId() !== 'none';
-    const quiereMic = this.micId() !== 'none';
+    const modo = this.modo();
+    const quiereCam = (modo === 'camara' || modo === 'pantalla_camara') && this.camId() !== 'none';
+    const quiereMic = modo !== 'sistema' && this.micId() !== 'none';
     await Promise.all([
       quiereCam ? this.asegurar('cam') : this.soltar('cam'),
       quiereMic ? this.asegurar('mic') : this.soltar('mic'),
@@ -423,6 +476,91 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
     this.pararMedidor = null;
   }
 
+  // ── Grabación del dispositivo ────────────────────────────────────────────
+
+  elegirGrabacion(): void {
+    this.archivoInput().nativeElement.click();
+  }
+
+  /** El archivo que cabe en el bucket se guarda ya; el que no, pide reducirse. */
+  async alElegirGrabacion(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    input.value = '';
+    if (!archivo || this.leyendo() || this.progreso() !== null) return;
+
+    this.leyendo.set(true);
+    const meta = await leerMetadatos(archivo);
+    if (!this.leyendo()) return;            // el diálogo se cerró mientras tanto
+    this.leyendo.set(false);
+
+    if (!meta.ancho || !meta.duracionMs) {
+      this.toast.show(this.translate.instant('presentation_videos.recorder.system.unreadable'), 'danger');
+      return;
+    }
+    if (!necesitaCompresion(archivo)) {
+      this.entregar({ blob: archivo, duracionMs: meta.duracionMs, miniatura: meta.miniatura, ancho: meta.ancho, alto: meta.alto });
+      return;
+    }
+    this.elegido.set({
+      archivo, meta,
+      tamano:   formatoTamano(archivo.size),
+      pesado:   archivo.size > TAMANO_MAX_BYTES,
+      duracion: formatoDuracion(Math.min(meta.duracionMs, DURACION_MAX_MS)),
+      largo:    meta.duracionMs > DURACION_MAX_MS + 500,
+    });
+  }
+
+  /**
+   * Clic en «Reducir y guardar». `comprimirVideo` arranca de forma síncrona,
+   * con la activación de este clic: en iOS no puede reproducir el video con
+   * sonido sin ella.
+   */
+  async reducir(): Promise<void> {
+    const e = this.elegido();
+    if (!e || this.progreso() !== null) return;
+
+    const control = this.reduccion = new AbortController();
+    this.progreso.set(0);
+    let ultimo = 0;
+    // Fuera de Angular: el avance llega en cada fotograma.
+    const tarea = this.zone.runOutsideAngular(() => comprimirVideo(e.archivo, fraccion => {
+      const pct = Math.floor(fraccion * 100);
+      if (pct === ultimo) return;
+      ultimo = pct;
+      this.zone.run(() => this.progreso.set(pct));
+    }, control.signal, e.meta.duracionMs));
+    // La pantalla no se apaga a mitad: la reducción dura lo que dura el video.
+    const despierta = await (navigator as Navigator & { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } })
+      .wakeLock?.request('screen').catch(() => null);
+
+    try {
+      const r = await tarea;
+      if (r.recortado) {
+        this.toast.show(this.translate.instant('presentation_videos.recorder.system.trimmed', { max: this.maxTexto }), 'info');
+      }
+      this.entregar({ blob: r.blob, duracionMs: r.duracionMs, miniatura: e.meta.miniatura, ancho: r.ancho, alto: r.alto });
+    } catch (err) {
+      if ((err as DOMException).name !== 'AbortError') {
+        console.error('[GrabadorVideo] reducir:', err);
+        this.toast.show(this.translate.instant('presentation_videos.recorder.system.failed'), 'danger', 8000);
+      }
+    } finally {
+      void despierta?.release().catch(() => undefined);
+      if (this.reduccion === control) this.reduccion = null;
+      this.progreso.set(null);
+    }
+  }
+
+  cancelarReduccion(): void {
+    this.reduccion?.abort();
+  }
+
+  private entregar(g: { blob: Blob; duracionMs: number; miniatura: Blob | null; ancho: number | null; alto: number | null }): void {
+    this.cerrar();
+    void this.servicio.guardar({ ...g, modo: 'pantalla' });
+  }
+
   // ── Inicio ───────────────────────────────────────────────────────────────
 
   /**
@@ -432,7 +570,7 @@ export class GrabadorVideoComponent implements GrabadorRegistrado {
    */
   empezar(): void {
     const modo = this.modo();
-    if (!this.puedeEmpezar()) return;
+    if (modo === 'sistema' || !this.puedeEmpezar()) return;
 
     const audioCtx = new AudioContext();
     void audioCtx.resume();

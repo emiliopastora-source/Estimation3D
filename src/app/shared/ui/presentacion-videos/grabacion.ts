@@ -304,6 +304,176 @@ export function leerMetadatos(blob: Blob): Promise<MetadatosVideo> {
   });
 }
 
+// ── Grabación hecha con la grabadora del dispositivo ─────────────────────────
+//
+// En tablet y celular el navegador no deja capturar la pantalla (no hay
+// `getDisplayMedia`): se graba con la grabadora del sistema y se elige el
+// archivo. Esos videos pesan mucho más que el bucket, así que se vuelven a
+// codificar aquí antes de subirlos.
+
+export type PlataformaMovil = 'ios' | 'android' | 'otra';
+
+export function plataformaMovil(): PlataformaMovil {
+  if (typeof navigator === 'undefined') return 'otra';
+  const ua = navigator.userAgent;
+  // iPadOS se presenta como Mac: se distingue por la pantalla táctil.
+  if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+  return /Android/.test(ua) ? 'android' : 'otra';
+}
+
+/** Un archivo se guarda tal cual sólo si el bucket lo admite. */
+export const necesitaCompresion = (archivo: Blob): boolean =>
+  archivo.size > TAMANO_MAX_BYTES || !TIPOS_VIDEO.includes(archivo.type.split(';')[0].trim().toLowerCase());
+
+/** Lado mayor del video comprimido. */
+const LADO_MAX = 1280;
+const BITS_VIDEO_TOPE = 2_500_000;
+
+export interface ResultadoCompresion {
+  blob: Blob;
+  duracionMs: number;
+  ancho: number;
+  alto: number;
+  /** El original duraba más que `DURACION_MAX_MS`: sólo quedó el principio. */
+  recortado: boolean;
+}
+
+/**
+ * Vuelve a codificar un video para que quepa en el bucket: lo reproduce, pinta
+ * cada fotograma en un canvas (a 1280 px como mucho) y graba el canvas con el
+ * audio original. Tarda lo que dura el video: MediaRecorder graba en tiempo
+ * real. Se queda con los primeros `DURACION_MAX_MS`.
+ *
+ * Hay que llamarla de forma síncrona dentro de un clic: reproducir un video
+ * con sonido y arrancar el AudioContext exigen activación del usuario (iOS).
+ * Si la página pasa a segundo plano el navegador pausa el video; la grabación
+ * se pausa con él y sigue al volver.
+ */
+export async function comprimirVideo(
+  archivo: Blob, alProgreso: (fraccion: number) => void, senal: AbortSignal, duracionMs = 0,
+): Promise<ResultadoCompresion> {
+  const url = URL.createObjectURL(archivo);
+  const video = document.createElement('video');
+  const audioCtx = new AudioContext();
+  let recorder: MediaRecorder | null = null;
+  let stream: MediaStream | null = null;
+  let alVolver: (() => void) | null = null;
+
+  video.playsInline = true;
+  video.preload = 'auto';
+  // En el DOM pero invisible: fuera de él Safari no siempre decodifica.
+  video.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.append(video);
+  video.src = url;
+
+  // Con la activación del clic todavía viva.
+  void audioCtx.resume();
+  const arranque = video.play();
+
+  try {
+    await arranque;
+    video.pause();
+    if (senal.aborted) throw new DOMException('Cancelado', 'AbortError');
+    // Algunos WebM no traen la duración en la cabecera: vale la ya medida.
+    const total = Number.isFinite(video.duration) ? video.duration : duracionMs / 1000;
+    if (!video.videoWidth || !total) throw new Error('video ilegible');
+
+    const escala = Math.min(1, LADO_MAX / Math.max(video.videoWidth, video.videoHeight));
+    // Dimensiones pares: los codificadores H.264 no admiten impares.
+    const ancho = Math.max(2, Math.round((video.videoWidth * escala) / 2) * 2);
+    const alto  = Math.max(2, Math.round((video.videoHeight * escala) / 2) * 2);
+    const canvas = document.createElement('canvas');
+    canvas.width = ancho;
+    canvas.height = alto;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) throw new Error('sin canvas');
+
+    const pistas = canvas.captureStream(30).getVideoTracks();
+    try {
+      // El audio va sólo a la grabación: no suena por los altavoces.
+      const destino = audioCtx.createMediaStreamDestination();
+      audioCtx.createMediaElementSource(video).connect(destino);
+      pistas.push(...destino.stream.getAudioTracks());
+    } catch { /* sin audio: se graba sólo la imagen */ }
+    stream = new MediaStream(pistas);
+
+    const limiteS = Math.min(total, DURACION_MAX_MS / 1000);
+    const recortado = total > limiteS + 0.5;
+    const mimeType = elegirMime();
+    const grabador = recorder = new MediaRecorder(stream, {
+      ...(mimeType && { mimeType }),
+      videoBitsPerSecond: Math.max(300_000, Math.min(
+        BITS_VIDEO_TOPE, Math.floor((TAMANO_MAX_BYTES * 8 * 0.85) / Math.max(1, limiteS)) - BITS_AUDIO,
+      )),
+      audioBitsPerSecond: BITS_AUDIO,
+    });
+    const trozos: Blob[] = [];
+    grabador.ondataavailable = e => { if (e.data.size) trozos.push(e.data); };
+
+    await new Promise<void>((resolve, reject) => {
+      video.onseeked = () => resolve();
+      video.onerror = () => reject(new Error('video ilegible'));
+      video.currentTime = 0;
+    });
+    ctx.drawImage(video, 0, 0, ancho, alto);
+
+    return await new Promise<ResultadoCompresion>((resolve, reject) => {
+      let cerrado = false;
+      const terminar = () => {
+        if (cerrado) return;
+        cerrado = true;
+        video.pause();
+        if (grabador.state !== 'inactive') grabador.stop();
+      };
+      grabador.onstop = () => {
+        if (senal.aborted) { reject(new DOMException('Cancelado', 'AbortError')); return; }
+        alProgreso(1);
+        resolve({
+          blob: new Blob(trozos, { type: grabador.mimeType || 'video/webm' }),
+          duracionMs: Math.round(limiteS * 1000),
+          ancho, alto, recortado,
+        });
+      };
+      grabador.onerror = () => { cerrado = true; reject(new Error('no se pudo codificar')); };
+      senal.addEventListener('abort', terminar, { once: true });
+
+      const conFotogramas = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
+      const pintar = () => {
+        if (cerrado) return;
+        ctx.drawImage(video, 0, 0, ancho, alto);
+        alProgreso(Math.min(1, video.currentTime / limiteS));
+        if (video.currentTime >= limiteS) { terminar(); return; }
+        if (conFotogramas.requestVideoFrameCallback) conFotogramas.requestVideoFrameCallback(pintar);
+        else requestAnimationFrame(pintar);
+      };
+
+      video.onended = terminar;
+      video.onerror = () => { cerrado = true; if (grabador.state !== 'inactive') grabador.stop(); reject(new Error('video ilegible')); };
+      // Pausa ajena (la página pasó a segundo plano): no se graba tiempo muerto.
+      video.onpause = () => { if (!cerrado && grabador.state === 'recording') grabador.pause(); };
+      video.onplaying = () => { if (!cerrado && grabador.state === 'paused') grabador.resume(); };
+      alVolver = () => {
+        if (!cerrado && !document.hidden && video.paused) void video.play().catch(() => undefined);
+      };
+      document.addEventListener('visibilitychange', alVolver);
+
+      grabador.start(1000);
+      video.play().then(pintar, reject);
+    });
+  } finally {
+    if (alVolver) document.removeEventListener('visibilitychange', alVolver);
+    video.onended = video.onerror = video.onpause = video.onplaying = video.onseeked = null;
+    if (recorder && recorder.state !== 'inactive') { recorder.onstop = null; recorder.stop(); }
+    detenerStream(stream);
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    video.remove();
+    URL.revokeObjectURL(url);
+    if (audioCtx.state !== 'closed') void audioCtx.close();
+  }
+}
+
 // ── Formato ───────────────────────────────────────────────────────────────────
 
 export function formatoDuracion(ms: number): string {

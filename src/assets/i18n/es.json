@@ -2921,7 +2921,8 @@
     "mode": {
       "pantalla_camara": "Pantalla y cámara",
       "pantalla": "Solo pantalla",
-      "camara": "Solo cámara"
+      "camara": "Solo cámara",
+      "sistema": "Grabar pantalla"
     },
     "origin": {
       "grabacion": "Grabación",
@@ -2988,7 +2989,26 @@
       "pause": "Pausar",
       "resume": "Reanudar",
       "finish": "Terminar",
-      "float": "Abrir controles flotantes"
+      "float": "Abrir controles flotantes",
+      "system": {
+        "intro": "El navegador de este dispositivo no deja que una página grabe la pantalla. Usa su grabadora: graba todo lo que hagas, aquí y en cualquier otra pestaña o aplicación, hasta que la detengas.",
+        "step1_ios": "Abre el Centro de control (desliza desde la esquina superior derecha) y toca Grabación de pantalla. Mantén pulsado el botón para encender el micrófono.",
+        "step1_android": "Desliza dos veces desde el borde superior y toca Grabar pantalla. Elige toda la pantalla y enciende el micrófono si quieres que se oiga tu voz.",
+        "step1_otra": "Abre la grabadora de pantalla de tu dispositivo y empieza a grabar, con el micrófono encendido si quieres que se oiga tu voz.",
+        "step2": "Muestra lo que necesites: esta aplicación, otras pestañas, otras apps. Cuando termines, detén la grabación desde la barra superior.",
+        "step3": "Vuelve aquí y elige el video. Si pesa más de {{max}}, lo reducimos antes de guardarlo.",
+        "choose": "Elegir la grabación",
+        "choose_other": "Elegir otra",
+        "reduce": "Reducir y guardar",
+        "needs_reduce": "Esta grabación no cabe en el máximo de {{max}}. La reducimos antes de guardarla: tarda lo mismo que dura el video ({{dur}}) y esta pantalla tiene que quedar abierta.",
+        "needs_convert": "Este formato no se puede guardar tal cual. Lo convertimos antes de guardarlo: tarda lo mismo que dura el video ({{dur}}) y esta pantalla tiene que quedar abierta.",
+        "too_long": "Dura más del máximo: solo se guardan los primeros {{max}}.",
+        "reducing": "Reduciendo el video",
+        "reducing_hint": "Deja esta pantalla abierta. Si sales, se pausa y continúa al volver.",
+        "trimmed": "Se guardaron los primeros {{max}} de la grabación.",
+        "unreadable": "Este navegador no puede leer ese video.",
+        "failed": "No se pudo reducir el video. Prueba a grabar menos tiempo o a subirlo desde una computadora."
+      }
     }
   },
   "expediente_video": {
