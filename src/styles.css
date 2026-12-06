@@ -123,6 +123,11 @@ a:hover { color: var(--ds-ink); }
   --bs-btn-active-bg: var(--gold-dark);
   --bs-btn-active-border-color: var(--gold-dark);
   --bs-btn-focus-shadow-rgb: 212,185,110;
+  /* Deshabilitado: el mismo aspecto que en reposo (texto tinta, borde dorado)
+     con la opacidad de Bootstrap. Sin esto, Bootstrap lo pinta azul #0d6efd. */
+  --bs-btn-disabled-color: var(--ds-ink);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--ds-gold);
   font-weight: 500;
 }
 .btn-secondary {
@@ -132,6 +137,12 @@ a:hover { color: var(--ds-ink); }
   --bs-btn-hover-bg: var(--warm-border);
   --bs-btn-hover-border-color: var(--warm-border-2);
   --bs-btn-hover-color: var(--ink-900);
+  /* Deshabilitado: el aspecto en reposo de bootstrap-overrides.css (borde y
+     texto tinta, sin fondo) con la opacidad de Bootstrap. Sin esto, Bootstrap
+     lo pinta con el gris #6c757d. */
+  --bs-btn-disabled-color: var(--ds-ink);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--ds-ink);
 }
 .btn-outline-secondary {
   --bs-btn-color: var(--ink-700);
@@ -141,6 +152,10 @@ a:hover { color: var(--ds-ink); }
   --bs-btn-hover-border-color: var(--ink-900);
   --bs-btn-active-bg: var(--warm-border);
   --bs-btn-active-color: var(--ink-900);
+  /* Deshabilitado: igual que .btn-secondary (Bootstrap lo deja gris #6c757d). */
+  --bs-btn-disabled-color: var(--ds-ink);
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: var(--ds-ink);
 }
 .btn-success {
   --bs-btn-bg: var(--ds-success);
