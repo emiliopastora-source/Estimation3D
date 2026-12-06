@@ -435,9 +435,13 @@
     </section>
 
     <!-- ── Contratos del expediente: todos (uno por constructor), con el
-         avance de su obra y el costo total. Misma pieza que el dashboard. ── -->
+         avance de su obra, sus documentos y el costo total. Misma pieza que
+         el dashboard. Los documentos ya están cargados al pintar la ficha. ── -->
     @if (contratos().length > 0) {
-      <app-contratos-expediente class="mb-4" [contratos]="contratos()" />
+      <app-contratos-expediente class="mb-4"
+                                [contratos]="contratos()"
+                                [documentos]="documentosVM()"
+                                [verContrato]="false" />
     }
 
     <!-- ── Propiedad escaneada (Matterport) ───────────────────────── -->

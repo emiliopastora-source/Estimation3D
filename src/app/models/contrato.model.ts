@@ -193,6 +193,8 @@ export interface ContratoPanelCliente {
   fecha_inicio:         string | null;
   /** URL firmada del PDF (1 h). Null si el contrato no tiene PDF o no se pudo firmar. */
   pdf_url:              string | null;
+  /** Perfil del constructor: liga el contrato con los documentos que ese constructor subió. */
+  constructor_id:       string;
   constructor_nombre:   string;
   constructor_telefono: string | null;
   constructor_email:    string | null;

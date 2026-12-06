@@ -135,6 +135,7 @@ export class ContratoService {
       actualizado_en:       c.actualizado_en      ?? '',
       fecha_inicio:         ofe?.fecha_inicio     ?? null,
       pdf_url:              null,
+      constructor_id:       c.constructor_id ?? '',
       constructor_nombre:   con ? `${con.nombre ?? ''} ${con.apellido ?? ''}`.trim() || '—' : '—',
       constructor_telefono: con?.telefono ?? null,
       constructor_email:    con?.email    ?? null,

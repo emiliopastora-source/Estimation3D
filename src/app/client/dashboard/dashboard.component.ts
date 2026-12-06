@@ -128,6 +128,9 @@ export class DashboardComponent implements OnInit {
   // constructores del expediente (sólo para ver).
   presentacionesVM = signal<ArchivoVM[]>([]);
   totalDocumentos  = computed(() => this.documentosVM().length + this.presentacionesVM().length);
+  // `documentosVM` ya llegó para el expediente activo (los contratos enseñan
+  // los del constructor; hasta entonces dicen "cargando", no "vacío").
+  documentosCargados = signal(false);
   // Contratos del expediente (uno por constructor adjudicado), con el avance
   // de la obra de cada uno (seguimiento_obra).
   contratos        = signal<ContratoPanelCliente[]>([]);
@@ -574,6 +577,7 @@ export class DashboardComponent implements OnInit {
     this.documentosExp.set([]);
     this.documentosVM.set([]);
     this.presentacionesVM.set([]);
+    this.documentosCargados.set(false);
     this.contratos.set([]);
     this.eliminando.set(null);
     this.ofertasHistorial.set([]);
@@ -617,6 +621,7 @@ export class DashboardComponent implements OnInit {
       this.documentosVM.set([]);
       this.presentacionesVM.set([]);
     }
+    this.documentosCargados.set(true);
   }
 
   /** Borra un documento propio del expediente y recarga la lista. */

@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ContratoPanelCliente, ServicioContrato } from '../../../models';
+import { ArchivoVM } from '../../../services/documentos-cliente.service';
 
 const LOCALES: Record<string, string> = { es: 'es-CA', en: 'en-US', fr: 'fr-CA' };
 
@@ -32,6 +33,18 @@ export class ContratosExpedienteComponent {
   /** Todos los contratos del expediente, incluidos los cancelados. */
   contratos = input.required<ContratoPanelCliente[]>();
 
+  /**
+   * Documentos del expediente (de cualquier fuente). Cada fila enseña los que
+   * subió SU constructor. Null: la pantalla no los pasa y la sección no sale.
+   */
+  documentos = input<ArchivoVM[] | null>(null);
+
+  /** Los documentos aún se están cargando: la sección lo dice en vez de "vacío". */
+  documentosCargando = input(false);
+
+  /** Enlace "Ver contrato" en cada fila (el dashboard lo quita). */
+  verContrato = input(true);
+
   private lang = toSignal(
     this.translate.onLangChange.pipe(map(e => e.lang)),
     { initialValue: this.translate.currentLang || 'fr' },
@@ -44,6 +57,18 @@ export class ContratosExpedienteComponent {
       ...cs.filter(c => !fueraDeObra(c.estado)),
       ...cs.filter(c =>  fueraDeObra(c.estado)),
     ];
+  });
+
+  /** Documentos de cada contrato: los que subió su constructor, por id de contrato. */
+  docsPorContrato = computed(() => {
+    const docs = this.documentos() ?? [];
+    const porContrato = new Map<string, ArchivoVM[]>();
+    for (const c of this.contratos()) {
+      porContrato.set(c.id, c.constructor_id
+        ? docs.filter(d => d.tipo === 'documento' && d.subidoPor === c.constructor_id)
+        : []);
+    }
+    return porContrato;
   });
 
   vigentes   = computed(() => this.contratos().filter(c => !fueraDeObra(c.estado)));
@@ -59,6 +84,12 @@ export class ContratosExpedienteComponent {
     if (lang === 'en') return s.nombre_en || s.nombre_fr || s.nombre_es;
     if (lang === 'fr') return s.nombre_fr || s.nombre_es;
     return s.nombre_es;
+  }
+
+  docIcon(mime: string): string {
+    if (mime.startsWith('image/')) return 'bi-file-earmark-image';
+    if (mime.includes('pdf'))      return 'bi-file-earmark-pdf';
+    return 'bi-file-earmark';
   }
 
   formatPrecio(precio: number): string {

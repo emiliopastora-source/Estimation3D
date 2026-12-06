@@ -704,10 +704,13 @@
 
     <!-- ══════════════════════════════════════════════════════
          CONTRATOS DEL EXPEDIENTE — uno por constructor, avance de
-         obra de cada uno y costo total
+         obra y documentos de cada uno, y costo total
          ══════════════════════════════════════════════════════ -->
     @if (contratos().length > 0) {
-      <app-contratos-expediente [contratos]="contratos()" />
+      <app-contratos-expediente [contratos]="contratos()"
+                                [documentos]="documentosVM()"
+                                [documentosCargando]="!documentosCargados()"
+                                [verContrato]="false" />
     }
 
     <!-- ══════════════════════════════════════════════════════

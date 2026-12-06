@@ -1,8 +1,8 @@
 /* Hallmark · component: ledger (contratos del expediente) · genre: editorial (warm-paper)
  * design-system: design.md (locked) · parent: client/dashboard (Workbench)
  * states: default · hover · focus · active · disabled (n/a: sin controles deshabilitables) ·
- *         loading (lo cubre el padre: no se pinta hasta tener datos) · error (n/a) ·
- *         success (contrato completado → barra verde)
+ *         loading (lo cubre el padre; documentos del constructor: spinner + texto) ·
+ *         error (n/a: sin documentos → nota vacía) · success (contrato completado → barra verde)
  * contrast: texto pequeño en --ds-ink / --ds-ink-secondary (AA). El dorado vive en barra,
  *           fondos y bordes, nunca en texto pequeño. Insignias con los tokens -ink
  *           del sistema (≥ 5:1 sobre su fondo suave).
@@ -234,6 +234,63 @@
   color: var(--ds-ink-secondary);
   text-decoration: line-through;
   text-decoration-thickness: 1px;
+}
+
+/* ── Documentos del constructor ──────────────────────────────────────────────
+   Sub-línea del asiento, a todo el ancho y bajo un filete punteado: adjuntos
+   del contrato, no otra tarjeta. Un nombre por enlace, en una sola línea
+   (los largos se cortan con elipsis y el nombre entero va en `title`). */
+.cx-docs {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+  padding-top: var(--ds-space-4);
+  border-top: 1px dashed var(--ds-border);
+  min-width: 0;
+}
+.cx-docs__label {
+  font-family: var(--ds-font-body);
+  font-size: var(--ds-text-2xs);
+  font-weight: var(--ds-weight-bold);
+  text-transform: uppercase;
+  letter-spacing: var(--ds-tracking-wide);
+  color: var(--ds-ink-secondary);
+  margin: 0;
+}
+.cx-docs__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: var(--ds-space-2) var(--ds-space-6);
+}
+.cx-docs__item { min-width: 0; }
+.cx-docs__link {
+  max-width: 100%;
+  font-size: var(--ds-text-sm);
+  padding-block: var(--ds-space-1);
+}
+.cx-docs__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cx-docs__note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-size: var(--ds-text-sm);
+  color: var(--ds-ink-secondary);
+  margin: 0;
+}
+.cx-docs__spinner {
+  width: 0.9rem;
+  height: 0.9rem;
+  border-width: 2px;
+  color: var(--ds-ink-secondary);
 }
 
 /* ── Detalle desplegable ─────────────────────────────────────────────────── */

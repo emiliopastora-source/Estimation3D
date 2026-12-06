@@ -66,21 +66,52 @@
           }
         </div>
 
-        <!-- Importe y documento -->
+        <!-- Importe (y, donde se pide, el contrato) -->
         <div class="cx-row__money">
           <span class="cx-row__price">{{ formatPrecio(c.precio_final) }}</span>
-          @if (c.pdf_url) {
-            <a [href]="c.pdf_url" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm cx-row__doc">
-              <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
-              {{ 'dashboard_client.view_contract' | translate }}
-            </a>
-          } @else {
-            <a routerLink="/client/contracts" class="btn btn-outline-primary btn-sm cx-row__doc">
-              <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-              {{ 'dashboard_client.view_contract' | translate }}
-            </a>
+          @if (verContrato()) {
+            @if (c.pdf_url) {
+              <a [href]="c.pdf_url" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm cx-row__doc">
+                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                {{ 'dashboard_client.view_contract' | translate }}
+              </a>
+            } @else {
+              <a routerLink="/client/contracts" class="btn btn-outline-primary btn-sm cx-row__doc">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                {{ 'dashboard_client.view_contract' | translate }}
+              </a>
+            }
           }
         </div>
+
+        <!-- Documentos que subió el constructor de este contrato -->
+        @if (documentos() !== null) {
+          <div class="cx-docs">
+            <h4 class="cx-docs__label" [id]="'cx-docs-' + c.id">{{ 'dashboard_client.constructor_docs' | translate }}</h4>
+            @if (documentosCargando()) {
+              <p class="cx-docs__note" role="status">
+                <span class="spinner-border spinner-border-sm cx-docs__spinner" aria-hidden="true"></span>
+                {{ 'dashboard_client.constructor_docs_loading' | translate }}
+              </p>
+            } @else {
+              @let docs = docsPorContrato().get(c.id) ?? [];
+              @if (docs.length) {
+                <ul class="cx-docs__list" [attr.aria-labelledby]="'cx-docs-' + c.id">
+                  @for (d of docs; track d.id) {
+                    <li class="cx-docs__item">
+                      <a class="cx-link cx-docs__link" [href]="d.url" target="_blank" rel="noopener" [title]="d.nombre">
+                        <i class="bi {{ docIcon(d.mimeType) }}" aria-hidden="true"></i>
+                        <span class="cx-docs__name">{{ d.nombre }}</span>
+                      </a>
+                    </li>
+                  }
+                </ul>
+              } @else {
+                <p class="cx-docs__note">{{ 'dashboard_client.constructor_docs_empty' | translate }}</p>
+              }
+            }
+          </div>
+        }
 
         <!-- Detalle: contacto, fechas, garantía, descripción -->
         <details class="cx-row__more">
