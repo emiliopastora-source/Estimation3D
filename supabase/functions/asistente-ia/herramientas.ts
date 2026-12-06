@@ -20,6 +20,8 @@
 // se duplica); una propuesta nueva con la misma clave sustituye a la anterior.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { diaInicioReal, fechaLegible, fechasLegibles } from './fechas.ts';
+
 export type Rol = 'cliente' | 'estimador' | 'constructor' | 'administrador';
 
 /** Enlace que la interfaz pinta como botón; `ruta` es una ruta interna de la app. */
@@ -259,7 +261,7 @@ function resumenParaModelo(ctx: Ctx, r: any) {
     fecha_inicio: {
       propuesta_en_oferta: c.oferta?.fecha_inicio_propuesta ?? null,
       confirmada:          c.obra?.fecha_inicio_confirmada ?? null,
-      real:                c.obra?.fecha_inicio_real ?? null,
+      real:                diaInicioReal(c.obra?.fecha_inicio_real),
     },
     obra: c.obra ? {
       estado:            c.obra.estado,
@@ -592,9 +594,9 @@ async function prepararReporteDiario(ctx: Ctx, input: any) {
       primer_reporte: propuesta.primer_reporte,
     },
     aviso_primer_reporte: propuesta.primer_reporte
-      ? `Es el PRIMER reporte: al confirmarlo, la fecha de inicio real quedará fijada en ${fecha} ${horaInicio} y el contrato pasará a «en ejecución».`
+      ? `Es el PRIMER reporte: al confirmarlo, la fecha de inicio real quedará fijada en ${fechaLegible(fecha, ctx.lang)} a las ${horaInicio} y el contrato pasará a «en ejecución».`
         + (propuesta.inicio_confirmado && propuesta.inicio_confirmado !== fecha
-          ? ` Ojo: la fecha de inicio confirmada era ${propuesta.inicio_confirmado}; díselo al usuario.`
+          ? ` Ojo: la fecha de inicio confirmada era ${fechaLegible(propuesta.inicio_confirmado, ctx.lang)}; díselo al usuario.`
           : '')
       : null,
     nota: 'NO está guardado. El usuario lo revisa y pulsa «Confirmar» en la tarjeta que aparece bajo tu respuesta. No digas que está registrado.',
@@ -614,11 +616,12 @@ export async function ejecutarHerramienta(ctx: Ctx, nombre: string, input: any):
       case 'preparar_reporte_diario':    res = await prepararReporteDiario(ctx, input); break;
       default: return { contenido: JSON.stringify({ error: 'herramienta_desconocida' }), error: true };
     }
-    return { contenido: JSON.stringify(res), error: false };
+    // Fechas en formato largo y en hora de Montreal: el modelo repite lo que lee.
+    return { contenido: JSON.stringify(fechasLegibles(res, ctx.lang)), error: false };
   } catch (e: any) {
     if (e instanceof ErrorHerramienta) {
       await registrar(ctx, nombre, null, input ?? {}, 'error', { codigo: e.codigo, mensaje: e.message });
-      return { contenido: JSON.stringify({ error: e.codigo, mensaje: e.message, ...e.extra }), error: true };
+      return { contenido: JSON.stringify(fechasLegibles({ error: e.codigo, mensaje: e.message, ...e.extra }, ctx.lang)), error: true };
     }
     console.error('herramienta', nombre, e);
     await registrar(ctx, nombre, null, input ?? {}, 'error', { mensaje: String(e?.message ?? e).slice(0, 300) });

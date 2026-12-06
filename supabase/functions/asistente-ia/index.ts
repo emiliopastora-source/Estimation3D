@@ -4,6 +4,7 @@ import {
   HERRAMIENTAS, ejecutarHerramienta, ejecutarAccionConfirmada, ErrorHerramienta,
   type AccionVM, type Ctx, type Enlace,
 } from './herramientas.ts';
+import { fechaLegible } from './fechas.ts';
 
 // ── Asistente IA Estimation3D ────────────────────────────────────────────────
 // Función de borde: recibe el historial de chat + un expediente, reúne los datos
@@ -173,7 +174,7 @@ Deno.serve(async (req: Request) => {
     //    referencias) se cachea; las acciones recientes van aparte, detrás.
     const system = [
       { type: 'text', text: buildSystemPrompt(contexto, lang, rol), cache_control: { type: 'ephemeral' } },
-      { type: 'text', text: await accionesRecientes(db, user.id, expedienteId) },
+      { type: 'text', text: await accionesRecientes(db, user.id, expedienteId, lang) },
     ];
     // ANTHROPIC_BASE_URL solo se define en el entorno local de pruebas (modelo simulado).
     const client = new Anthropic({ apiKey, baseURL: Deno.env.get('ANTHROPIC_BASE_URL') || undefined });
@@ -276,7 +277,7 @@ Deno.serve(async (req: Request) => {
  * para este usuario: así sabe, en el turno siguiente, si un reporte se confirmó
  * o se descartó con el botón (eso no pasa por el modelo).
  */
-async function accionesRecientes(db: any, userId: string, expedienteId: string): Promise<string> {
+async function accionesRecientes(db: any, userId: string, expedienteId: string, lang: string): Promise<string> {
   try {
     const desde = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
     const { data } = await db.from('asistente_accion')
@@ -286,7 +287,7 @@ async function accionesRecientes(db: any, userId: string, expedienteId: string):
       .neq('herramienta', 'resumen_expediente')
       .gte('creado_en', desde).order('creado_en', { ascending: false }).limit(8);
     if (!data?.length) return '<acciones_recientes>Ninguna.</acciones_recientes>';
-    const l = data.map((a: any) => `  ${a.herramienta}: ${a.estado} (${String(a.actualizado_en).slice(0, 16)})`);
+    const l = data.map((a: any) => `  ${a.herramienta}: ${a.estado} (${fechaLegible(String(a.actualizado_en), lang)})`);
     return `<acciones_recientes>\n${l.join('\n')}\n</acciones_recientes>`;
   } catch {
     return '<acciones_recientes>No disponibles.</acciones_recientes>';
@@ -298,10 +299,8 @@ async function accionesRecientes(db: any, userId: string, expedienteId: string):
 const fmtPrecio = (n: number | null | undefined): string =>
   n == null ? '—' : new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD', maximumFractionDigits: 0 }).format(n);
 
-const fmtFecha = (s: string | null | undefined): string => {
-  if (!s) return '—';
-  return s.includes('T') ? s.split('T')[0] : s;
-};
+/** Fecha legible en el idioma de la respuesta; los instantes, en hora de Montreal (no el día UTC). */
+const fmtFecha = (s: string | null | undefined, lang: string): string => (s ? fechaLegible(s, lang) : '—');
 
 const pick = (row: any, base: string, lang: string): string =>
   row?.[`${base}_${lang}`] || row?.[`${base}_fr`] || row?.[`${base}_es`] || row?.[`${base}_en`] || '';
@@ -405,7 +404,7 @@ async function construirContexto(
   L.push(`  Estado: ${exp.estado}`);
   L.push(`  Servicio: ${servicioNombre}`);
   if (exp.descripcion) L.push(`  Descripción del cliente: ${exp.descripcion}`);
-  L.push(`  Fecha de visita programada: ${fmtFecha(exp.fecha_visita)}`);
+  L.push(`  Fecha de visita programada: ${fmtFecha(exp.fecha_visita, lang)}`);
 
   if (loc) {
     const ubic = [loc.direccion, loc.distrito, loc.canton, loc.provincia].filter(Boolean).join(', ');
@@ -419,7 +418,7 @@ async function construirContexto(
 
   if (est) {
     L.push('  <estimacion>');
-    if (est.fecha_visita_real) L.push(`    Visita realizada: ${fmtFecha(est.fecha_visita_real)}`);
+    if (est.fecha_visita_real) L.push(`    Visita realizada: ${fmtFecha(est.fecha_visita_real, lang)}`);
     if (est.descripcion_problemas) L.push(`    Diagnóstico del estimador: ${est.descripcion_problemas}`);
     if (est.costo_estimado != null) {
       const rango = est.costo_estimado_max != null && est.costo_estimado_max !== est.costo_estimado
@@ -450,7 +449,7 @@ async function construirContexto(
       L.push(`      Precio: ${fmtPrecio(o.precio)}`);
       L.push(`      Plazo estimado: ${plazo}`);
       L.push(`      Garantía: ${o.garantia_anos != null ? `${o.garantia_anos} años` : '—'}`);
-      if (o.fecha_inicio) L.push(`      Inicio propuesto: ${fmtFecha(o.fecha_inicio)}`);
+      if (o.fecha_inicio) L.push(`      Inicio propuesto: ${fmtFecha(o.fecha_inicio, lang)}`);
       L.push(`      Estado: ${o.estado}`);
       if (o.descripcion) L.push(`      Descripción del trabajo: ${o.descripcion}`);
       L.push('    </oferta>');
@@ -480,7 +479,7 @@ async function construirContexto(
     L.push(`    Estado: ${contrato.estado}`);
     L.push(`    Precio final: ${fmtPrecio(contrato.precio_final)}`);
     L.push(`    Garantía: ${contrato.garantia_anos != null ? `${contrato.garantia_anos} años` : '—'}`);
-    if (contrato.firmado_en) L.push(`    Firmado el: ${fmtFecha(contrato.firmado_en)}`);
+    if (contrato.firmado_en) L.push(`    Firmado el: ${fmtFecha(contrato.firmado_en, lang)}`);
     if (contrato.descripcion_trabajo) L.push(`    Trabajo contratado: ${contrato.descripcion_trabajo}`);
     L.push('  </contrato>');
   }
@@ -789,6 +788,9 @@ ${REGLAS_COMUNES}
 - Idioma: comprende la pregunta en cualquier idioma, pero responde SIEMPRE en ${idioma},
   con registro claro y sin jerga.
 - Tono: claro, conciso y profesional. Usa viñetas cuando ayuden a comparar.
+- Fechas: escríbelas SIEMPRE en formato largo y en el idioma de la respuesta («30 de noviembre
+  de 2026», «November 30, 2026», «30 novembre 2026»), nunca como AAAA-MM-DD. Los datos ya
+  traen las horas en hora de Montreal. Solo las entradas de las herramientas van en AAAA-MM-DD.
 - Formato: tu respuesta se muestra como TEXTO PLANO. No uses markdown: nada de **negritas**,
   #, tablas ni enlaces [texto](url). Para listas, una línea por punto que empiece por «- »;
   para separar bloques, una línea en blanco y un título corto terminado en dos puntos.
