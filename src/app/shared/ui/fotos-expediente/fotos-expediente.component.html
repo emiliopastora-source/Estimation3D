@@ -1,0 +1,170 @@
+<section class="fx" aria-labelledby="fx-title" [attr.aria-busy]="cargando() || subiendo()">
+
+  <header class="fx__head">
+    <div class="fx__head-icon" aria-hidden="true">
+      <i class="bi bi-images"></i>
+    </div>
+    <h2 id="fx-title" class="fx__title">{{ 'dashboard_client.fotos_title' | translate }}</h2>
+
+    <div class="fx__actions">
+      @if (!cargando() && fotos().length > 0) {
+        <span class="fx__count">
+          @if (fotos().length === 1) {
+            {{ 'dashboard_client.fotos_count_one' | translate }}
+          } @else {
+            {{ 'dashboard_client.fotos_count' | translate: { n: fotos().length } }}
+          }
+        </span>
+      }
+      @if (editable() && !cargando() && fotos().length > 0) {
+        <ng-container [ngTemplateOutlet]="botonAgregar" />
+      }
+    </div>
+  </header>
+
+  <!-- Selector de archivos: oculto, lo abre el botón "Agregar fotos" -->
+  @if (editable()) {
+    <input #selector type="file" multiple class="visually-hidden" tabindex="-1" aria-hidden="true"
+           [accept]="aceptados" (change)="alElegir($event)" />
+  }
+
+  <div class="fx__body">
+    <!-- Lectores de pantalla: subida en curso -->
+    <p class="visually-hidden" role="status">
+      @if (subiendo()) { {{ 'dashboard_client.fotos_subiendo' | translate }} }
+    </p>
+
+    @if (aviso(); as a) {
+      <p class="fx-alert" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ a.key | translate: { n: a.n } }}</span>
+      </p>
+    }
+
+    @if (cargando()) {
+      <p class="visually-hidden" role="status">{{ 'dashboard_client.fotos_loading' | translate }}</p>
+      <ul class="fx-grid" aria-hidden="true">
+        @for (r of relleno; track r) {
+          <li class="fx-thumb fx-thumb--skel"></li>
+        }
+      </ul>
+
+    } @else if (fotos().length === 0) {
+      <div class="fx-empty">
+        <div class="fx-empty__text">
+          <p class="fx-empty__lead">{{ 'dashboard_client.fotos_empty' | translate }}</p>
+          @if (editable()) {
+            <p class="fx-empty__hint">{{ 'dashboard_client.fotos_formatos' | translate }}</p>
+          }
+        </div>
+        @if (editable()) {
+          <ng-container [ngTemplateOutlet]="botonAgregar" />
+        }
+      </div>
+
+    } @else {
+      <ul class="fx-grid">
+        @for (f of fotos(); track f.id; let i = $index) {
+          <li class="fx-grid__item" [class.fx-grid__item--busy]="eliminandoId() === f.id">
+            @if (fallida(f.id)) {
+              <!-- Formato que el navegador no pinta: se abre el original -->
+              <a class="fx-thumb fx-thumb--off" [href]="f.url" target="_blank" rel="noopener" [title]="f.nombre">
+                <i class="bi bi-file-earmark-image" aria-hidden="true"></i>
+                <span class="fx-thumb__off-text">{{ 'dashboard_client.fotos_sin_vista' | translate }}</span>
+                <span class="visually-hidden">{{ f.nombre }}</span>
+              </a>
+            } @else {
+              <button type="button" class="fx-thumb" [title]="f.nombre"
+                      [attr.aria-label]="'dashboard_client.fotos_ampliar' | translate: { name: f.nombre }"
+                      (click)="abrir(i)">
+                <img class="fx-thumb__img" [src]="f.url" alt="" loading="lazy" decoding="async"
+                     (error)="marcarFallida(f.id)" />
+              </button>
+            }
+
+            @if (puedeEliminar(f)) {
+              <button type="button" class="fx-del"
+                      [disabled]="eliminandoId() !== null"
+                      [attr.aria-label]="'dashboard_client.fotos_eliminar' | translate: { name: f.nombre }"
+                      [title]="'common.delete' | translate"
+                      (click)="pedirEliminar(f)">
+                @if (eliminandoId() === f.id) {
+                  <span class="spinner-border spinner-border-sm fx-del__spinner" aria-hidden="true"></span>
+                } @else {
+                  <i class="bi bi-trash3" aria-hidden="true"></i>
+                }
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </div>
+
+</section>
+
+<!-- Botón "Agregar fotos": en la cabecera con fotos, en el estado vacío sin ellas -->
+<ng-template #botonAgregar>
+  <button type="button" class="btn btn-outline-primary btn-sm fx-add"
+          [disabled]="subiendo()" (click)="elegirArchivos()">
+    @if (subiendo()) {
+      <span class="spinner-border spinner-border-sm fx-add__spinner" aria-hidden="true"></span>
+      {{ 'dashboard_client.fotos_subiendo' | translate }}
+    } @else {
+      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+      {{ 'dashboard_client.fotos_add' | translate }}
+    }
+  </button>
+</ng-template>
+
+<!-- Visor: <dialog> nativo (foco atrapado, Esc cierra, el foco vuelve a la miniatura) -->
+<dialog #visor class="fx-visor" data-fondo
+        [attr.aria-label]="'file.photo_viewer' | translate"
+        (close)="alCerrar()" (click)="clicFondo($event)" (keydown)="teclado($event)">
+  @if (actual(); as f) {
+    <div class="fx-visor__frame" data-fondo>
+      <div class="fx-visor__bar">
+        <span class="fx-visor__count">{{ abierta()! + 1 }} / {{ fotos().length }}</span>
+        <p class="fx-visor__name" [title]="f.nombre">{{ f.nombre }}</p>
+        <a class="fx-visor__btn" [href]="f.url" target="_blank" rel="noopener"
+           [attr.aria-label]="'dashboard_client.fotos_abrir_original' | translate"
+           [title]="'dashboard_client.fotos_abrir_original' | translate">
+          <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+        </a>
+        <button type="button" class="fx-visor__btn" autofocus
+                [attr.aria-label]="'common.close' | translate"
+                [title]="'common.close' | translate"
+                (click)="cerrar()">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="fx-visor__stage" data-fondo>
+        @if (fotos().length > 1) {
+          <button type="button" class="fx-visor__btn fx-visor__nav fx-visor__nav--prev"
+                  [attr.aria-label]="'dashboard_client.fotos_anterior' | translate"
+                  (click)="mover(-1)">
+            <i class="bi bi-chevron-left" aria-hidden="true"></i>
+          </button>
+        }
+
+        @if (fallida(f.id)) {
+          <p class="fx-visor__off">
+            <i class="bi bi-file-earmark-image" aria-hidden="true"></i>
+            {{ 'dashboard_client.fotos_sin_vista' | translate }}
+          </p>
+        } @else {
+          <img class="fx-visor__img" [src]="f.url" [alt]="f.nombre" (error)="marcarFallida(f.id)" />
+        }
+
+        @if (fotos().length > 1) {
+          <button type="button" class="fx-visor__btn fx-visor__nav fx-visor__nav--next"
+                  [attr.aria-label]="'dashboard_client.fotos_siguiente' | translate"
+                  (click)="mover(1)">
+            <i class="bi bi-chevron-right" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    </div>
+  }
+</dialog>

@@ -830,6 +830,19 @@
     </div><!-- /dash-modules -->
 
     <!-- ══════════════════════════════════════════════════════
+         FOTOS DEL CLIENTE — fotos e imágenes que adjuntó al expediente;
+         las agrega y borra aquí mismo (no en un expediente archivado)
+         ══════════════════════════════════════════════════════ -->
+    <app-fotos-expediente [fotos]="fotosCliente()"
+                          [cargando]="!documentosCargados()"
+                          [editable]="fotosEditables()"
+                          [subiendo]="subiendoFotos()"
+                          [eliminandoId]="eliminando()"
+                          [aviso]="avisoFotos()"
+                          (agregar)="subirFotos($event)"
+                          (eliminar)="eliminarFoto($event)" />
+
+    <!-- ══════════════════════════════════════════════════════
          HISTORIAL — calendario semanal full-width + eventos
          ══════════════════════════════════════════════════════ -->
     <div class="dash-tl-card">

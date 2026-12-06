@@ -15,6 +15,8 @@ import { EstimacionService } from '../../services/estimacion.service';
 import { ContratoService } from '../../services/contrato.service';
 import { ArchivoRow, ContratoPanelCliente, ExpedienteCliente, ExpedienteVistaCliente } from '../../models';
 import { ContratosExpedienteComponent } from '../../shared/ui/contratos-expediente/contratos-expediente.component';
+import { AvisoFotos, FotosExpedienteComponent } from '../../shared/ui/fotos-expediente/fotos-expediente.component';
+import { FILE_LIMITS, validateFile } from '../../shared/validators/file.validator';
 import { VideoFichaComponent } from '../../shared/ui/presentacion-videos/video-ficha.component';
 import { OfertaHistorialItem } from '../../services/expediente.service';
 
@@ -81,7 +83,7 @@ function estadoPriority(e: ExpedienteCliente): number {
 @Component({
     selector: 'app-dashboard',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterLink, TranslatePipe, ContratosExpedienteComponent, VideoFichaComponent],
+    imports: [RouterLink, TranslatePipe, ContratosExpedienteComponent, FotosExpedienteComponent, VideoFichaComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css'
 })
@@ -131,6 +133,19 @@ export class DashboardComponent implements OnInit {
   // `documentosVM` ya llegó para el expediente activo (los contratos enseñan
   // los del constructor; hasta entonces dicen "cargando", no "vacío").
   documentosCargados = signal(false);
+  // Fotos e imágenes que adjuntó el cliente al expediente: las de tipo 'foto'
+  // y los documentos que son imagen (p. ej. subidos con el botón de documento).
+  fotosCliente     = signal<ArchivoVM[]>([]);
+  /** El cliente agrega y borra sus fotos salvo en un expediente archivado (como en la ficha). */
+  fotosEditables = computed(() => {
+    const exp = this.expedienteActivo();
+    return !!exp && exp.estado !== 'archivado';
+  });
+  /** Expediente con una subida de fotos en curso; null sin ninguna. */
+  private subiendoFotosEn = signal<string | null>(null);
+  subiendoFotos = computed(() =>
+    this.subiendoFotosEn() !== null && this.subiendoFotosEn() === this.idSeleccionado());
+  avisoFotos = signal<AvisoFotos | null>(null);
   // Contratos del expediente (uno por constructor adjudicado), con el avance
   // de la obra de cada uno (seguimiento_obra).
   contratos        = signal<ContratoPanelCliente[]>([]);
@@ -578,6 +593,8 @@ export class DashboardComponent implements OnInit {
     this.documentosVM.set([]);
     this.presentacionesVM.set([]);
     this.documentosCargados.set(false);
+    this.fotosCliente.set([]);
+    this.avisoFotos.set(null);
     this.contratos.set([]);
     this.eliminando.set(null);
     this.ofertasHistorial.set([]);
@@ -616,17 +633,68 @@ export class DashboardComponent implements OnInit {
       if (this.idSeleccionado() !== id) return;
       this.documentosVM.set(archivos.filter(a => a.tipo === 'documento'));
       this.presentacionesVM.set(archivos.filter(a => a.fuente === 'presentacion'));
+      this.fotosCliente.set(archivos.filter(a =>
+        a.fuente === 'expediente'
+        && (a.subidoPorRol === 'cliente' || a.subidoPor === clienteId)
+        && (a.tipo === 'foto' || a.mimeType.startsWith('image/'))));
     } catch {
       if (this.idSeleccionado() !== id) return;
       this.documentosVM.set([]);
       this.presentacionesVM.set([]);
+      this.fotosCliente.set([]);
     }
     this.documentosCargados.set(true);
   }
 
   /** Borra un documento propio del expediente y recarga la lista. */
   async eliminarDocumento(doc: ArchivoVM): Promise<void> {
-    if (!doc.esPropio || !doc.archivoId || this.eliminando() !== null) return;
+    await this.borrarArchivoVM(doc);
+  }
+
+  /**
+   * "Mis fotos del expediente": sube las fotos válidas (mismo límite que el
+   * resto de la app: JPG/PNG/WebP/GIF/HEIC, 5 MB) y avisa de las que no. Las
+   * que sí subieron aparecen aunque otra falle.
+   */
+  async subirFotos(files: File[]): Promise<void> {
+    const id  = this.idSeleccionado();
+    const uid = this.user()?.id;
+    if (!id || !uid || !this.fotosEditables() || this.subiendoFotosEn() !== null) return;
+
+    const validas = files.filter(f => !validateFile(f, FILE_LIMITS.FOTO.maxBytes, FILE_LIMITS.FOTO.types));
+    const rechazadas = files.length - validas.length;
+    this.avisoFotos.set(rechazadas === 0 ? null : {
+      key: rechazadas === 1 ? 'dashboard_client.fotos_rechazadas_one' : 'dashboard_client.fotos_rechazadas',
+      n:   rechazadas,
+    });
+    if (!validas.length) return;
+
+    this.subiendoFotosEn.set(id);
+    try {
+      for (const f of validas) await this.archivoService.subir(id, 'foto', f, uid);
+    } catch (e: any) {
+      console.error('[Dashboard upload photo]', e?.message);
+      if (this.idSeleccionado() === id) this.avisoFotos.set({ key: 'dashboard_client.fotos_error_subir' });
+    } finally {
+      await this.cargarDocumentosVM(id);     // descarta si entretanto se cambió de expediente
+      this.subiendoFotosEn.set(null);
+    }
+  }
+
+  /** "Mis fotos del expediente": borra una foto propia. */
+  async eliminarFoto(foto: ArchivoVM): Promise<void> {
+    if (!this.fotosEditables()) return;
+    const id = this.idSeleccionado();
+    this.avisoFotos.set(null);
+    const resultado = await this.borrarArchivoVM(foto);
+    if (resultado === 'error' && this.idSeleccionado() === id) {
+      this.avisoFotos.set({ key: 'dashboard_client.fotos_error_eliminar' });
+    }
+  }
+
+  /** Borra un archivo propio del expediente y recarga documentos y fotos. */
+  private async borrarArchivoVM(doc: ArchivoVM): Promise<'ok' | 'omitido' | 'error'> {
+    if (!doc.esPropio || !doc.archivoId || this.eliminando() !== null) return 'omitido';
     this.eliminando.set(doc.id);
     try {
       await this.archivoService.eliminar({
@@ -639,8 +707,10 @@ export class DashboardComponent implements OnInit {
       });
       const id = this.idSeleccionado() ?? this.expedienteActivo()?.id;
       if (id) await this.cargarDocumentosVM(id);
+      return 'ok';
     } catch (e: any) {
-      console.error('[Dashboard delete doc]', e.message);
+      console.error('[Dashboard delete]', e.message);
+      return 'error';
     } finally {
       this.eliminando.set(null);
     }

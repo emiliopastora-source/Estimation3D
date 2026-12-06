@@ -1,0 +1,405 @@
+/* Hallmark · component: contact sheet + viewer (fotos del cliente) · genre: editorial (warm-paper)
+ * design-system: design.md (locked) · parent: client/dashboard (Workbench)
+ * states: default · hover · focus · active · disabled (subida o borrado en curso) ·
+ *         loading (miniaturas de relleno; subir/borrar → spinner en su botón) ·
+ *         error (aviso role=alert; imagen no previsualizable → ficha que abre el original) ·
+ *         success (silencioso: la foto aparece o desaparece) · empty (texto + formatos + agregar)
+ * contrast: texto sobre crema en --ds-ink / --ds-ink-secondary (AA). En el visor, texto e
+ *           iconos en --ds-ink-inverse sobre velo de tinta al 90 %.
+ * pre-emit critique: P5 H5 E5 S4 R5 V4
+ *
+ * Hoja de contactos: miniaturas cuadradas en rejilla que se adapta al ancho de
+ * la tarjeta, sin pies de foto (el nombre va en title / aria-label). El visor
+ * es un <dialog> nativo a pantalla completa sobre un velo de tinta cálida.
+ * Prefijo propio `fx-`.
+ */
+
+:host {
+  display: block;
+  /* Capa local del visor: derivada de tokens, sin valores crudos. */
+  --fx-scrim:       color-mix(in srgb, var(--ds-ink) 90%, transparent);
+  --fx-on-dark:     var(--ds-ink-inverse);
+  --fx-on-dark-dim: color-mix(in srgb, var(--ds-ink-inverse) 72%, transparent);
+  --fx-btn-dark:    color-mix(in srgb, var(--ds-ink-inverse) 14%, transparent);
+  --fx-btn-dark-hi: color-mix(in srgb, var(--ds-ink-inverse) 26%, transparent);
+}
+
+/* ── Tarjeta ─────────────────────────────────────────────────────────────── */
+.fx {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-xl);
+  box-shadow: var(--ds-shadow-xs);
+  overflow: hidden;
+  position: relative;
+  transition: box-shadow var(--ds-duration-base) var(--ds-ease-out);
+}
+.fx:hover { box-shadow: var(--ds-shadow-md); }
+.fx::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ds-gold), var(--ds-gold-soft));
+}
+
+.fx__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  padding: var(--ds-space-4) var(--ds-space-5);
+  border-bottom: 1px solid var(--ds-border-subtle);
+}
+.fx__head-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-gold-faint);
+  border: 1px solid var(--ds-gold-soft);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ds-gold-ink);
+  font-size: var(--ds-text-base);
+  flex-shrink: 0;
+}
+.fx__title {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-base);
+  font-weight: var(--ds-weight-regular);
+  letter-spacing: var(--ds-tracking-tight);
+  color: var(--ds-ink);
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fx__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-4);
+  flex-shrink: 0;
+}
+.fx__actions:empty { display: none; }
+.fx__count {
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-semibold);
+  color: var(--ds-ink-secondary);
+  white-space: nowrap;
+}
+
+/* Agregar fotos: outline-primary del sistema (su disabled lo da styles.css), una línea */
+.fx-add {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  white-space: nowrap;
+}
+.fx-add__spinner { width: 0.85rem; height: 0.85rem; border-width: 2px; }
+
+/* Error de subida / borrado: texto -ink sobre fondo -soft (AA) */
+.fx-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ds-space-2);
+  margin: 0 0 var(--ds-space-4);
+  padding: var(--ds-space-3) var(--ds-space-4);
+  background: var(--ds-danger-soft);
+  border-radius: var(--ds-radius-md);
+  color: var(--ds-danger-ink);
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-leading-normal);
+}
+.fx-alert i { margin-top: 0.15em; flex-shrink: 0; }
+
+.fx__body { padding: var(--ds-space-5); }
+
+/* ── Rejilla de miniaturas ───────────────────────────────────────────────── */
+.fx-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr));
+  gap: var(--ds-space-3);
+}
+.fx-grid__item {
+  position: relative;
+  min-width: 0;
+}
+/* Borrándose: la miniatura se atenúa mientras gira el spinner */
+.fx-grid__item--busy .fx-thumb { opacity: 0.5; }
+
+.fx-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-bg-alt);
+  overflow: hidden;
+  cursor: zoom-in;
+  transition:
+    border-color var(--ds-duration-fast) var(--ds-ease-out),
+    box-shadow   var(--ds-duration-fast) var(--ds-ease-out),
+    transform    var(--ds-duration-fast) var(--ds-ease-out);
+}
+.fx-thumb__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--ds-duration-base) var(--ds-ease-out);
+}
+.fx-thumb:not(.fx-thumb--skel):hover { border-color: var(--ds-gold); box-shadow: var(--ds-shadow-sm); }
+.fx-thumb:hover .fx-thumb__img { transform: scale(1.04); }
+.fx-thumb:not(.fx-thumb--skel):active { transform: translateY(1px); box-shadow: none; }
+.fx-thumb:focus-visible {
+  outline: none;
+  border-color: var(--ds-gold);
+  box-shadow: var(--ds-focus-ring);
+}
+
+/* Error: el navegador no pinta el formato (p. ej. HEIC) → ficha que abre el original */
+.fx-thumb--off {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-2);
+  cursor: pointer;
+  text-decoration: none;
+  color: var(--ds-ink-secondary);
+  text-align: center;
+}
+.fx-thumb--off i { font-size: var(--ds-text-xl); color: var(--ds-ink-muted); }
+.fx-thumb__off-text {
+  font-size: var(--ds-text-2xs);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-snug);
+}
+.fx-thumb--off:hover { color: var(--ds-ink); }
+
+/* Borrar: pastilla sobre la esquina de la miniatura (hermano, no anidado).
+   Con ratón aparece al pasar o enfocar; en táctil siempre está a la vista. */
+.fx-del {
+  position: absolute;
+  top: var(--ds-space-2);
+  right: var(--ds-space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 32px;
+  padding: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-circle);
+  background: var(--ds-surface-overlay);
+  color: var(--ds-ink-secondary);
+  font-size: var(--ds-text-sm);
+  cursor: pointer;
+  box-shadow: var(--ds-shadow-xs);
+  transition:
+    opacity      var(--ds-duration-fast) var(--ds-ease-out),
+    color        var(--ds-duration-fast) var(--ds-ease-out),
+    border-color var(--ds-duration-fast) var(--ds-ease-out),
+    background   var(--ds-duration-fast) var(--ds-ease-out);
+}
+.fx-del:hover:not(:disabled) {
+  background: var(--ds-danger-soft);
+  border-color: var(--ds-danger);
+  color: var(--ds-danger-ink);
+}
+.fx-del:active:not(:disabled) { transform: scale(0.94); }
+.fx-del:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring);
+}
+.fx-del:disabled { cursor: not-allowed; opacity: 0.55; }
+.fx-grid__item--busy .fx-del { opacity: 1; }
+.fx-del__spinner { width: 0.8rem; height: 0.8rem; border-width: 2px; }
+
+@media (hover: hover) {
+  .fx-del { opacity: 0; }
+  .fx-grid__item:hover .fx-del,
+  .fx-grid__item:focus-within .fx-del { opacity: 1; }
+  .fx-grid__item:hover .fx-del:disabled { opacity: 0.55; }
+}
+
+/* Cargando: relleno quieto con pulso de opacidad (reduced-motion global lo corta) */
+.fx-thumb--skel {
+  cursor: default;
+  border-color: var(--ds-border-subtle);
+  animation: fx-pulse 1.4s var(--ds-ease-in-out) infinite alternate;
+}
+@keyframes fx-pulse {
+  from { opacity: 1; }
+  to   { opacity: 0.45; }
+}
+
+/* ── Vacío ───────────────────────────────────────────────────────────────── */
+.fx-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ds-space-3) var(--ds-space-5);
+}
+.fx-empty__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-1);
+  min-width: 0;
+}
+.fx-empty__lead {
+  font-size: var(--ds-text-sm);
+  color: var(--ds-ink-secondary);
+  line-height: var(--ds-leading-normal);
+  margin: 0;
+}
+.fx-empty__hint {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-ink-muted);
+  margin: 0;
+}
+
+/* ── Visor ───────────────────────────────────────────────────────────────── */
+.fx-visor {
+  /* inset, no 100vw: 100vw incluye la barra de scroll y desborda en móvil */
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--ds-space-4);
+  border: 0;
+  background: transparent;
+  color: var(--fx-on-dark);
+  overflow: hidden;
+}
+.fx-visor::backdrop {
+  /* Navegadores donde ::backdrop aún no hereda variables: valor de respaldo
+     con la misma tinta del sistema (#1A1A1A al 90 %). */
+  background: var(--fx-scrim, rgba(26, 26, 26, 0.9));
+}
+.fx-visor[open] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fx-in var(--ds-duration-fast) var(--ds-ease-out);
+}
+@keyframes fx-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.fx-visor__frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-3);
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+
+.fx-visor__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-3);
+  min-width: 0;
+}
+.fx-visor__count {
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--fx-on-dark-dim);
+  white-space: nowrap;
+}
+.fx-visor__name {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--ds-text-sm);
+  color: var(--fx-on-dark);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fx-visor__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px; height: 40px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ds-radius-circle);
+  background: var(--fx-btn-dark);
+  color: var(--fx-on-dark);
+  font-size: var(--ds-text-base);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--ds-duration-fast) var(--ds-ease-out),
+              transform  var(--ds-duration-fast) var(--ds-ease-out);
+}
+.fx-visor__btn:hover  { background: var(--fx-btn-dark-hi); color: var(--fx-on-dark); }
+.fx-visor__btn:active { transform: scale(0.94); }
+.fx-visor__btn:focus-visible {
+  outline: none;
+  box-shadow: var(--ds-focus-ring);
+}
+
+.fx-visor__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fx-visor__img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-xl);
+}
+.fx-visor__off {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  font-size: var(--ds-text-sm);
+  color: var(--fx-on-dark-dim);
+  margin: 0;
+}
+
+.fx-visor__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 44px; height: 44px;
+}
+.fx-visor__nav--prev { left: 0; }
+.fx-visor__nav--next { right: 0; }
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 575px) {
+  .fx__head,
+  .fx__body { padding-inline: var(--ds-space-4); }
+  /* Cabecera en dos líneas: título arriba, recuento + agregar debajo */
+  .fx__head { flex-wrap: wrap; }
+  .fx__title { flex-basis: calc(100% - 40px - var(--ds-space-3)); }
+  .fx__actions { width: 100%; justify-content: space-between; }
+  .fx-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 92px), 1fr));
+    gap: var(--ds-space-2);
+  }
+  .fx-visor { padding: var(--ds-space-3); }
+  /* En móvil las flechas bajan al pie para no tapar la foto */
+  .fx-visor__stage { padding-bottom: 56px; }
+  .fx-visor__nav { top: auto; bottom: 0; translate: none; }
+  .fx-visor__nav--prev { left: calc(50% - 52px); }
+  .fx-visor__nav--next { right: calc(50% - 52px); }
+}
