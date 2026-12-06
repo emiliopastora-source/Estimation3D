@@ -39,34 +39,12 @@ export function fechaLegible(valor: string, lang: string): string {
   return valor;
 }
 
-/** Solo el día (en hora de Montreal si es un instante): para «Firmado el …». */
-export function diaLegible(valor: string, lang: string): string {
-  const m = RE_INSTANTE.exec(valor);
-  if (!m) return fechaLegible(valor, lang);
-  const t = Date.parse(isoNormalizado(m));
-  if (Number.isNaN(t)) return valor;
-  // en-CA da AAAA-MM-DD: el día civil en Montreal.
-  const dia = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: ZONA }).format(t);
-  return fechaLegible(dia, lang);
-}
-
 /** Postgres puede dar «+00» o «+0000»: Date.parse necesita «+00:00». */
 function isoNormalizado(m: RegExpExecArray): string {
   let zona = m[3];
   if (/^[+-]\d{2}$/.test(zona)) zona += ':00';
   else if (/^[+-]\d{4}$/.test(zona)) zona = `${zona.slice(0, 3)}:${zona.slice(3)}`;
   return `${m[1]}T${m[2]}${zona}`;
-}
-
-/**
- * `seguimiento_obra.fecha_inicio_real` se guarda con la hora LOCAL marcada como
- * UTC (el trigger de 20260611_seguimiento_obra hace `fecha::timestamptz +
- * hora_inicio` con la sesión en UTC): las 07:00 de Montreal quedan como 07:00Z.
- * Convertirla a hora de Montreal daría las 02:00. Se pasa solo el día, que sí es
- * el local, hasta que se corrija el dato en la base.
- */
-export function diaInicioReal(valor: string | null | undefined): string | null {
-  return valor ? String(valor).slice(0, 10) : null;
 }
 
 /** Recorre el resultado de una herramienta y pone todas sus fechas en formato legible. */

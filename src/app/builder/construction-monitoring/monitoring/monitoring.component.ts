@@ -1142,12 +1142,20 @@ export class ConstructionMonitoringComponent implements OnInit, OnDestroy {
     } as Record<string, string>)[estado] ?? '';
   }
 
+  /**
+   * Fecha sola (AAAA-MM-DD): tal cual. Instante (timestamptz, como el inicio
+   * real): su día en Montreal. Cortar el texto UTC daba el día siguiente a lo
+   * que empezaba por la noche.
+   */
   formatFecha(valor: string | null): string {
     if (!valor) return '—';
-    const raw = valor.includes('T') ? valor.split('T')[0] : valor;
-    const d   = new Date(`${raw}T00:00:00`);
+    const soloFecha = /^\d{4}-\d{2}-\d{2}$/.test(valor);
+    const d = soloFecha ? new Date(`${valor}T00:00:00`) : new Date(valor);
     if (isNaN(d.getTime())) return '—';
-    return new Intl.DateTimeFormat(this.langLocale(), { day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
+    return new Intl.DateTimeFormat(this.langLocale(), {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      ...(soloFecha ? {} : { timeZone: 'America/Toronto' }),
+    }).format(d);
   }
 
   formatPrecio(precio: number | null): string {

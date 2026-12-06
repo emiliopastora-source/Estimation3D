@@ -20,7 +20,7 @@
 // se duplica); una propuesta nueva con la misma clave sustituye a la anterior.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { diaInicioReal, fechaLegible, fechasLegibles } from './fechas.ts';
+import { fechaLegible, fechasLegibles } from './fechas.ts';
 
 export type Rol = 'cliente' | 'estimador' | 'constructor' | 'administrador';
 
@@ -261,7 +261,7 @@ function resumenParaModelo(ctx: Ctx, r: any) {
     fecha_inicio: {
       propuesta_en_oferta: c.oferta?.fecha_inicio_propuesta ?? null,
       confirmada:          c.obra?.fecha_inicio_confirmada ?? null,
-      real:                diaInicioReal(c.obra?.fecha_inicio_real),
+      real:                c.obra?.fecha_inicio_real ?? null,
     },
     obra: c.obra ? {
       estado:            c.obra.estado,
