@@ -132,7 +132,8 @@
       </a>
 
       @if (obras().length > 0) {
-        <button type="button" class="estd-kpi estd-kpi--obra" (click)="scrollAObras()">
+        <a class="estd-kpi estd-kpi--obra" routerLink="/estimator/construction-monitoring/list" [queryParams]="{ estado: 'en_curso' }"
+           [attr.title]="'fase_obra_desc.en_curso' | translate">
           <div class="estd-kpi__icon-wrap estd-kpi__icon-wrap--obra" aria-hidden="true">
             <i class="bi bi-hammer"></i>
           </div>
@@ -141,7 +142,7 @@
             <p class="estd-kpi__label">{{ 'dashboard_estimator.works_active' | translate }}</p>
           </div>
           <div class="estd-kpi__indicator estd-kpi__indicator--obra"></div>
-        </button>
+        </a>
       }
 
     </div>

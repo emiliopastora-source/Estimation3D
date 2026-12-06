@@ -389,31 +389,44 @@
                   <span class="adm-stat__l">{{ 'admin_dashboard.obra_total' | translate }}</span>
                 </div>
                 <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
-                     (click)="irASeguimientoObra('en_ejecucion')"
-                     (keydown.enter)="irASeguimientoObra('en_ejecucion')"
-                     (keydown.space)="$event.preventDefault(); irASeguimientoObra('en_ejecucion')">
+                     [attr.title]="'fase_obra_desc.no_iniciada' | translate"
+                     (click)="irASeguimientoObra('no_iniciada')"
+                     (keydown.enter)="irASeguimientoObra('no_iniciada')"
+                     (keydown.space)="$event.preventDefault(); irASeguimientoObra('no_iniciada')">
+                  <span class="adm-stat__n">{{ obrasNoIniciadas() }}</span>
+                  <span class="adm-stat__l">{{ 'fase_obra.no_iniciada' | translate }}</span>
+                </div>
+                <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
+                     [attr.title]="'fase_obra_desc.en_curso' | translate"
+                     (click)="irASeguimientoObra('en_curso')"
+                     (keydown.enter)="irASeguimientoObra('en_curso')"
+                     (keydown.space)="$event.preventDefault(); irASeguimientoObra('en_curso')">
                   <span class="adm-stat__n">{{ obrasEnProgreso() }}</span>
-                  <span class="adm-stat__l">{{ 'seguimiento_estado.en_progreso' | translate }}</span>
+                  <span class="adm-stat__l">{{ 'fase_obra.en_curso' | translate }}</span>
                 </div>
                 <div class="adm-stat-box adm-stat-box--highlight adm-stat-box--clickable" role="button" tabindex="0"
-                     (click)="irASeguimientoObra('completado')"
-                     (keydown.enter)="irASeguimientoObra('completado')"
-                     (keydown.space)="$event.preventDefault(); irASeguimientoObra('completado')">
+                     [attr.title]="'fase_obra_desc.completada' | translate"
+                     (click)="irASeguimientoObra('completada')"
+                     (keydown.enter)="irASeguimientoObra('completada')"
+                     (keydown.space)="$event.preventDefault(); irASeguimientoObra('completada')">
                   <span class="adm-stat__n adm-stat__n--accent">{{ obrasCompletadas() }}</span>
-                  <span class="adm-stat__l">{{ 'seguimiento_estado.completado' | translate }}</span>
+                  <span class="adm-stat__l">{{ 'fase_obra.completada' | translate }}</span>
                 </div>
               </div>
 
               <div class="adm-obra-estados" role="list">
                 @for (item of funnelObra(); track item.estado) {
-                  <div class="adm-obra-estado" role="listitem">
+                  <div role="listitem">
+                  <a class="adm-obra-estado adm-obra-estado--link"
+                     routerLink="/admin/construction-monitoring/list"
+                     [queryParams]="{ estado: item.estado }">
                     <span class="adm-dot adm-dot--obra-{{ item.estado }}" aria-hidden="true"></span>
                     <div class="adm-obra-estado__main">
                       <div class="adm-obra-estado__top">
-                        <span class="adm-obra-estado__name">{{ 'seguimiento_estado.' + item.estado | translate }}</span>
+                        <span class="adm-obra-estado__name">{{ 'fase_obra.' + item.estado | translate }}</span>
                         <span class="adm-obra-estado__count">{{ item.count }}</span>
                       </div>
-                      <p class="adm-obra-estado__desc">{{ 'seguimiento_estado_desc.' + item.estado | translate }}</p>
+                      <p class="adm-obra-estado__desc">{{ 'fase_obra_desc.' + item.estado | translate }}</p>
                       <div class="adm-obra-estado__track" role="progressbar"
                            [attr.aria-valuenow]="barWidth(item.count, obrasTotal())"
                            aria-valuemin="0" aria-valuemax="100">
@@ -421,6 +434,7 @@
                              [style.width.%]="barWidth(item.count, obrasTotal())"></div>
                       </div>
                     </div>
+                  </a>
                   </div>
                 }
               </div>

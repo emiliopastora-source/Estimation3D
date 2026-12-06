@@ -237,17 +237,10 @@ export class BuilderOfferComponent implements OnInit {
     this.exitoMsg.set('');
 
     try {
-      // Rutas de los PDF que el RPC va a sustituir: después ya no hay fila de
-      // la que leerlas y quedarían huérfanas en el bucket.
-      const pdfsAnteriores = (await this.contratoService.listarPorExpediente(this.expedienteId))
-        .map(c => c.url_pdf)
-        .filter((u): u is string => !!u);
-
-      const creados = await this.contratoService.adjudicarOfertas(this.expedienteId, ids);
-
-      for (const url of pdfsAnteriores) {
-        await this.contratoService.eliminarPdfStorage(url).catch(() => {});
-      }
+      // Idempotente: un segundo envío devuelve los mismos contratos y solo se
+      // generan los PDF que faltan.
+      const { contratos: creados, requierenPdf } =
+        await this.contratoService.adjudicarConservando(this.expedienteId, ids);
 
       const lang  = this.translate.currentLang ?? 'fr';
       const fecha = new Intl.DateTimeFormat(
@@ -256,7 +249,7 @@ export class BuilderOfferComponent implements OnInit {
       ).format(new Date());
 
       let fallidos = 0;
-      for (const { id_contrato, id_oferta } of creados) {
+      for (const { id_contrato, id_oferta } of requierenPdf) {
         const oferta = this.ofertas().find(o => o.id === id_oferta);
         if (!oferta) { fallidos++; continue; }
         try {
@@ -273,7 +266,7 @@ export class BuilderOfferComponent implements OnInit {
         list.map(o => o.eliminada_en ? o : { ...o, estado: sel.has(o.id) ? 'aceptada' : 'rechazada' }));
 
       this.exitoMsg.set(fallidos
-        ? this.translate.instant('builder_offer.pdf_partial', { n: creados.length - fallidos, total: creados.length })
+        ? this.translate.instant('builder_offer.pdf_partial', { n: requierenPdf.length - fallidos, total: requierenPdf.length })
         : this.translate.instant(creados.length === 1 ? 'builder_offer.success_accepted' : 'builder_offer.success_accepted_n',
                                  { n: creados.length }));
     } catch (e: any) {

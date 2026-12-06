@@ -70,25 +70,30 @@
 
     <!-- Resumen del portafolio -->
     <div class="dash-kpi-strip" [attr.aria-label]="'dashboard_client.activity_summary' | translate">
-      <div class="dash-kpi">
+      <!-- Cada contador abre la lista con su mismo criterio. -->
+      <a class="dash-kpi dash-kpi--link" routerLink="/client/file/my-files"
+         [attr.title]="'dashboard_client.tooltip_total' | translate">
         <span class="dash-kpi__num">{{ total() }}</span>
         <span class="dash-kpi__lbl">{{ 'common.files_count' | translate }}</span>
-      </div>
+      </a>
       <span class="dash-kpi__sep" aria-hidden="true"></span>
-      <div class="dash-kpi">
+      <a class="dash-kpi dash-kpi--link" routerLink="/client/file/my-files" [queryParams]="{ filtro: 'activos' }"
+         [attr.title]="'dashboard_client.tooltip_in_progress' | translate">
         <span class="dash-kpi__num">{{ enProceso() }}</span>
         <span class="dash-kpi__lbl">{{ 'dashboard_client.in_progress' | translate }}</span>
-      </div>
+      </a>
       <span class="dash-kpi__sep" aria-hidden="true"></span>
-      <div class="dash-kpi">
+      <a class="dash-kpi dash-kpi--link" routerLink="/client/offers-received"
+         [attr.title]="'dashboard_client.tooltip_offers' | translate">
         <span class="dash-kpi__num" [class.dash-kpi__num--gold]="conOfertas() > 0">{{ conOfertas() }}</span>
         <span class="dash-kpi__lbl">{{ 'dashboard_client.pending_offers' | translate }}</span>
-      </div>
+      </a>
       <span class="dash-kpi__sep" aria-hidden="true"></span>
-      <div class="dash-kpi">
+      <a class="dash-kpi dash-kpi--link" routerLink="/client/file/my-files" [queryParams]="{ filtro: 'finalizados' }"
+         [attr.title]="'dashboard_client.tooltip_completed' | translate">
         <span class="dash-kpi__num" [class.dash-kpi__num--success]="completados() > 0">{{ completados() }}</span>
         <span class="dash-kpi__lbl">{{ 'dashboard_client.completed' | translate }}</span>
-      </div>
+      </a>
     </div>
 
     <!-- Banner de ofertas pendientes -->
@@ -127,7 +132,7 @@
           @if (servicioNombre(exp.servicio)) {
             <p class="dash-exp-card__svc">{{ servicioNombre(exp.servicio) }}</p>
           }
-          <div class="dash-exp-card__prog">
+          <div class="dash-exp-card__prog" [attr.title]="'dashboard_client.avance_contratacion' | translate">
             <div class="dash-exp-card__prog-track">
               <div class="dash-exp-card__prog-fill" [style.width.%]="progresoPct(exp)"></div>
             </div>
@@ -370,7 +375,7 @@
 
             <!-- Progress % -->
             <div class="dash-detail-card__pct-row">
-              <span class="dash-detail-card__pct-label">{{ 'dashboard_client.progress' | translate }}</span>
+              <span class="dash-detail-card__pct-label">{{ 'dashboard_client.avance_contratacion' | translate }}</span>
               <span class="dash-detail-card__pct-value">{{ faseActualPct() }}%</span>
             </div>
             <div class="dash-pct-track">
@@ -393,7 +398,7 @@
                       <i class="bi {{ fase.icon }}" aria-hidden="true"></i>
                     }
                   </div>
-                  <span class="dash-fase__label">{{ ('state.' + fase.key) | translate }}</span>
+                  <span class="dash-fase__label">{{ fase.label | translate }}</span>
                 </div>
                 @if (i < FASES.length - 1) {
                   <div class="dash-fase__connector"
@@ -514,6 +519,9 @@
          AVANCE — expediente + contrato
          ══════════════════════════════════════════════════════ -->
     @if (expedienteActivo(); as exp) {
+      <!-- Ficha común: próxima acción con su responsable, fechas y lo que falta -->
+      <app-resumen-expediente class="d-block mb-4" [expedienteId]="expId(exp)" [enlaceExpediente]="true" />
+
       <div class="dash-avance-grid">
 
         <!-- Avance Expediente -->
@@ -553,7 +561,7 @@
                       <i class="bi {{ fase.icon }}" aria-hidden="true"></i>
                     }
                   </div>
-                  <span class="dash-avance-label">{{ ('state.' + fase.key) | translate }}</span>
+                  <span class="dash-avance-label">{{ fase.label | translate }}</span>
                 </div>
                 @if (!last) {
                   <div class="dash-avance-connector"
@@ -749,9 +757,10 @@
                   </a>
                 }
                 @if (exp.estado === 'adjudicado') {
-                  <a routerLink="/client/contracts" class="btn btn-primary btn-sm">
-                    <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-                    {{ 'dashboard_client.view_contract' | translate }}
+                  <a routerLink="/client/contracts" [queryParams]="contratoPorFirmar() ? { contrato: contratoPorFirmar()!.id } : null"
+                     class="btn btn-primary btn-sm">
+                    <i class="bi bi-pen" aria-hidden="true"></i>
+                    {{ 'dashboard_client.sign_contract' | translate }}
                   </a>
                 }
               </div>

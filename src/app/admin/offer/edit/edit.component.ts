@@ -736,11 +736,10 @@ export class AdminOfferEditComponent implements OnInit {
     this.errorAdjudicar.set('');
     this.exitoAdjudicar.set('');
     try {
-      const pdfsAnteriores = (await this.contratoService.listarPorExpediente(this.expedienteId))
-        .map(c => c.url_pdf)
-        .filter((u): u is string => !!u);
-
-      const creados = await this.contratoService.adjudicarOfertas(this.expedienteId, ofertaIds);
+      // Idempotente: los contratos que siguen elegidos se conservan con su PDF;
+      // solo se generan los que faltan.
+      const { contratos: creados, requierenPdf } =
+        await this.contratoService.adjudicarConservando(this.expedienteId, ofertaIds);
 
       const [ofertas, detalle] = await Promise.all([
         this.ofertaService.getOfertasDeExpediente(this.expedienteId, true),
@@ -750,17 +749,12 @@ export class AdminOfferEditComponent implements OnInit {
       this.detalle.set(detalle);
       this.limpiarSeleccion();
 
-      // Best-effort: si la limpieza falla, el contrato nuevo sigue siendo válido.
-      for (const url of pdfsAnteriores) {
-        await this.contratoService.eliminarPdfStorage(url).catch(() => {});
-      }
-
       // Servicios del expediente, leídos una vez; cada PDF lleva los de su oferta.
       const serviciosExp = await this.expedienteService.getServiciosCompletos(this.expedienteId);
       const lang         = this.translate.currentLang;
 
       let fallidos = 0;
-      for (const { id_contrato, id_oferta } of creados) {
+      for (const { id_contrato, id_oferta } of requierenPdf) {
         const oferta = this.todasLasOfertas().find(o => o.id === id_oferta);
         if (!oferta) { fallidos++; continue; }
         try {
@@ -774,7 +768,7 @@ export class AdminOfferEditComponent implements OnInit {
 
       this.exitoAdjudicar.set(
         fallidos
-          ? this.translate.instant('admin_offer.adjudicar_pdf_parcial', { n: creados.length - fallidos, total: creados.length })
+          ? this.translate.instant('admin_offer.adjudicar_pdf_parcial', { n: requierenPdf.length - fallidos, total: requierenPdf.length })
           : this.translate.instant('admin_offer.adjudicar_ok', { n: creados.length }),
       );
     } catch (e: any) {

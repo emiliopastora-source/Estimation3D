@@ -125,6 +125,9 @@
       <app-aviso-archivado class="mb-4" ambito="admin" [fecha]="archivadoEn()" />
     }
 
+    <!-- Ficha común: próxima acción, recorrido, fechas y lo que falta -->
+    <app-resumen-expediente class="d-block mb-4" [expedienteId]="id" />
+
     <!-- ── Avance · expediente + contrato ──────────────────────────── -->
     <section class="avance-grid mb-4" [class.avance-grid--dual]="contratos().length > 0">
 

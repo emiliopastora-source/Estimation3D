@@ -13,31 +13,35 @@ import { ArchivoService } from '../../services/archivo.service';
 import { DocumentosClienteService, ArchivoVM } from '../../services/documentos-cliente.service';
 import { EstimacionService } from '../../services/estimacion.service';
 import { ContratoService } from '../../services/contrato.service';
-import { ArchivoRow, ContratoPanelCliente, ExpedienteCliente, ExpedienteVistaCliente } from '../../models';
+import { ArchivoRow, ContratoObraResumen, ContratoPanelCliente, ExpedienteCliente, ExpedienteVistaCliente } from '../../models';
+import { avanceContratacion, expedienteFinalizado } from '../../shared/util/avance-expediente';
+import { ResumenExpedienteComponent } from '../../shared/ui/resumen-expediente/resumen-expediente.component';
 import { ContratosExpedienteComponent } from '../../shared/ui/contratos-expediente/contratos-expediente.component';
 import { AvisoFotos, FotosExpedienteComponent } from '../../shared/ui/fotos-expediente/fotos-expediente.component';
 import { FILE_LIMITS, validateFile } from '../../shared/validators/file.validator';
 import { VideoFichaComponent } from '../../shared/ui/presentacion-videos/video-ficha.component';
 import { OfertaHistorialItem } from '../../services/expediente.service';
 
-// ── 5 visual phases for the progress bar ─────────────────────────────────────
+// ── 5 fases HASTA EL CONTRATO (no incluyen la obra) ──────────────────────────
+// La última es la firma: `adjudicado` la deja activa (contrato por firmar) y
+// solo `contratado` la marca hecha. El avance de obra va en su propia tarjeta.
 
 export const FASES = [
-  { key: 'nuevo',         icon: 'bi-inbox'            },
-  { key: 'en_estimacion', icon: 'bi-search'            },
-  { key: 'estimado',      icon: 'bi-clipboard-check'   },
-  { key: 'en_oferta',     icon: 'bi-chat-square-quote' },
-  { key: 'contratado',    icon: 'bi-check-circle'      },
+  { key: 'nuevo',         icon: 'bi-inbox',             label: 'state.nuevo'                  },
+  { key: 'en_estimacion', icon: 'bi-search',            label: 'state.en_estimacion'          },
+  { key: 'estimado',      icon: 'bi-clipboard-check',   label: 'state.estimado'               },
+  { key: 'en_oferta',     icon: 'bi-chat-square-quote', label: 'state.en_oferta'              },
+  { key: 'contratado',    icon: 'bi-pen',               label: 'dashboard_client.fase_firmado' },
 ] as const;
 
-// Maps DB estado to 1-based phase index (adjudicado → 5, cancelado → 0)
+// Fase activa (1-based). `contratado` = 6: las cinco hechas. Cancelado → 0.
 const FASE_MAP: Record<string, number> = {
   nuevo:         1,
   en_estimacion: 2,
   estimado:      3,
   en_oferta:     4,
   adjudicado:    5,
-  contratado:    5,
+  contratado:    6,
   cancelado:     0,
   archivado:     0,
 };
@@ -83,7 +87,7 @@ function estadoPriority(e: ExpedienteCliente): number {
 @Component({
     selector: 'app-dashboard',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterLink, TranslatePipe, ContratosExpedienteComponent, FotosExpedienteComponent, VideoFichaComponent],
+    imports: [RouterLink, TranslatePipe, ContratosExpedienteComponent, FotosExpedienteComponent, VideoFichaComponent, ResumenExpedienteComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css'
 })
@@ -155,13 +159,23 @@ export class DashboardComponent implements OnInit {
 
   // ── KPI computed ──────────────────────────────────────────────────────────
 
+  // Mismos criterios que los filtros de «Mis expedientes» (?filtro=…), que es
+  // a donde lleva cada contador.
+
+  /** Contratos de todos los expedientes (estado), para saber cuáles están finalizados. */
+  private contratosTodos = signal<ContratoObraResumen[]>([]);
+
+  private esFinalizado(e: ExpedienteCliente): boolean {
+    return expedienteFinalizado(e.estado, this.contratosTodos().filter(c => c.expediente_id === e.id));
+  }
+
   total       = computed(() => this.expedientes().length);
-  enProceso   = computed(() =>
-    this.expedientes().filter(e => ['nuevo','en_estimacion','estimado'].includes(e.estado)).length);
+  /** En curso: todo lo que no está finalizado, incluida la obra sin terminar. */
+  enProceso   = computed(() => this.expedientes().filter(e => !this.esFinalizado(e)).length);
   conOfertas  = computed(() =>
     this.expedientes().filter(e => e.estado === 'en_oferta').length);
-  completados = computed(() =>
-    this.expedientes().filter(e => e.estado === 'contratado').length);
+  /** Finalizados: obra cerrada (todos los contratos completados), cancelados o archivados. */
+  completados = computed(() => this.expedientes().filter(e => this.esFinalizado(e)).length);
 
   // ── Active expediente ─────────────────────────────────────────────────────
 
@@ -181,10 +195,14 @@ export class DashboardComponent implements OnInit {
     return exp ? (ESTADO_CLASE[exp.estado] ?? 'estado-badge--nuevo') : 'estado-badge--nuevo';
   });
 
+  /** Avance hasta el contrato: 100 % solo con el contrato firmado. */
   faseActualPct = computed((): number => {
     const exp = this.expedienteActivo();
-    return exp ? Math.round((FASE_MAP[exp.estado] ?? 0) / 5 * 100) : 0;
+    return exp ? avanceContratacion(exp.estado) : 0;
   });
+
+  /** Contrato del expediente activo pendiente de firma (enlace directo «Firmar»). */
+  contratoPorFirmar = computed(() => this.contratos().find(c => c.estado === 'generado') ?? null);
 
   matterportUrl = computed((): SafeResourceUrl | null => {
     if (!this.activaEsTour()) return null;
@@ -303,10 +321,22 @@ export class DashboardComponent implements OnInit {
         });
       }
 
-      if (c.fecha_inicio) {
+      // Tres fechas distintas: la propuesta (oferta) solo se enseña mientras
+      // la obra no ha empezado; el inicio real lo fija el primer reporte.
+      if (c.obra_inicio_real) {
         events.push({
-          fecha: c.fecha_inicio, tipo: `inicio_obras_${c.id}`,
+          fecha: c.obra_inicio_real, tipo: `inicio_obras_${c.id}`,
           icon: 'bi-hammer', titulo: 'timeline.works_started', subtitulo: quien,
+        });
+      } else if (c.obra_inicio_confirmado) {
+        events.push({
+          fecha: c.obra_inicio_confirmado, tipo: `inicio_confirmado_${c.id}`,
+          icon: 'bi-calendar-check', titulo: 'timeline.start_confirmed', subtitulo: quien,
+        });
+      } else if (c.fecha_inicio) {
+        events.push({
+          fecha: c.fecha_inicio, tipo: `inicio_propuesto_${c.id}`,
+          icon: 'bi-calendar-event', titulo: 'timeline.start_proposed', subtitulo: quien,
         });
       }
 
@@ -475,8 +505,9 @@ export class DashboardComponent implements OnInit {
 
   expId(exp: ExpedienteCliente): string { return exp.id; }
 
+  /** Avance hasta el contrato (no de obra) de una tarjeta de la lista. */
   progresoPct(exp: ExpedienteCliente): number {
-    return Math.round((FASE_MAP[exp.estado] ?? 0) / 5 * 100);
+    return avanceContratacion(exp.estado);
   }
 
   estadoClaseFor(estado: string): string {
@@ -567,6 +598,10 @@ export class DashboardComponent implements OnInit {
       exps.sort((a, b) => estadoPriority(a) - estadoPriority(b)
         || new Date(b.creado_en).getTime() - new Date(a.creado_en).getTime());
       this.expedientes.set(exps);
+      // Sin esto los contadores tratan todo `contratado` como en curso: es lo seguro.
+      this.contratoService.getResumenObraExpedientes(exps.map(e => e.id))
+        .then(cs => this.contratosTodos.set(cs))
+        .catch(e => console.error('[Dashboard contratos]', e?.message));
 
       if (exps.length > 0) {
         this.idSeleccionado.set(this.expId(exps[0]));

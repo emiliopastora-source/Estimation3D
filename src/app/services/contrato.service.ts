@@ -143,6 +143,8 @@ export class ContratoService {
       avance_obra:          avance,
       obra_estado:          obraEstado,
       obra_actualizado_en:  seg?.actualizado_en ?? null,
+      obra_inicio_confirmado: seg?.fecha_inicio_confirmada ?? null,
+      obra_inicio_real:       seg?.fecha_inicio_real       ?? null,
     };
   }
 
@@ -172,6 +174,29 @@ export class ContratoService {
     ofertaIds: string[],
   ): Promise<{ id_contrato: string; id_oferta: string }[]> {
     return this.contratoRepo.adjudicarOfertas(expedienteId, ofertaIds);
+  }
+
+  /**
+   * Adjudica y dice qué PDF faltan. El RPC conserva el contrato (su id y, por
+   * tanto, su PDF `${id}.pdf`) de las ofertas que siguen elegidas: repetir la
+   * adjudicación no crea otro contrato ni hay que rehacer su PDF. Solo los
+   * contratos nuevos, o que aún no tenían PDF, lo necesitan. Los PDF de los
+   * contratos que el RPC eliminó (ofertas que salen de la selección) se borran
+   * del bucket: ya no hay fila que los apunte.
+   */
+  async adjudicarConservando(
+    expedienteId: string,
+    ofertaIds: string[],
+  ): Promise<{ contratos: { id_contrato: string; id_oferta: string }[]; requierenPdf: { id_contrato: string; id_oferta: string }[] }> {
+    const antes     = await this.listarPorExpediente(expedienteId);
+    const contratos = await this.adjudicarOfertas(expedienteId, ofertaIds);
+
+    const vigentes = new Set(contratos.map(c => c.id_contrato));
+    for (const a of antes) {
+      if (a.url_pdf && !vigentes.has(a.id)) await this.eliminarPdfStorage(a.url_pdf).catch(() => {});
+    }
+    const conPdf = new Set(antes.filter(a => a.url_pdf).map(a => a.id));
+    return { contratos, requierenPdf: contratos.filter(c => !conPdf.has(c.id_contrato)) };
   }
 
   async eliminarContrato(contratoId: string, pdfPath: string | null): Promise<void> {
@@ -491,6 +516,7 @@ export class ContratoService {
       garantia_anos:      c.garantia_anos       ?? null,
       estado:             c.estado,
       obra_terminada:     this.obraTerminada(c),
+      obra_estado:        (Array.isArray(c.seguimiento) ? c.seguimiento[0] : c.seguimiento)?.estado ?? null,
       generado_en:        c.generado_en         ?? '',
       firmado_en:         c.firmado_en          ?? null,
       actualizado_en:     c.actualizado_en      ?? '',

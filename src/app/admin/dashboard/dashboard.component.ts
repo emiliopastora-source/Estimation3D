@@ -6,11 +6,12 @@ import { AuthSupabaseService } from '../../services/auth-supabase.service';
 import { PaginationComponent } from '../../shared/pagination/pagination.component';
 import { AdminDashboardService, DashboardStats, TimelineEvent } from './admin-dashboard.service';
 import { nombreServicio } from '../../models';
+import { FASES_OBRA } from '../../shared/util/avance-expediente';
 
 const EXP_PIPELINE = ['nuevo','en_estimacion','estimado','en_oferta','adjudicado','contratado'] as const;
 const OFE_ESTADOS  = ['pendiente','aceptada','rechazada'] as const;
 const CTR_ESTADOS  = ['generado','firmado','en_ejecucion','completado','cancelado'] as const;
-const OBRA_ESTADOS = ['no_iniciado','en_progreso','pausado','completado'] as const;
+const OBRA_ESTADOS = FASES_OBRA;
 
 interface FunnelItem { estado: string; count: number }
 
@@ -93,8 +94,9 @@ export class AdminDashboardComponent implements OnInit {
   });
 
   obrasTotal       = computed(() => this.stats()?.obras.total ?? 0);
-  obrasEnProgreso  = computed(() => this.stats()?.obras.porEstado['en_progreso'] ?? 0);
-  obrasCompletadas = computed(() => this.stats()?.obras.porEstado['completado'] ?? 0);
+  obrasEnProgreso  = computed(() => this.stats()?.obras.porEstado['en_curso'] ?? 0);
+  obrasNoIniciadas = computed(() => this.stats()?.obras.porEstado['no_iniciada'] ?? 0);
+  obrasCompletadas = computed(() => this.stats()?.obras.porEstado['completada'] ?? 0);
   avanceMedioObra  = computed(() => this.stats()?.obras.avanceMedio ?? 0);
 
   expCancelados = computed(() => this.stats()?.expedientes.porEstado['cancelado'] ?? 0);
@@ -221,7 +223,8 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   /** Navega al seguimiento de obra filtrado por estado de contrato. */
-  irASeguimientoObra(estado: 'todos' | 'en_ejecucion' | 'completado'): void {
+  /** Abre la lista de seguimiento filtrada por la misma fase que cuenta el contador. */
+  irASeguimientoObra(estado: string): void {
     this.router.navigate(['/admin/construction-monitoring/list'], { queryParams: { estado } });
   }
 

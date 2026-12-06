@@ -12,6 +12,7 @@ import { ServicioCompleto } from '../../data/servicio.repository';
 import { AvisoArchivadoComponent } from '../../shared/ui/aviso-archivado/aviso-archivado.component';
 import { VideoExpedienteComponent } from '../../shared/ui/presentacion-videos/video-expediente.component';
 import { VideosExpedienteLecturaComponent } from '../../shared/ui/presentacion-videos/videos-expediente-lectura.component';
+import { ResumenExpedienteComponent } from '../../shared/ui/resumen-expediente/resumen-expediente.component';
 
 const ESTADO_ICON: Record<string, string> = {
   pendiente: 'bi-hourglass',
@@ -23,7 +24,7 @@ const ESTADO_ICON: Record<string, string> = {
 @Component({
     selector: 'app-my-offer',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, AvisoArchivadoComponent, VideoExpedienteComponent, VideosExpedienteLecturaComponent],
+    imports: [TranslatePipe, AvisoArchivadoComponent, VideoExpedienteComponent, VideosExpedienteLecturaComponent, ResumenExpedienteComponent],
     templateUrl: './my-offer.component.html',
     styleUrl: './my-offer.component.css'
 })

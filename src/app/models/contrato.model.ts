@@ -135,6 +135,8 @@ export interface ContratoConstructorListItem {
   servicios?:         ServicioContrato[];
   /** La obra llegó al 100 % y el contrato sigue abierto (si la consulta trae el seguimiento). */
   obra_terminada?:    boolean;
+  /** Estado del seguimiento (no_iniciado / en_progreso / pausado / completado), si la consulta lo trae. */
+  obra_estado?:       string | null;
   cliente_nombre:     string;
   constructor_nombre:   string;
   constructor_telefono: string;
@@ -205,6 +207,10 @@ export interface ContratoPanelCliente {
   obra_estado:          ObraEstadoPanel;
   /** Última actualización del seguimiento; null si la obra aún no tiene seguimiento. */
   obra_actualizado_en:  string | null;
+  /** Inicio que el constructor confirmó tras la firma (no la fecha de la oferta). */
+  obra_inicio_confirmado: string | null;
+  /** Inicio real: lo fija el primer reporte diario. */
+  obra_inicio_real:       string | null;
 }
 
 /** Un servicio tal como aparece en el PDF del contrato, ya traducido. */

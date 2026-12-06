@@ -822,7 +822,23 @@
 .adm-panel__header--obra      { border-left: 3px solid var(--ds-gold); }
 
 /* Colores de estado del seguimiento (tokens) */
-.adm-dot--obra-no_iniciado { background: var(--ds-info);        }
+.adm-dot--obra-no_iniciado,
+.adm-dot--obra-no_iniciada { background: var(--ds-info);        }
+.adm-dot--obra-en_curso,
+.adm-funnel-fill--obra-en_curso { background: var(--ds-gold-active); }
+.adm-dot--obra-pausada,
+.adm-funnel-fill--obra-pausada  { background: var(--ds-warning); }
+.adm-dot--obra-por_cerrar,
+.adm-funnel-fill--obra-por_cerrar { background: var(--ds-gold); }
+.adm-dot--obra-completada,
+.adm-funnel-fill--obra-completada { background: var(--ds-success); }
+.adm-dot--obra-cancelada,
+.adm-funnel-fill--obra-cancelada  { background: var(--ds-ink-faint); }
+.adm-funnel-fill--obra-no_iniciada { background: var(--ds-info); }
+.adm-obra-estado--link { cursor: pointer; color: inherit; text-decoration: none; border-radius: var(--ds-radius-md); transition: background-color var(--ds-duration-fast) var(--ds-ease-out); }
+.adm-obra-estado--link:active { background: var(--ds-gold-soft); }
+.adm-obra-estado--link:hover { background: var(--ds-gold-faint); }
+.adm-obra-estado--link:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
 .adm-dot--obra-en_progreso { background: var(--ds-gold-active); }
 .adm-dot--obra-pausado     { background: var(--ds-warning);     }
 .adm-dot--obra-completado  { background: var(--ds-success);     }
@@ -1058,3 +1074,6 @@
   .adm-tl-cards { grid-template-columns: 1fr 1fr; gap: var(--ds-space-3); padding: var(--ds-space-3); }
   .adm-tl-view__label { display: none; }
 }
+/* Cuatro contadores de obra: bajan de línea antes que comprimirse */
+.adm-obra-right .adm-stat-row { flex-wrap: wrap; }
+.adm-obra-right .adm-stat-box { min-width: 6.5rem; }

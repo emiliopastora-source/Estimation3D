@@ -220,17 +220,10 @@ export class AdminFileBuilderBidsComponent implements OnInit {
     this.errorAdj.set('');
     this.exitoAdj.set('');
     try {
-      // Rutas de los PDF que el RPC va a sustituir: después ya no hay fila de
-      // la que leerlas y quedarían huérfanas en el bucket.
-      const pdfsAnteriores = (await this.contratoService.listarPorExpediente(this.expedienteId()))
-        .map(c => c.url_pdf)
-        .filter((u): u is string => !!u);
-
-      const creados = await this.contratoService.adjudicarOfertas(this.expedienteId(), ofertaIds);
-
-      for (const url of pdfsAnteriores) {
-        await this.contratoService.eliminarPdfStorage(url).catch(() => {});
-      }
+      // Idempotente: los contratos que siguen elegidos se conservan con su PDF;
+      // solo se generan los que faltan.
+      const { contratos: creados, requierenPdf } =
+        await this.contratoService.adjudicarConservando(this.expedienteId(), ofertaIds);
 
       const lang  = this.translate.currentLang ?? 'fr';
       const datos = await this.expedienteService.getExpedienteParaEdicion(this.expedienteId());
@@ -243,7 +236,7 @@ export class AdminFileBuilderBidsComponent implements OnInit {
       await this.cargarOfertas();
 
       let fallidos = 0;
-      for (const { id_contrato, id_oferta } of creados) {
+      for (const { id_contrato, id_oferta } of requierenPdf) {
         const oferta = this.ofertas().find(o => o.id === id_oferta);
         if (!oferta) { fallidos++; continue; }
         try {
@@ -282,7 +275,7 @@ export class AdminFileBuilderBidsComponent implements OnInit {
       this.adjudicada.emit();
       this.exitoAdj.set(
         fallidos
-          ? this.translate.instant('admin_offer.adjudicar_pdf_parcial', { n: creados.length - fallidos, total: creados.length })
+          ? this.translate.instant('admin_offer.adjudicar_pdf_parcial', { n: requierenPdf.length - fallidos, total: requierenPdf.length })
           : this.translate.instant('admin_offer.adjudicar_ok', { n: creados.length }),
       );
     } catch (e: any) {

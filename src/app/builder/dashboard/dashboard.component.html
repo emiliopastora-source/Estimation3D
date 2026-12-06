@@ -57,7 +57,8 @@
             <div>
               <h2 class="bld-card__title" id="works-title">{{ 'dashboard_builder.works_title' | translate }}</h2>
               <p class="bld-card__subtitle">
-                {{ obrasActivas() }} {{ 'dashboard_builder.active_works' | translate }}
+                <a class="bld-works-count" routerLink="/builder/construction-monitoring/list" [queryParams]="{ estado: 'en_curso' }"
+                   [attr.title]="'fase_obra_desc.en_curso' | translate">{{ obrasActivas() }} {{ 'dashboard_builder.active_works' | translate }}</a>
                 &nbsp;·&nbsp; {{ 'dashboard_builder.avg_progress' | translate }} {{ avanceMedio() }}%
               </p>
             </div>
@@ -71,11 +72,11 @@
         <div class="bld-works" role="list">
           @for (o of obras(); track o.contratoId) {
             <a [routerLink]="['/builder/construction-monitoring/monitoring', o.contratoId]"
-               [class]="'bld-work ' + obraEstadoCls(o.estado)" role="listitem">
+               [class]="'bld-work ' + obraEstadoCls(o.fase)" role="listitem">
               <div class="bld-work__top">
                 <span class="bld-work__num">{{ o.expedienteNumero }}</span>
                 <span class="bld-work__badge">
-                  {{ ('construction_monitoring.estado_' + o.estado) | translate }}
+                  {{ ('fase_obra_uno.' + o.fase) | translate }}
                 </span>
               </div>
               <p class="bld-work__service">{{ servicioObra(o) }}</p>

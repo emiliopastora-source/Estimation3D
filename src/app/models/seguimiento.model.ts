@@ -30,6 +30,8 @@ export interface SeguimientoObra {
   constructor_id:    string;
   estado:            'no_iniciado' | 'en_progreso' | 'pausado' | 'completado';
   fecha_inicio_real: string | null;
+  /** Inicio que el constructor confirmó tras la firma (null si aún no lo confirmó). */
+  fecha_inicio_confirmada?: string | null;
   fecha_fin_real:    string | null;
   porcentaje_avance: number;
   fase_actual_id:    string | null;

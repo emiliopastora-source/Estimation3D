@@ -952,3 +952,6 @@
   .bld-ring          { width: 44px; height: 44px; }
   .bld-header__title { font-size: var(--ds-text-xl); }
 }
+.bld-works-count { color: inherit; font-weight: var(--ds-weight-semibold); text-decoration: underline; text-decoration-color: var(--ds-gold); text-underline-offset: 3px; border-radius: var(--ds-radius-sm); }
+.bld-works-count:hover { color: var(--ds-gold-ink); }
+.bld-works-count:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }

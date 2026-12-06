@@ -7,13 +7,14 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ContratoService } from '../../../services/contrato.service';
 import { AuthSupabaseService } from '../../../services/auth-supabase.service';
 import { ContratoConstructorListItem, nombreServicio } from '../../../models';
 import { PaginationComponent } from '../../../shared/pagination/pagination.component';
+import { FASES_OBRA, faseDesdeParam, faseObra } from '../../../shared/util/avance-expediente';
 import {
   coincideBusqueda, direccionLinea1, direccionLinea2, direccionCompleta,
 } from '../../../shared/util/busqueda';
@@ -46,7 +47,9 @@ export class EstimatorConstructionMonitoringListComponent implements OnInit {
   /** Ids cuya miniatura 3D falló al cargar → se muestra el marcador de posición. */
   private fotosFallidas = signal<Set<string>>(new Set<string>());
 
-  readonly estados    = ['todos', 'firmado', 'en_ejecucion', 'completado', 'cancelado'];
+  // Fase de obra (contrato + seguimiento): mismo criterio que los contadores del dashboard.
+  readonly estados: string[] = ['todos', ...FASES_OBRA];
+  private route = inject(ActivatedRoute);
   readonly POR_PAGINA = 15;
   paginaActual = signal(1);
 
@@ -54,7 +57,7 @@ export class EstimatorConstructionMonitoringListComponent implements OnInit {
     const estado = this.filtroEstado();
     const q      = this.busqueda().trim();
     return this._contratos().filter(c => {
-      if (estado !== 'todos' && c.estado !== estado) return false;
+      if (estado !== 'todos' && faseObra(c.estado, c.obra_estado) !== estado) return false;
       if (q) {
         const haystack = [
           c.expediente_numero,
@@ -88,7 +91,8 @@ export class EstimatorConstructionMonitoringListComponent implements OnInit {
   estadoCounts = computed(() => {
     const counts: Record<string, number> = {};
     for (const c of this._contratos()) {
-      counts[c.estado] = (counts[c.estado] ?? 0) + 1;
+      const f = faseObra(c.estado, c.obra_estado);
+      if (f) counts[f] = (counts[f] ?? 0) + 1;
     }
     return counts;
   });
@@ -115,6 +119,8 @@ export class EstimatorConstructionMonitoringListComponent implements OnInit {
   async ngOnInit() {
     const userId = this.user()?.id;
     if (!userId) { this.cargando.set(false); return; }
+    const fase = faseDesdeParam(this.route.snapshot.queryParamMap.get('estado'));
+    if (fase) this.filtroEstado.set(fase);
     try {
       const data = await this.contratoService.getContratosEstimador(userId);
       data.sort((a, b) => {
@@ -161,6 +167,14 @@ export class EstimatorConstructionMonitoringListComponent implements OnInit {
       archivado:    'badge-archivado',
     };
     return map[estado] ?? '';
+  }
+
+  iconoFase(fase: string): string {
+    const map: Record<string, string> = {
+      no_iniciada: 'bi-hourglass', en_curso: 'bi-hammer', pausada: 'bi-pause-circle',
+      por_cerrar: 'bi-flag', completada: 'bi-check-circle', cancelada: 'bi-x-circle',
+    };
+    return map[fase] ?? 'bi-circle';
   }
 
   iconoEstado(estado: string): string {

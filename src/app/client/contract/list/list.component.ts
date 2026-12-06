@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -44,6 +44,10 @@ export class ContractListComponent implements OnInit {
   // ── Agrupación por expediente (acordeón, como Mis documentos) ──────────────
   /** Expedientes abiertos. Arranca abierto el primero. */
   expandidos = signal<ReadonlySet<string>>(new Set());
+
+  /** Contrato al que lleva un enlace profundo (?contrato=…): se abre, se centra y se resalta. */
+  resaltado = signal<string | null>(null);
+  private route = inject(ActivatedRoute);
 
   /**
    * Una entrada por expediente: los que tienen contratos activos primero. Dentro,
@@ -117,8 +121,17 @@ export class ContractListComponent implements OnInit {
     if (!userId) { this.router.navigate(['/login']); return; }
     try {
       this.contratos.set(await this.contratoService.getMisContratos(userId));
-      const primero = this.grupos()[0];
-      if (primero) this.expandidos.set(new Set([primero.key]));
+      const destino = this.route.snapshot.queryParamMap.get('contrato');
+      const grupo   = destino ? this.grupos().find(g => [...g.activos, ...g.cerrados].some(c => c.id === destino)) : null;
+      if (grupo && destino) {
+        this.expandidos.set(new Set([grupo.key]));
+        this.resaltado.set(destino);
+        setTimeout(() => document.getElementById(`contrato-${destino}`)
+          ?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+      } else {
+        const primero = this.grupos()[0];
+        if (primero) this.expandidos.set(new Set([primero.key]));
+      }
     } catch (e: any) {
       console.error('[ContractList]', e.message);
     } finally {

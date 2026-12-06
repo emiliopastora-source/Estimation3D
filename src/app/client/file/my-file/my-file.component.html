@@ -270,6 +270,9 @@
       <app-aviso-archivado class="mb-4" ambito="expediente" />
     }
 
+    <!-- Ficha común: próxima acción, recorrido, fechas y lo que falta -->
+    <app-resumen-expediente class="mb-4" [expedienteId]="detalle()!.id" />
+
     <!-- ── Progreso del expediente ────────────────────────────────── -->
     <section class="exp-progress mb-4"
              [class.exp-progress--cancelado]="cerrado()">

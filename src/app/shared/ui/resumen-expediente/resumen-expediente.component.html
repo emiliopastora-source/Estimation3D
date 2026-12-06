@@ -1,0 +1,310 @@
+@if (cargando() && !resumen()) {
+  <section class="ficha ficha--cargando" aria-busy="true" [attr.aria-label]="'resumen.cargando' | translate">
+    <span class="ficha__sk ficha__sk--eyebrow"></span>
+    <span class="ficha__sk ficha__sk--titulo"></span>
+    <span class="ficha__sk ficha__sk--bloque"></span>
+  </section>
+} @else if (error()) {
+  <section class="ficha ficha--error" role="alert">
+    <p class="ficha__error-txt">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+      {{ 'resumen.error' | translate }}
+    </p>
+    <button type="button" class="btn btn-outline-primary btn-sm" (click)="cargar()">
+      {{ 'resumen.reintentar' | translate }}
+    </button>
+  </section>
+} @else if (resumen(); as r) {
+  <section class="ficha" [attr.aria-labelledby]="'ficha-' + r.expediente.id" [attr.aria-busy]="cargando()">
+
+    <!-- ── Cabecera ─────────────────────────────────────────────────────── -->
+    <header class="ficha__head">
+      <div class="ficha__head-txt">
+        <p class="page-eyebrow">{{ 'resumen.eyebrow' | translate }}</p>
+        <h2 class="ficha__titulo" [id]="'ficha-' + r.expediente.id">
+          {{ r.expediente.numero }}
+          @if (servicio()) { <span class="ficha__servicio">{{ servicio() }}</span> }
+        </h2>
+      </div>
+      <div class="ficha__head-meta">
+        <span class="ficha__estado" [attr.data-estado]="r.expediente.estado">{{ ('state.' + r.expediente.estado) | translate }}</span>
+        @if (enlaceExpediente() && destinoExp(); as d) {
+          <a class="ficha__abrir" [routerLink]="d.ruta" [queryParams]="d.query ?? null">
+            {{ 'resumen.abrir_expediente' | translate }}
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </a>
+        }
+      </div>
+    </header>
+
+    <!-- ── Próxima acción ───────────────────────────────────────────────── -->
+    @if (accion(); as a) {
+      <div class="ficha__accion" [class.ficha__accion--mia]="a.puedo" [class.ficha__accion--final]="esFinal()">
+        <div class="ficha__accion-txt">
+          <span class="ficha__accion-eyebrow">{{ 'resumen.proxima_accion' | translate }}</span>
+          <p class="ficha__accion-titulo">
+            {{ ('resumen.accion.' + a.codigo) | translate }}
+            @if (contratoAccion(); as c) {
+              <span class="ficha__accion-con">· {{ c.constructor_nombre }}</span>
+            }
+          </p>
+          @if (a.responsable_rol) {
+            <p class="ficha__accion-quien">
+              <i class="bi bi-person" aria-hidden="true"></i>
+              @if (a.puedo && esYo(a.responsable_id)) {
+                {{ 'resumen.te_toca' | translate }}
+              } @else {
+                {{ 'resumen.le_toca' | translate: { nombre: a.responsable_nombre || ('resumen.rol.' + a.responsable_rol | translate) } }}
+                <span class="ficha__rol">{{ ('resumen.rol.' + a.responsable_rol) | translate }}</span>
+              }
+            </p>
+          }
+          @if (tareaFirma(); as t) {
+            <p class="ficha__accion-tarea">
+              <i class="bi bi-clipboard-check" aria-hidden="true"></i>
+              {{ 'resumen.tarea_firma_asignada' | translate: { nombre: t.asignado_nombre, fecha: fecha(t.creado_en) } }}
+            </p>
+          }
+          @if (errorAsignar(); as msg) {
+            <p class="ficha__msg ficha__msg--error" role="alert">{{ msg }}</p>
+          }
+        </div>
+
+        <div class="ficha__accion-cta">
+          @if (a.puedo && destinoAccion(); as d) {
+            <a class="btn btn-primary btn-sm" [routerLink]="d.ruta" [queryParams]="d.query ?? null">
+              {{ ('resumen.cta.' + a.codigo) | translate }}
+              <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+          } @else if (!a.puedo && !esFinal() && destinoAccion(); as d) {
+            <a class="btn btn-outline-primary btn-sm" [routerLink]="d.ruta" [queryParams]="d.query ?? null">
+              {{ 'resumen.ver_detalle' | translate }}
+            </a>
+          }
+          @if (puedeAsignarFirma() && !tareaFirma()) {
+            <button type="button" class="btn btn-outline-primary btn-sm"
+                    [disabled]="asignando()" [attr.aria-busy]="asignando()"
+                    (click)="asignarFirma()">
+              @if (asignando()) {
+                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+              } @else {
+                <i class="bi bi-person-check" aria-hidden="true"></i>
+              }
+              {{ 'resumen.asignar_firma' | translate }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- ── Recorrido: estimación → oferta → contrato → obra ──────────────── -->
+    <div class="ficha__recorrido">
+      <div class="ficha__etapa">
+        <span class="ficha__etapa-lbl">{{ 'resumen.etapa.estimacion' | translate }}</span>
+        @if (r.estimacion?.costo_min != null || r.estimacion?.costo_max != null) {
+          <span class="ficha__etapa-val">{{ dinero(r.estimacion?.costo_min) }} – {{ dinero(r.estimacion?.costo_max) }}</span>
+          @if (r.estimador) { <span class="ficha__etapa-sub">{{ r.estimador.nombre }}</span> }
+        } @else {
+          <span class="ficha__etapa-val ficha__etapa-val--pend">{{ 'resumen.pendiente' | translate }}</span>
+          @if (r.estimador) { <span class="ficha__etapa-sub">{{ r.estimador.nombre }}</span> }
+        }
+      </div>
+
+      @if (r.contratos.length === 0) {
+        <div class="ficha__etapa">
+          <span class="ficha__etapa-lbl">{{ 'resumen.etapa.ofertas' | translate }}</span>
+          <span class="ficha__etapa-val" [class.ficha__etapa-val--pend]="r.ofertas.total === 0">
+            {{ 'resumen.ofertas_total' | translate: { n: r.ofertas.total } }}
+          </span>
+          @if (r.ofertas.pendientes > 0) {
+            <span class="ficha__etapa-sub">{{ 'resumen.ofertas_pendientes' | translate: { n: r.ofertas.pendientes } }}</span>
+          }
+        </div>
+        <div class="ficha__etapa">
+          <span class="ficha__etapa-lbl">{{ 'resumen.etapa.contrato' | translate }}</span>
+          <span class="ficha__etapa-val ficha__etapa-val--pend">{{ 'resumen.sin_contrato' | translate }}</span>
+        </div>
+        <div class="ficha__etapa">
+          <span class="ficha__etapa-lbl">{{ 'resumen.etapa.obra' | translate }}</span>
+          <span class="ficha__etapa-val ficha__etapa-val--pend">{{ 'resumen.sin_obra' | translate }}</span>
+        </div>
+      }
+    </div>
+
+    @for (c of r.contratos; track c.id) {
+      <article class="ficha__contrato" [class.ficha__contrato--fuera]="c.estado === 'cancelado' || c.estado === 'archivado'"
+               [attr.aria-label]="c.constructor_nombre">
+        <div class="ficha__recorrido ficha__recorrido--contrato">
+          <div class="ficha__etapa">
+            <span class="ficha__etapa-lbl">{{ 'resumen.etapa.oferta' | translate }}</span>
+            <span class="ficha__etapa-val">{{ dinero(c.precio_final) }}</span>
+            <span class="ficha__etapa-sub">{{ c.constructor_nombre }}</span>
+          </div>
+          <div class="ficha__etapa">
+            <span class="ficha__etapa-lbl">{{ 'resumen.etapa.contrato' | translate }}</span>
+            <span class="ficha__etapa-val" [attr.data-contrato]="c.estado">{{ ('resumen.contrato.' + c.estado) | translate }}</span>
+            <span class="ficha__etapa-sub">
+              @if (c.firmado_en) { {{ 'resumen.firmado_el' | translate: { fecha: fecha(c.firmado_en) } }} }
+              @else { {{ 'resumen.generado_el' | translate: { fecha: fecha(c.generado_en) } }} }
+            </span>
+            <a class="ficha__link" [routerLink]="destinoContrato(c).ruta" [queryParams]="destinoContrato(c).query ?? null">
+              {{ 'resumen.abrir_contrato' | translate }}
+            </a>
+          </div>
+          <div class="ficha__etapa">
+            <span class="ficha__etapa-lbl">{{ 'resumen.etapa.obra' | translate }}</span>
+            @if (c.obra; as o) {
+              <span class="ficha__etapa-val" [attr.data-obra]="o.estado">
+                {{ ('resumen.obra.' + o.estado) | translate }} · {{ pct(o.porcentaje) }} %
+              </span>
+              <span class="ficha__barra" role="progressbar" aria-valuemin="0" aria-valuemax="100"
+                    [attr.aria-valuenow]="pct(o.porcentaje)"
+                    [attr.aria-label]="'resumen.avance_obra' | translate">
+                <span class="ficha__barra-fill" [style.width.%]="pct(o.porcentaje)"></span>
+              </span>
+              <span class="ficha__etapa-sub">{{ (o.reportes === 1 ? 'resumen.reportes_uno' : 'resumen.reportes') | translate: { n: o.reportes } }}</span>
+              @if (c.estado !== 'generado') {
+                <a class="ficha__link" [routerLink]="destinoObra(c).ruta" [queryParams]="destinoObra(c).query ?? null">
+                  {{ 'resumen.abrir_obra' | translate }}
+                </a>
+              }
+            } @else {
+              <span class="ficha__etapa-val ficha__etapa-val--pend">{{ 'resumen.obra_tras_firma' | translate }}</span>
+            }
+          </div>
+        </div>
+
+        <!-- Tres fechas: no son la misma -->
+        <dl class="ficha__fechas">
+          <div class="ficha__fecha">
+            <dt>{{ 'resumen.fecha.propuesta' | translate }}</dt>
+            <dd>{{ fecha(c.oferta.fecha_inicio_propuesta) }}</dd>
+            <dd class="ficha__fecha-nota">{{ 'resumen.fecha.propuesta_nota' | translate }}</dd>
+          </div>
+          <div class="ficha__fecha">
+            <dt>{{ 'resumen.fecha.confirmada' | translate }}</dt>
+            @if (puedeConfirmarFecha(c)) {
+              <dd class="ficha__fecha-form">
+                <label class="visually-hidden" [for]="'fecha-' + c.id">{{ 'resumen.fecha.confirmada' | translate }}</label>
+                <input type="date" class="form-control form-control-sm" [id]="'fecha-' + c.id"
+                       [min]="hoy" [value]="valorFecha(c)"
+                       [attr.aria-invalid]="errorFecha()?.id === c.id"
+                       (input)="ponerFecha(c, $any($event.target).value)">
+                <button type="button" class="btn btn-outline-primary btn-sm"
+                        [disabled]="!valorFecha(c) || confirmandoId() === c.id || valorFecha(c) === c.obra?.fecha_inicio_confirmada"
+                        [attr.aria-busy]="confirmandoId() === c.id"
+                        (click)="confirmarFecha(c)">
+                  @if (confirmandoId() === c.id) {
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                  }
+                  {{ (c.obra?.fecha_inicio_confirmada ? 'resumen.fecha.cambiar' : 'resumen.fecha.confirmar') | translate }}
+                </button>
+              </dd>
+              @if (errorFecha()?.id === c.id) {
+                <dd class="ficha__msg ficha__msg--error" role="alert">{{ errorFecha()?.msg }}</dd>
+              }
+            } @else {
+              <dd>{{ fecha(c.obra?.fecha_inicio_confirmada) }}</dd>
+            }
+            <dd class="ficha__fecha-nota">{{ 'resumen.fecha.confirmada_nota' | translate }}</dd>
+          </div>
+          <div class="ficha__fecha">
+            <dt>{{ 'resumen.fecha.real' | translate }}</dt>
+            <dd>{{ fecha(c.obra?.fecha_inicio_real) }}</dd>
+            <dd class="ficha__fecha-nota">{{ 'resumen.fecha.real_nota' | translate }}</dd>
+          </div>
+        </dl>
+      </article>
+    }
+
+    <!-- ── Lo que falta ─────────────────────────────────────────────────── -->
+    @if (r.faltantes.length > 0) {
+      <div class="ficha__bloque">
+        <h3 class="ficha__subtitulo">{{ 'resumen.falta' | translate }}</h3>
+        <ul class="ficha__faltan">
+          @for (f of r.faltantes; track f.codigo + (f.contrato_id ?? '')) {
+            <li class="ficha__falta" [class.ficha__falta--mia]="esYo(f.responsable_id) || (f.responsable_rol === r.rol && !f.responsable_id)">
+              <span class="ficha__falta-que">
+                {{ ('resumen.faltante.' + f.codigo) | translate }}
+                @if (constructorDe(f.contrato_id); as n) { <span class="ficha__falta-con">· {{ n }}</span> }
+              </span>
+              <span class="ficha__falta-quien">
+                @if (esYo(f.responsable_id)) {
+                  {{ 'resumen.tu' | translate }}
+                } @else {
+                  {{ f.responsable_nombre || ('resumen.rol.' + f.responsable_rol | translate) }}
+                  @if (f.responsable_nombre && f.responsable_rol) {
+                    <span class="ficha__rol">{{ ('resumen.rol.' + f.responsable_rol) | translate }}</span>
+                  }
+                }
+              </span>
+              <span class="ficha__falta-donde">
+                @if (destinoFaltante(f); as d) {
+                  <a [routerLink]="d.ruta" [queryParams]="d.query ?? null">{{ ('resumen.donde.' + f.codigo) | translate }}</a>
+                } @else {
+                  {{ ('resumen.donde.' + f.codigo) | translate }}
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    } @else if (!esFinal()) {
+      <p class="ficha__nada">
+        <i class="bi bi-check2" aria-hidden="true"></i>
+        {{ 'resumen.nada_falta' | translate }}
+      </p>
+    }
+
+    <!-- ── Tareas abiertas ──────────────────────────────────────────────── -->
+    @if (r.tareas.length > 0) {
+      <div class="ficha__bloque">
+        <h3 class="ficha__subtitulo">{{ 'resumen.tareas' | translate }}</h3>
+        <ul class="ficha__tareas">
+          @for (t of r.tareas; track t.id) {
+            <li>
+              <span class="ficha__tarea-que">{{ ('resumen.tarea.' + t.tipo) | translate }}</span>
+              <span class="ficha__tarea-meta">
+                {{ 'resumen.tarea_meta' | translate: { asignado: t.asignado_nombre, creador: t.creado_por_nombre, fecha: fecha(t.creado_en) } }}
+                @if (t.origen === 'asistente') { <span class="ficha__rol">{{ 'resumen.origen_asistente' | translate }}</span> }
+              </span>
+            </li>
+          }
+        </ul>
+      </div>
+    }
+
+    <!-- ── Imprevistos y normativa ──────────────────────────────────────── -->
+    @if (r.imprevistos.length > 0 || r.fichas.length > 0) {
+      <details class="ficha__normativa">
+        <summary>
+          <span>{{ 'resumen.imprevistos_normativa' | translate }}</span>
+          <span class="ficha__normativa-n">{{ r.imprevistos.length }} · {{ r.fichas.length }}</span>
+          @if (r.senales_imprevisto > 0) {
+            <span class="ficha__senal">{{ 'resumen.senales' | translate: { n: r.senales_imprevisto } }}</span>
+          }
+        </summary>
+        @if (r.imprevistos.length > 0) {
+          <h4 class="ficha__mini">{{ 'resumen.imprevistos' | translate }}</h4>
+          <ul class="ficha__imprevistos">
+            @for (i of r.imprevistos; track i.codigo) {
+              <li>
+                <span>{{ titulo(i) }}</span>
+                @if (i.requiere_aprobacion) { <span class="ficha__rol">{{ 'resumen.requiere_aprobacion' | translate }}</span> }
+                @if (i.ficha_codigo) { <span class="ficha__codigo">{{ i.ficha_codigo }}</span> }
+              </li>
+            }
+          </ul>
+        }
+        @if (r.fichas.length > 0) {
+          <h4 class="ficha__mini">{{ 'resumen.normativa' | translate }}</h4>
+          <ul class="ficha__imprevistos">
+            @for (f of r.fichas; track f.codigo) {
+              <li><span class="ficha__codigo">{{ f.codigo }}</span> <span>{{ titulo(f) }}</span></li>
+            }
+          </ul>
+        }
+      </details>
+    }
+  </section>
+}

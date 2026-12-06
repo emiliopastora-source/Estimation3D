@@ -384,12 +384,44 @@
             </div>
 
             @if (puedeGuardar()) {
-              <button class="mon-btn mon-btn--primary"
-                      (click)="guardarReporte()"
-                      [disabled]="guardando()">
-                @if (guardando()) { <span class="mon-spinner"></span> }
-                {{ 'monitoring.guardar_btn' | translate }}
-              </button>
+              @if (confirmandoInicio()) {
+                <!-- Primer reporte: fija el inicio real. Se confirma antes de guardar. -->
+                <div class="mon-confirm-inicio" role="alertdialog"
+                     aria-labelledby="mon-confirm-inicio-t" aria-describedby="mon-confirm-inicio-d"
+                     (keydown.escape)="cancelarConfirmacionInicio()">
+                  <p class="mon-confirm-inicio__t" id="mon-confirm-inicio-t">
+                    <i class="bi bi-flag" aria-hidden="true"></i>
+                    {{ 'monitoring.confirm_inicio_titulo' | translate }}
+                  </p>
+                  <div id="mon-confirm-inicio-d">
+                    <p class="mon-confirm-inicio__d">
+                      {{ 'monitoring.confirm_inicio_texto' | translate: { fecha: fechaReporteLarga(), hora: horaInicio() } }}
+                    </p>
+                    @if (difiereDeConfirmada()) {
+                      <p class="mon-confirm-inicio__d mon-confirm-inicio__d--aviso">
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+                        {{ 'monitoring.confirm_inicio_difiere' | translate: { fecha: inicioConfirmadoLargo() } }}
+                      </p>
+                    }
+                  </div>
+                  <div class="mon-confirm-inicio__acc">
+                    <button type="button" class="mon-btn mon-btn--primary" (click)="solicitarGuardar()" [disabled]="guardando()">
+                      @if (guardando()) { <span class="mon-spinner"></span> }
+                      {{ 'monitoring.confirm_inicio_si' | translate }}
+                    </button>
+                    <button #btnCancelarInicio type="button" class="mon-btn" (click)="cancelarConfirmacionInicio()" [disabled]="guardando()">
+                      {{ 'common.cancel' | translate }}
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <button #btnGuardar class="mon-btn mon-btn--primary"
+                        (click)="solicitarGuardar()"
+                        [disabled]="guardando()">
+                  @if (guardando()) { <span class="mon-spinner"></span> }
+                  {{ 'monitoring.guardar_btn' | translate }}
+                </button>
+              }
             }
 
             @if (guardado()) {

@@ -1,4 +1,9 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import Anthropic from 'npm:@anthropic-ai/sdk@1.17.0';
+import {
+  HERRAMIENTAS, ejecutarHerramienta, ejecutarAccionConfirmada, ErrorHerramienta,
+  type AccionVM, type Ctx, type Enlace,
+} from './herramientas.ts';
 
 // ── Asistente IA Estimation3D ────────────────────────────────────────────────
 // Función de borde: recibe el historial de chat + un expediente, reúne los datos
@@ -11,6 +16,14 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 //   · contexto (qué datos ve — p. ej. el constructor no ve ofertas ajenas),
 //   · persona (consultor del propietario, asistente técnico del estimador,
 //     asistente del constructor, o asistente operativo del administrador).
+//
+// Agente: además de conversar, el asistente usa herramientas (herramientas.ts)
+// para abrir otro expediente, decir qué falta y quién lo completa, mostrar la
+// oferta aceptada y el contrato, asignar la verificación de la firma y
+// preparar el reporte diario. Las herramientas trabajan con el JWT del
+// usuario (mismos permisos que la pantalla), quedan registradas en
+// `asistente_accion` y lo que fija datos espera la confirmación explícita del
+// usuario: un segundo modo de esta función (`accion`) la ejecuta sin modelo.
 //
 // Fuentes de verdad de referencia inyectadas: el catálogo de imprevistos del
 // servicio (imprevisto_catalogo) y las fichas normativas de Quebec
@@ -27,10 +40,10 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const MODEL = 'claude-sonnet-4-6';
-const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+// Modelo configurable por secreto (ASISTENTE_MODEL) para poder volver atrás sin desplegar código.
+const MODEL = Deno.env.get('ASISTENTE_MODEL') ?? 'claude-opus-5-5';
 const MAX_MENSAJES = 20;   // límite de turnos de historial aceptados
-const MAX_TOOL_ITERS = 4;  // tope de vueltas del bucle de herramientas
+const MAX_TOOL_ITERS = 8;  // tope de vueltas del bucle de herramientas
 const ROLES_PERMITIDOS = ['cliente', 'estimador', 'constructor', 'administrador'] as const;
 
 // Tipos de evento de escalación que el asistente puede registrar.
@@ -78,6 +91,9 @@ const TOOL_REGISTRAR_EVENTO = {
   },
 };
 
+// Orden fijo de herramientas: forma parte del prefijo que se cachea.
+const TOOLS = [...HERRAMIENTAS, TOOL_REGISTRAR_EVENTO];
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -87,11 +103,9 @@ Deno.serve(async (req: Request) => {
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) return fail('no_autorizado', 'No autorizado', 401);
 
-    const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
-    if (!apiKey) return fail('servicio_no_configurado', 'Servicio no configurado (falta ANTHROPIC_API_KEY)', 500);
-
     const supabaseUrl    = Deno.env.get('SUPABASE_URL')!;
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const anonKey        = Deno.env.get('SUPABASE_ANON_KEY')!;
     const db = createClient(supabaseUrl, serviceRoleKey, {
       auth: { autoRefreshToken: false, persistSession: false },
     });
@@ -101,20 +115,47 @@ Deno.serve(async (req: Request) => {
     const { data: { user }, error: userError } = await db.auth.getUser(token);
     if (userError || !user) return fail('token_invalido', 'Token inválido o expirado', 401);
 
-    const { data: perfil } = await db.from('perfil').select('rol').eq('id', user.id).single();
+    const { data: perfil } = await db.from('perfil').select('rol, activo').eq('id', user.id).single();
     const rol = perfil?.rol as Rol | undefined;
-    if (!rol || !ROLES_PERMITIDOS.includes(rol)) {
+    if (!rol || !ROLES_PERMITIDOS.includes(rol) || perfil?.activo === false) {
       return fail('rol_no_permitido', 'Acceso denegado', 403);
     }
+
+    // Cliente con el JWT del usuario: las herramientas leen y escriben con SUS permisos.
+    const dbUsuario = createClient(supabaseUrl, anonKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
+      global: { headers: { Authorization: authHeader } },
+    });
 
     // 2. Validar cuerpo.
     const body = await req.json().catch(() => null);
     const expedienteId: string | undefined = body?.expedienteId;
     const lang: string = ['fr', 'es', 'en'].includes(body?.lang) ? body.lang : 'fr';
-    const rawMessages = Array.isArray(body?.messages) ? body.messages : [];
 
     if (!expedienteId) return fail('falta_expediente', 'Falta expedienteId', 400);
 
+    const ctx: Ctx = {
+      db, dbUsuario, userId: user.id, rol, expedienteActivo: expedienteId, lang,
+      enlaces: [], acciones: [],
+    };
+
+    // 2b. Confirmar o descartar una acción propuesta: no pasa por el modelo.
+    if (body?.accion) {
+      const accionId = String(body.accion.id ?? '');
+      const decision = body.accion.decision === 'descartar' ? 'descartar' : 'confirmar';
+      try {
+        const res = await ejecutarAccionConfirmada(ctx, accionId, decision);
+        return json(res, 200);
+      } catch (e) {
+        if (e instanceof ErrorHerramienta) return fail(e.codigo, e.message, 404);
+        throw e;
+      }
+    }
+
+    const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
+    if (!apiKey) return fail('servicio_no_configurado', 'Servicio no configurado (falta ANTHROPIC_API_KEY)', 500);
+
+    const rawMessages = Array.isArray(body?.messages) ? body.messages : [];
     const messages: ChatMessage[] = rawMessages
       .filter((m: any) => (m?.role === 'user' || m?.role === 'assistant') && typeof m?.content === 'string')
       .slice(-MAX_MENSAJES)
@@ -128,44 +169,65 @@ Deno.serve(async (req: Request) => {
     const contexto = await construirContexto(db, expedienteId, user.id, rol, lang);
     if (!contexto) return fail('expediente_sin_acceso', 'Expediente no encontrado o sin acceso', 404);
 
-    // 4. Construir prompt y ejecutar el bucle con Claude (con herramientas).
-    const system = buildSystemPrompt(contexto, lang, rol);
+    // 4. Prompt y bucle del agente. El bloque estable (persona + expediente +
+    //    referencias) se cachea; las acciones recientes van aparte, detrás.
+    const system = [
+      { type: 'text', text: buildSystemPrompt(contexto, lang, rol), cache_control: { type: 'ephemeral' } },
+      { type: 'text', text: await accionesRecientes(db, user.id, expedienteId) },
+    ];
+    // ANTHROPIC_BASE_URL solo se define en el entorno local de pruebas (modelo simulado).
+    const client = new Anthropic({ apiKey, baseURL: Deno.env.get('ANTHROPIC_BASE_URL') || undefined });
     const eventos: EventoPendiente[] = [];
     let respuesta = '…';
     let refusal = false;
 
     for (let iter = 0; iter < MAX_TOOL_ITERS; iter++) {
-      const data = await callClaude(apiKey, {
-        model: MODEL,
-        max_tokens: 1500,
-        system,
-        tools: [TOOL_REGISTRAR_EVENTO],
-        messages,
-      });
+      let data: any;
+      try {
+        data = await client.beta.messages.create({
+          model: MODEL,
+          max_tokens: 16000,
+          betas: ['server-side-fallback-2026-07-01'],
+          fallbacks: 'default',
+          output_config: { effort: 'medium' },
+          cache_control: { type: 'ephemeral' },
+          system,
+          tools: TOOLS,
+          messages,
+        } as any);
+      } catch (e) {
+        if (e instanceof Anthropic.APIError) {
+          console.error('Anthropic error', e.status, e.message);
+          throw new Error('anthropic');
+        }
+        throw e;
+      }
 
       if (data?.stop_reason === 'refusal') { refusal = true; break; }
 
       const bloques = (data?.content ?? []) as any[];
       const texto = bloques.filter((b) => b?.type === 'text').map((b) => b.text).join('\n').trim();
-      const toolUses = bloques.filter((b) => b?.type === 'tool_use' && b?.name === 'registrar_evento');
+      if (texto) respuesta = texto; // conserva texto parcial por si es la última vuelta
 
-      if (toolUses.length && iter < MAX_TOOL_ITERS - 1) {
-        // El modelo pidió registrar eventos: acúsalos y deja que continúe.
-        messages.push({ role: 'assistant', content: bloques });
-        const results: any[] = [];
-        for (const tu of toolUses) {
+      const toolUses = bloques.filter((b) => b?.type === 'tool_use');
+      if (data?.stop_reason !== 'tool_use' || !toolUses.length) break;
+
+      // El turno del asistente vuelve tal cual (incluidos los bloques de razonamiento).
+      messages.push({ role: 'assistant', content: bloques });
+      const results: any[] = [];
+      for (const tu of toolUses) {
+        if (tu.name === 'registrar_evento') {
           const tipo = tu?.input?.tipo;
           const resumen = String(tu?.input?.resumen ?? '').slice(0, 1000);
           if (TIPOS_EVENTO.includes(tipo)) eventos.push({ tipo, resumen });
           results.push({ type: 'tool_result', tool_use_id: tu.id, content: 'Evento registrado.' });
+          continue;
         }
-        messages.push({ role: 'user', content: results });
-        if (texto) respuesta = texto; // conserva texto parcial por si es la última vuelta
-        continue;
+        const r = await ejecutarHerramienta(ctx, tu.name, tu.input);
+        results.push({ type: 'tool_result', tool_use_id: tu.id, content: r.contenido, ...(r.error ? { is_error: true } : {}) });
       }
-
-      if (texto) respuesta = texto;
-      break;
+      // Todos los resultados en un solo mensaje de usuario.
+      messages.push({ role: 'user', content: results });
     }
 
     if (refusal) return json({ reply: null, refusal: true }, 200);
@@ -189,8 +251,7 @@ Deno.serve(async (req: Request) => {
 
     // 6. Persistir el turno (última pregunta + respuesta) para este usuario.
     try {
-      const ultimaPregunta = String(messages.find((m) => m.role === 'user')?.content ?? '');
-      const preguntaOriginal = rawMessages.filter((m: any) => m?.role === 'user').slice(-1)[0]?.content ?? ultimaPregunta;
+      const preguntaOriginal = rawMessages.filter((m: any) => m?.role === 'user').slice(-1)[0]?.content ?? '';
       await db.from('asistente_conversacion').insert([
         { expediente_id: expedienteId, usuario_id: user.id, role: 'user',      content: String(preguntaOriginal).slice(0, 4000) },
         { expediente_id: expedienteId, usuario_id: user.id, role: 'assistant', content: respuesta },
@@ -199,7 +260,7 @@ Deno.serve(async (req: Request) => {
       console.error('No se pudo persistir la conversación', e);
     }
 
-    return json({ reply: respuesta }, 200);
+    return json({ reply: respuesta, acciones: ctx.acciones as AccionVM[], enlaces: ctx.enlaces as Enlace[] }, 200);
 
   } catch (err: any) {
     console.error('asistente-ia', err);
@@ -210,24 +271,26 @@ Deno.serve(async (req: Request) => {
   }
 });
 
-// ── Llamada a Claude ──────────────────────────────────────────────────────────
-
-async function callClaude(apiKey: string, body: unknown): Promise<any> {
-  const resp = await fetch(ANTHROPIC_URL, {
-    method: 'POST',
-    headers: {
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify(body),
-  });
-  if (!resp.ok) {
-    const detail = await resp.text().catch(() => '');
-    console.error('Anthropic error', resp.status, detail);
-    throw new Error('anthropic');
+/**
+ * Lo que el asistente hizo o propuso en las últimas 24 h sobre este expediente
+ * para este usuario: así sabe, en el turno siguiente, si un reporte se confirmó
+ * o se descartó con el botón (eso no pasa por el modelo).
+ */
+async function accionesRecientes(db: any, userId: string, expedienteId: string): Promise<string> {
+  try {
+    const desde = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+    const { data } = await db.from('asistente_accion')
+      .select('herramienta, estado, actualizado_en')
+      .eq('usuario_id', userId).eq('expediente_id', expedienteId)
+      .in('estado', ['propuesta', 'ejecutada', 'descartada', 'rechazada'])
+      .neq('herramienta', 'resumen_expediente')
+      .gte('creado_en', desde).order('creado_en', { ascending: false }).limit(8);
+    if (!data?.length) return '<acciones_recientes>Ninguna.</acciones_recientes>';
+    const l = data.map((a: any) => `  ${a.herramienta}: ${a.estado} (${String(a.actualizado_en).slice(0, 16)})`);
+    return `<acciones_recientes>\n${l.join('\n')}\n</acciones_recientes>`;
+  } catch {
+    return '<acciones_recientes>No disponibles.</acciones_recientes>';
   }
-  return resp.json();
 }
 
 // ── Utilidades de formato ─────────────────────────────────────────────────────
@@ -624,7 +687,7 @@ function personaPorRol(rol: Rol, servicioNombre: string): Persona {
       };
     case 'administrador':
       return {
-        intro: `un asistente OPERATIVO para el ADMINISTRADOR de Estimation3D. Eres ojos, no manos: analizas; NUNCA ejecutas transiciones de estado ni decisiones de expediente. Tienes visión completa del expediente.`,
+        intro: `un asistente OPERATIVO para el ADMINISTRADOR de Estimation3D. Analizas y das seguimiento: puedes asignar la verificación de una firma con tu herramienta, pero NUNCA ejecutas transiciones de estado ni decisiones de expediente (firmar, aceptar, cancelar, cerrar): para eso das el enlace a la pantalla donde se hacen. Tienes visión completa del expediente.`,
         extra: [
           '- F1 · QC PRE-PUBLICACIÓN: revisa el expediente en busca de data faltante, inconsistencias y fotos sin zona asignada. Propón un bloqueo si corresponde — el humano decide.',
           '- F2 · AGREGACIÓN DE IMPREVISTOS: a partir del <catalogo_imprevistos> y los datos presentes, resume frecuencia por servicio, perfil de edificio y costo/día promedio (embrión del modelo actuarial). No inventes cifras que no estén en el contexto.',
@@ -656,8 +719,13 @@ const REGLAS_COMUNES = `- FUENTE DE VERDAD: responde solo con lo presente en el 
 - NEUTRALIDAD (inviolable): nunca recomiendas un contratista, una oferta ni un precio;
   nunca revelas a un actor la información de otro; no te presentes como mediador ni árbitro
   de disputas. Tu función es que todas las partes vean la MISMA información con la misma claridad.
-- NO EJECUTAS ACCIONES: no cambias el estado del expediente ni tomas decisiones; propones y
-  explicas — el sistema y las personas deciden.
+- ACCIONES: solo actúas con tus herramientas y con los permisos del usuario que te habla
+  (el servidor valida rol, permiso y estado; si una herramienta dice que no, explícalo tal cual).
+  Nunca aceptas ofertas, firmas, cancelas ni cierras contratos: das el enlace a la pantalla
+  donde la persona lo hace con su propia confirmación. El reporte diario solo se PREPARA:
+  queda como propuesta y el usuario lo guarda con el botón «Confirmar» bajo tu respuesta;
+  nunca digas que está guardado si la herramienta no lo dice. Nunca afirmes haber hecho algo
+  que ninguna herramienta devolvió como hecho.
 - LÍMITE · SALUD: cero diagnóstico de salud. Si alguien describe síntomas, recomiéndale
   consultar a un profesional de salud y registra el evento salud_mencionada.
 - LÍMITE · AMIANTO: cero identificación visual de amianto. El amianto exige análisis de
@@ -690,6 +758,27 @@ ${especialidad}
 Reglas:
 ${p.extra}
 ${REGLAS_COMUNES}
+- AGENTE · CÓMO RESPONDER:
+  · «Abre el expediente X y dime qué falta»: buscar_expediente si X no es el activo, luego
+    resumen_expediente. Di el estado, la próxima acción y, por cada faltante, QUÉ falta, QUIÉN
+    puede completarlo (nombre y rol) y DÓNDE (la pantalla; los enlaces aparecen como botones).
+  · «Muéstrame la oferta aceptada y abre el contrato»: ver_oferta_y_contrato; resume la oferta
+    (constructor, precio, plazo, garantía, inicio PROPUESTO) y el estado del contrato.
+  · «Asigna la verificación de la firma al responsable»: asignar_verificacion_firma; di a quién
+    quedó asignada y si ya existía.
+  · «Prepara el reporte de hoy con estas actividades»: preparar_reporte_diario con las
+    actividades tal como las dijo; si falta un dato, pídelo sin inventarlo; si es el primer
+    reporte, advierte que al confirmarlo fija la fecha de inicio real.
+  · Si falta un dato, di cuál, quién puede completarlo y dónde.
+  · Fechas de inicio: distingue SIEMPRE la propuesta en la oferta, la confirmada tras la firma
+    y la real (la fija el primer reporte). Nunca presentes la propuesta como inicio de obra.
+  · Avance: el avance de la CONTRATACIÓN (oferta elegida, contrato firmado) no es avance de
+    OBRA. Un contrato firmado con la obra al 0 % no está «terminado».
+  · Si el expediente que se consulta no es el activo, dilo: su enlace aparece como botón.
+  · Los enlaces y las acciones se muestran como BOTONES debajo de tu respuesta. No escribas
+    rutas ni URLs en el texto (nada de «/client/...» ni «/admin/...»): nombra la pantalla
+    («en su pantalla de contratos») o el botón («con el botón Abrir el contrato»).
+  · No menciones nombres de herramientas ni de campos internos (como «puedo» o «faltantes»).
 - Para cifras (precios, plazos, ahorros) usa exactamente las del expediente. No calcules
   montos nuevos "de cabeza": usa solo las cifras y los agregados ya presentes.
 - Adjuntos: el expediente puede incluir tours 3D (Matterport), fotos, videos y documentos,
@@ -700,6 +789,9 @@ ${REGLAS_COMUNES}
 - Idioma: comprende la pregunta en cualquier idioma, pero responde SIEMPRE en ${idioma},
   con registro claro y sin jerga.
 - Tono: claro, conciso y profesional. Usa viñetas cuando ayuden a comparar.
+- Formato: tu respuesta se muestra como TEXTO PLANO. No uses markdown: nada de **negritas**,
+  #, tablas ni enlaces [texto](url). Para listas, una línea por punto que empiece por «- »;
+  para separar bloques, una línea en blanco y un título corto terminado en dos puntos.
 
 ${referencias}Estos son los datos reales del expediente:
 

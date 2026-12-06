@@ -982,3 +982,20 @@
   .mon-hkpi             { min-width: 50px; padding: var(--ds-space-1) var(--ds-space-2); }
   .mon-hkpi strong      { font-size: var(--ds-text-base); }
 }
+
+/* Confirmación del primer reporte (fija el inicio real de la obra) */
+.mon-confirm-inicio {
+  border: 1px solid var(--ds-gold-soft);
+  border-left: 3px solid var(--ds-gold);
+  background: var(--ds-gold-faint);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-2);
+}
+.mon-confirm-inicio__t { margin: 0; font-weight: var(--ds-weight-semibold); color: var(--ds-ink); display: flex; gap: var(--ds-space-2); align-items: center; }
+.mon-confirm-inicio__d { margin: 0; font-size: var(--ds-text-sm); color: var(--ds-ink-secondary); }
+#mon-confirm-inicio-d { display: flex; flex-direction: column; gap: var(--ds-space-1); }
+.mon-confirm-inicio__d--aviso { color: var(--ds-warning-ink); display: flex; gap: var(--ds-space-2); align-items: baseline; } /* 5.3:1 sobre gold-faint */
+.mon-confirm-inicio__acc { display: flex; gap: var(--ds-space-2); flex-wrap: wrap; }

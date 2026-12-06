@@ -20,6 +20,7 @@ import { ArchivarExpedienteComponent } from '../../../shared/ui/archivar-expedie
 import { BotonArchivarComponent } from '../../../shared/ui/archivar-expediente/boton-archivar.component';
 import { CAMPOS_FALTANTES, CampoExtra } from '../../../shared/ui/campos-faltantes/campos-faltantes.component';
 import { VideoExpedienteComponent } from '../../../shared/ui/presentacion-videos/video-expediente.component';
+import { ResumenExpedienteComponent } from '../../../shared/ui/resumen-expediente/resumen-expediente.component';
 
 interface ClienteRow {
   id: string;
@@ -51,7 +52,7 @@ const CONTRATO_PCT: Record<string, number> = {
 @Component({
     selector: 'app-admin-file-edit',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [ReactiveFormsModule, FormsModule, TranslatePipe, AdminFileEstimatorReportComponent, AdminFileBuilderBidsComponent, ServicioSelectorComponent, AvisoArchivadoComponent, ArchivarExpedienteComponent, BotonArchivarComponent, VideoExpedienteComponent, ...CAMPOS_FALTANTES],
+    imports: [ReactiveFormsModule, FormsModule, TranslatePipe, AdminFileEstimatorReportComponent, AdminFileBuilderBidsComponent, ServicioSelectorComponent, AvisoArchivadoComponent, ArchivarExpedienteComponent, BotonArchivarComponent, VideoExpedienteComponent, ResumenExpedienteComponent, ...CAMPOS_FALTANTES],
     templateUrl: './edit.component.html',
     styleUrl: './edit.component.css'
 })

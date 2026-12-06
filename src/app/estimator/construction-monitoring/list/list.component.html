@@ -82,12 +82,12 @@
                   [class.status-chip--active]="filtroEstado() === estado"
                   (click)="filtroEstado.set(estado)">
             @if (estado !== 'todos') {
-              <i class="bi {{ iconoEstado(estado) }} status-chip__icon"></i>
+              <i class="bi {{ iconoFase(estado) }} status-chip__icon" aria-hidden="true"></i>
             }
             <span class="status-chip__label">
               {{ estado === 'todos'
                   ? ('common.all' | translate)
-                  : (('construction_monitoring.estado_' + estado) | translate) }}
+                  : (('fase_obra.' + estado) | translate) }}
             </span>
             <span class="status-chip__count">
               {{ estado === 'todos' ? total : (estadoCounts()[estado] || 0) }}

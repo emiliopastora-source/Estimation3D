@@ -464,3 +464,7 @@
   .sign-panel, .pdf-viewer-wrap, .cancel-panel { animation: none; }
   .ct, .btn-dl, .btn-pdf, .btn-sign, .btn-cancel-action { transition-duration: 1ms; }
 }
+
+/* Contrato al que lleva un enlace profundo (?contrato=…) */
+.ct--resaltado { box-shadow: 0 0 0 2px var(--ds-gold), var(--ds-shadow-sm); }
+.ct:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }

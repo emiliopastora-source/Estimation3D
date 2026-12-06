@@ -8,6 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { TranslatePipe } from '@ngx-translate/core';
 import { AuthSupabaseService } from '../../../services/auth-supabase.service';
@@ -42,6 +43,10 @@ export class ClientConstructionMonitoringListComponent implements OnInit, OnDest
   /** Expedientes abiertos. En la primera carga, el primero; luego, lo que elija el usuario. */
   expandidos = signal<ReadonlySet<string>>(new Set());
   private expansionInicial = false;
+
+  /** Enlace profundo ?contrato=…: abre su expediente, centra la obra y la resalta. */
+  private route = inject(ActivatedRoute);
+  resaltado = signal<string | null>(this.route.snapshot.queryParamMap.get('contrato'));
 
   /** Una entrada por expediente, en el orden de las obras (la más reciente primero). */
   grupos = computed(() => {
@@ -115,7 +120,13 @@ export class ClientConstructionMonitoringListComponent implements OnInit, OnDest
       );
       if (!this.expansionInicial && this.grupos().length) {
         this.expansionInicial = true;
-        this.expandidos.set(new Set([this.grupos()[0].numero]));
+        const destino = this.resaltado();
+        const grupo   = destino ? this.grupos().find(g => g.obras.some(o => o.contratoId === destino)) : null;
+        this.expandidos.set(new Set([(grupo ?? this.grupos()[0]).numero]));
+        if (grupo) {
+          setTimeout(() => document.getElementById(`obra-${destino}`)
+            ?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
+        }
       }
       this.error.set(null);
     } catch (e: unknown) {

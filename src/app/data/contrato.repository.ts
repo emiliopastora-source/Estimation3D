@@ -109,7 +109,7 @@ export class ContratoRepository {
         ),
         constructor:constructor_id ( nombre, apellido, telefono, email ),
         oferta:oferta_id ( fecha_inicio ),
-        seguimiento:seguimiento_obra ( estado, porcentaje_avance, actualizado_en )
+        seguimiento:seguimiento_obra ( estado, porcentaje_avance, actualizado_en, fecha_inicio_real, fecha_inicio_confirmada )
       `)
       .eq('expediente_id', expedienteId)
       .order('generado_en', { ascending: false });

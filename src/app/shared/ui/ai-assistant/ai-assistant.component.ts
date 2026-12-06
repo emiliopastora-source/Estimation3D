@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   computed,
   effect,
@@ -11,14 +12,18 @@ import {
   ElementRef,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { AuthSupabaseService } from '../../../services/auth-supabase.service';
 import { EdgeErrorService } from '../../../services/edge-error.service';
 import { ExpedienteRepository, OfertaRepository } from '../../../data';
 import {
+  AccionAsistente,
   AsistenteIaService,
   ChatMensaje,
+  EnlaceAsistente,
 } from '../../../services/asistente-ia.service';
 
 interface ExpedienteOpcion {
@@ -32,7 +37,36 @@ interface BurbujaError {
   content: string;
 }
 
-type Burbuja = ChatMensaje | BurbujaError;
+/** Respuesta del agente: el texto más lo que hizo (enlaces y acciones). */
+interface BurbujaAsistente extends ChatMensaje {
+  role:      'assistant';
+  enlaces?:  EnlaceAsistente[];
+  acciones?: AccionAsistente[];
+}
+
+type Burbuja = ChatMensaje | BurbujaAsistente | BurbujaError;
+
+/** Estado local de una tarjeta de acción tras pulsar Confirmar o Descartar. */
+interface DecisionAccion {
+  estado:   'enviando' | 'hecha' | 'descartada' | 'error';
+  mensaje?: string;
+  enlaces?: EnlaceAsistente[];
+}
+
+/** Instrucción sugerida al agente. `rellenar`: se copia al cuadro para completarla. */
+interface Instruccion { clave: string; rellenar?: boolean }
+
+/** Reconocimiento de voz del navegador (Chrome/Edge/Safari lo exponen con prefijo). */
+type Reconocedor = {
+  lang: string; interimResults: boolean; continuous: boolean;
+  onresult: ((e: any) => void) | null; onend: (() => void) | null; onerror: ((e: any) => void) | null;
+  start(): void; stop(): void;
+};
+const SR: (new () => Reconocedor) | null =
+  typeof window !== 'undefined'
+    ? ((window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition ?? null)
+    : null;
+const LOCALE_VOZ: Record<string, string> = { es: 'es-ES', en: 'en-CA', fr: 'fr-CA' };
 
 /**
  * Asistente IA — chat contextual por expediente, consciente del rol.
@@ -46,11 +80,11 @@ type Burbuja = ChatMensaje | BurbujaError;
 @Component({
     selector: 'app-ai-assistant',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, FormsModule],
+    imports: [TranslatePipe, FormsModule, RouterLink, NgTemplateOutlet],
     templateUrl: './ai-assistant.component.html',
     styleUrl: './ai-assistant.component.css'
 })
-export class AiAssistantComponent implements OnInit {
+export class AiAssistantComponent implements OnInit, OnDestroy {
   private auth      = inject(AuthSupabaseService);
   private expRepo   = inject(ExpedienteRepository);
   private ofertaRepo = inject(OfertaRepository);
@@ -110,6 +144,40 @@ export class AiAssistantComponent implements OnInit {
     ],
   };
   faqs = computed(() => this.FAQS_POR_ROL[this.rol()] ?? this.FAQS_POR_ROL['cliente']);
+
+  // Instrucciones de agente por rol: abren, enseñan y preparan, siempre con
+  // los permisos del usuario. Las que piden datos se copian al cuadro.
+  private readonly INSTRUCCIONES_POR_ROL: Record<string, Instruccion[]> = {
+    cliente: [
+      { clave: 'ai_assistant.ins_que_falta' },
+      { clave: 'ai_assistant.ins_oferta_contrato' },
+    ],
+    estimador: [
+      { clave: 'ai_assistant.ins_que_falta' },
+      { clave: 'ai_assistant.ins_asignar_firma' },
+      { clave: 'ai_assistant.ins_oferta_contrato' },
+    ],
+    constructor: [
+      { clave: 'ai_assistant.ins_que_falta' },
+      { clave: 'ai_assistant.ins_reporte', rellenar: true },
+    ],
+    administrador: [
+      { clave: 'ai_assistant.ins_abrir_numero', rellenar: true },
+      { clave: 'ai_assistant.ins_oferta_contrato' },
+      { clave: 'ai_assistant.ins_asignar_firma' },
+    ],
+  };
+  instrucciones = computed(() => this.INSTRUCCIONES_POR_ROL[this.rol()] ?? this.INSTRUCCIONES_POR_ROL['cliente']);
+
+  /** Propuestas pendientes de confirmar que siguen vigentes al recargar la página. */
+  pendientes = signal<AccionAsistente[]>([]);
+  /** Lo que el usuario ya decidió en cada tarjeta (id de acción → estado). */
+  decisiones = signal<Record<string, DecisionAccion>>({});
+
+  // ── Voz ───────────────────────────────────────────────────────────────────
+  readonly vozDisponible = !!SR;
+  escuchando = signal(false);
+  private reconocedor: Reconocedor | null = null;
 
   // Capacidades para el estado vacío (clave icono / título / descripción).
   readonly capacidades = [
@@ -207,15 +275,19 @@ export class AiAssistantComponent implements OnInit {
     void this.cargarConversacion(id);
   }
 
-  /** Carga el historial persistido del expediente en la conversación. */
+  /** Carga el historial persistido del expediente y sus propuestas sin confirmar. */
   private async cargarConversacion(expId: string): Promise<void> {
-    try {
-      const historial = await this.asistente.cargarHistorial(expId);
-      // Evita carreras si el usuario cambió de expediente mientras cargaba.
-      if (this.seleccionado() === expId) this.mensajes.set(historial);
-    } catch {
-      // Silencioso: si falla la carga, se deja la conversación vacía.
-    }
+    this.pendientes.set([]);
+    const uid = this.user()?.id;
+    const [historial, pendientes] = await Promise.allSettled([
+      this.asistente.cargarHistorial(expId),
+      uid ? this.asistente.propuestasPendientes(expId, uid) : Promise.resolve([]),
+    ]);
+    // Evita carreras si el usuario cambió de expediente mientras cargaba.
+    if (this.seleccionado() !== expId) return;
+    // Silencioso: si falla la carga, se deja la conversación vacía.
+    if (historial.status === 'fulfilled') this.mensajes.set(historial.value);
+    if (pendientes.status === 'fulfilled') this.pendientes.set(pendientes.value);
   }
 
   /** Borra la conversación persistida del expediente activo. */
@@ -231,12 +303,26 @@ export class AiAssistantComponent implements OnInit {
   }
 
   get hayConversacion(): boolean {
-    return this.mensajes().length > 0;
+    return this.mensajes().length > 0 || this.pendientes().length > 0;
   }
 
   // ── Envío ─────────────────────────────────────────────────────────────────
   usarFaq(clave: string): void {
     this.enviar(this.translate.instant(clave));
+  }
+
+  usarInstruccion(i: Instruccion): void {
+    const texto = this.translate.instant(i.clave);
+    if (i.rellenar) {
+      this.borrador.set(texto);
+      queueMicrotask(() => {
+        const ta = document.querySelector<HTMLTextAreaElement>('.ai-composer__input');
+        ta?.focus();
+        ta?.setSelectionRange(texto.length, texto.length);
+      });
+    } else {
+      this.enviar(texto);
+    }
   }
 
   enviarBorrador(): void {
@@ -261,7 +347,11 @@ export class AiAssistantComponent implements OnInit {
       const reply = res.refusal
         ? this.translate.instant('ai_assistant.refusal')
         : (res.reply ?? this.translate.instant('ai_assistant.empty_reply'));
-      this.mensajes.update(m => [...m, { role: 'assistant', content: reply }]);
+      const acciones = res.acciones ?? [];
+      this.mensajes.update(m => [...m, { role: 'assistant', content: reply, enlaces: res.enlaces ?? [], acciones }]);
+      // Una propuesta nueva sustituye a la anterior del mismo día (lo hace el servidor):
+      // las pendientes que traía la recarga ya no valen.
+      if (acciones.some(a => a.estado === 'propuesta')) this.pendientes.set([]);
     } catch (e: unknown) {
       // La edge function distingue sin acceso, sin configurar, modelo caído…
       // Antes todo caía en el mismo texto genérico.
@@ -269,6 +359,84 @@ export class AiAssistantComponent implements OnInit {
     } finally {
       this.enviando.set(false);
     }
+  }
+
+  // ── Acciones del agente ───────────────────────────────────────────────────
+
+  enlacesDe(m: Burbuja): EnlaceAsistente[] { return (m as BurbujaAsistente).enlaces ?? []; }
+  accionesDe(m: Burbuja): AccionAsistente[] { return (m as BurbujaAsistente).acciones ?? []; }
+
+  decision(a: AccionAsistente): DecisionAccion | null { return this.decisiones()[a.id] ?? null; }
+
+  /** Confirmar o descartar. Se bloquea el botón al instante: un doble clic no envía dos veces. */
+  async decidir(a: AccionAsistente, decision: 'confirmar' | 'descartar'): Promise<void> {
+    const expId = this.seleccionado();
+    if (!expId || this.decision(a)?.estado === 'enviando') return;
+    this.decisiones.update(d => ({ ...d, [a.id]: { estado: 'enviando' } }));
+    try {
+      const r = await this.asistente.decidirAccion(expId, a.id, decision, this.translate.currentLang);
+      const estado: DecisionAccion['estado'] =
+        r.accion.estado === 'ejecutada' ? 'hecha' : r.accion.estado === 'descartada' ? 'descartada' : 'error';
+      this.decisiones.update(d => ({ ...d, [a.id]: {
+        estado, mensaje: this.translate.instant(r.mensaje_key, this.paramsLegibles(r.params)), enlaces: r.enlaces ?? [],
+      } }));
+    } catch (e: unknown) {
+      this.decisiones.update(d => ({ ...d, [a.id]: { estado: 'error', mensaje: this.edgeErr.mensaje(e, 'ai_assistant.error') } }));
+    }
+  }
+
+  /** Parámetros del mensaje del servidor con las fechas ISO ya formateadas. */
+  private paramsLegibles(p: Record<string, unknown> | undefined): Record<string, unknown> {
+    const out: Record<string, unknown> = { ...(p ?? {}) };
+    for (const [k, v] of Object.entries(out)) {
+      if (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) out[k] = this.fechaLarga(v);
+    }
+    return out;
+  }
+
+  /** Fecha YYYY-MM-DD de una propuesta, en el idioma activo (no ISO). */
+  fechaLarga(iso: string | null | undefined): string {
+    if (!iso) return '';
+    const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number);
+    if (!y || !m || !d) return String(iso);
+    const locale = ({ es: 'es-CA', en: 'en-CA', fr: 'fr-CA' } as Record<string, string>)[this.translate.currentLang] ?? 'fr-CA';
+    return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(y, m - 1, d));
+  }
+
+  /** Texto del chip de un enlace del agente. */
+  etiquetaEnlace(e: EnlaceAsistente): string {
+    return this.translate.instant(`ai_assistant.enlace_${e.tipo}`, { numero: e.numero ?? '' });
+  }
+
+  iconoEnlace(e: EnlaceAsistente): string {
+    return ({ expediente: 'bi-folder2-open', contrato: 'bi-file-earmark-text', contrato_pdf: 'bi-file-earmark-pdf',
+              obra: 'bi-hammer', oferta: 'bi-chat-square-quote' } as Record<string, string>)[e.tipo] ?? 'bi-arrow-right';
+  }
+
+  // ── Voz ───────────────────────────────────────────────────────────────────
+
+  /** Dictado: el texto reconocido se añade al cuadro; se envía con el botón, como lo escrito. */
+  alternarVoz(): void {
+    if (!SR) return;
+    if (this.escuchando()) { this.reconocedor?.stop(); return; }
+    const rec = new SR();
+    rec.lang = LOCALE_VOZ[this.translate.currentLang] ?? 'fr-CA';
+    rec.interimResults = false;
+    rec.continuous = false;
+    const base = this.borrador().trim();
+    rec.onresult = (ev: any) => {
+      const texto = Array.from(ev.results as ArrayLike<any>).map((r: any) => r[0]?.transcript ?? '').join(' ').trim();
+      if (texto) this.borrador.set(base ? `${base} ${texto}` : texto);
+    };
+    rec.onerror = () => this.escuchando.set(false);
+    rec.onend   = () => { this.escuchando.set(false); this.reconocedor = null; };
+    this.reconocedor = rec;
+    this.escuchando.set(true);
+    try { rec.start(); } catch { this.escuchando.set(false); this.reconocedor = null; }
+  }
+
+  ngOnDestroy(): void {
+    this.reconocedor?.stop();
   }
 
   onKeydown(event: KeyboardEvent): void {

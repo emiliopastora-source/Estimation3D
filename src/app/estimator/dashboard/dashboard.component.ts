@@ -113,9 +113,12 @@ export class EstimatorDashboardComponent implements OnInit {
   });
 
   // ── Computed: obra ─────────────────────────────────────────────────────────
-  obrasEnCurso = computed(() => this.obras().filter(o => o.estado !== 'completado').length);
+  // «En curso» = obra en progreso: sin las no iniciadas ni las pausadas (antes
+  // contaba todo lo no completado). Avance medio solo de esas obras. Mismo
+  // criterio que el filtro «En curso» de la lista de seguimiento.
+  obrasEnCurso = computed(() => this.obras().filter(o => o.estado === 'en_progreso').length);
   avanceMedio  = computed(() => {
-    const o = this.obras();
+    const o = this.obras().filter(x => x.estado === 'en_progreso');
     return o.length === 0 ? 0 : Math.round(o.reduce((s, x) => s + x.avance, 0) / o.length);
   });
 
@@ -324,10 +327,4 @@ export class EstimatorDashboardComponent implements OnInit {
   irAEstimar(id: string) { this.router.navigate(['/estimator/file-under-estimation', id]); }
   irAVer(id: string)     { this.router.navigate(['/estimator/estimated-file', id]); }
 
-  // La KPI "obras en curso" lleva a la sección de Seguimiento de obra de este
-  // mismo dashboard (el estimador no tiene una ruta de seguimiento propia).
-  scrollAObras(): void {
-    document.getElementById('estd-obra-section')
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 }

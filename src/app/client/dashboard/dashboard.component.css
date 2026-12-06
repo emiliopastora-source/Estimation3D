@@ -2005,3 +2005,9 @@
   }
   .dash-person-details { align-items: flex-start; }
 }
+
+/* Contadores como enlaces: abren la lista con el mismo criterio */
+.dash-kpi--link { color: inherit; text-decoration: none; border-radius: var(--ds-radius-md); transition: background-color var(--ds-duration-fast) var(--ds-ease-out); }
+.dash-kpi--link:hover { background: var(--ds-gold-faint); }
+.dash-kpi--link:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); }
+.dash-kpi--link:active { background: var(--ds-gold-soft); }

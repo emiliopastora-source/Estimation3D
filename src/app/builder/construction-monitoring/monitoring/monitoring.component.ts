@@ -1,12 +1,14 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnDestroy,
   OnInit,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -342,6 +344,16 @@ export class ConstructionMonitoringComponent implements OnInit, OnDestroy {
   // ── Ciclo de vida ─────────────────────────────────────────────────────────
 
   constructor() {
+    // El aviso del primer reporte toma el foco al abrirse (en «Cancelar»: la
+    // acción no se deshace); al cancelarlo, el foco vuelve a «Guardar».
+    effect(() => {
+      const b = this.btnCancelarInicio();
+      if (b) b.nativeElement.focus();
+    });
+    effect(() => {
+      const b = this.btnGuardar();
+      if (b && this.volverAGuardar) { this.volverAGuardar = false; b.nativeElement.focus(); }
+    });
     // Re-suscribe el canal de media al parte actualmente cargado, para reflejar
     // en vivo las fotos/vídeos/documentos que añade el otro editor (admin↔constructor).
     effect(() => this.sincronizarCanalArchivo(this.reporteHoy()?.id ?? null));
@@ -695,6 +707,48 @@ export class ConstructionMonitoringComponent implements OnInit, OnDestroy {
     if (s.has(actividadId)) s.delete(actividadId); else s.add(actividadId);
     this.actividadesOn.set(s);
     this.guardado.set(false);
+  }
+
+  /**
+   * El primer reporte de un contrato firmado fija el inicio REAL de la obra y
+   * pasa el contrato a «en ejecución»: no se deshace. Se pide confirmación
+   * antes (la misma regla que aplica el asistente).
+   */
+  confirmandoInicio = signal(false);
+  private btnCancelarInicio  = viewChild<ElementRef<HTMLButtonElement>>('btnCancelarInicio');
+  private btnGuardar         = viewChild<ElementRef<HTMLButtonElement>>('btnGuardar');
+  private volverAGuardar     = false;
+
+  /** Fecha del reporte y fecha confirmada, en el idioma activo (no ISO). */
+  fechaReporteLarga = computed(() => this.fechaLarga(this.fechaReporte()));
+  inicioConfirmadoLargo = computed(() => this.fechaLarga(this.seguimiento()?.fecha_inicio_confirmada ?? null));
+  /** El primer reporte lleva otra fecha que la de inicio confirmada: se avisa antes de fijarla. */
+  difiereDeConfirmada = computed(() => {
+    const conf = this.seguimiento()?.fecha_inicio_confirmada;
+    return !!conf && conf !== this.fechaReporte();
+  });
+
+  private fechaLarga(iso: string | null): string {
+    if (!iso) return '';
+    const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+    return new Intl.DateTimeFormat(this.langLocale(), { day: 'numeric', month: 'long', year: 'numeric' })
+      .format(new Date(y, m - 1, d));
+  }
+
+  solicitarGuardar(): void {
+    if (this.guardando() || !this.puedeGuardar()) return;
+    if (this.contrato()?.estado === 'firmado' && !this.confirmandoInicio()) {
+      this.confirmandoInicio.set(true);
+      return;
+    }
+    this.confirmandoInicio.set(false);
+    void this.guardarReporte();
+  }
+
+  cancelarConfirmacionInicio(): void {
+    if (this.guardando()) return;
+    this.volverAGuardar = true;
+    this.confirmandoInicio.set(false);
   }
 
   async guardarReporte() {

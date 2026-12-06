@@ -8,6 +8,7 @@ import { OfertaService } from '../../services/oferta.service';
 import { ContratoService } from '../../services/contrato.service';
 import { SeguimientoService } from '../../services/seguimiento.service';
 import { OfertaDashboard } from '../../models';
+import { FaseObra, faseObra } from '../../shared/util/avance-expediente';
 
 // Icono y clase semántica (token) por estado de oferta. Los colores viven en
 // el CSS como clases is-warning / is-success / is-danger — nunca hex inline.
@@ -42,6 +43,8 @@ interface ObraResumen {
   servicioNombreEn: string;
   servicioNombreFr: string;
   estado:           string;
+  /** Fase de obra (contrato + seguimiento), la misma que ven el estimador y la administración. */
+  fase:             FaseObra;
   avance:           number;
   actualizadoEn:    string;
 }
@@ -83,9 +86,12 @@ export class BuilderDashboardComponent implements OnInit {
 
   // ── KPIs obra ────────────────────────────────────────────────────────────────
   totalObras   = computed(() => this.obras().length);
-  obrasActivas = computed(() => this.obras().filter(o => o.estado === 'en_ejecucion').length);
+  // «Activas» = en curso: sin las no iniciadas, las pausadas ni las que ya
+  // están al 100 % (antes contaba todo contrato en ejecución, y una obra
+  // terminada salía «en curso» aquí y «terminada» para el estimador).
+  obrasActivas = computed(() => this.obras().filter(o => o.fase === 'en_curso').length);
   avanceMedio  = computed(() => {
-    const o = this.obras();
+    const o = this.obras().filter(x => x.fase === 'en_curso');
     return o.length === 0 ? 0 : Math.round(o.reduce((s, x) => s + x.avance, 0) / o.length);
   });
 
@@ -156,9 +162,9 @@ export class BuilderDashboardComponent implements OnInit {
     return o.servicioNombre;
   }
 
-  obraEstadoCls(estado: string): string {
-    return estado === 'completado' ? 'is-success'
-         : estado === 'en_ejecucion' ? 'is-gold'
+  obraEstadoCls(fase: FaseObra): string {
+    return fase === 'completada' || fase === 'por_cerrar' ? 'is-success'
+         : fase === 'en_curso' ? 'is-gold'
          : 'is-info';
   }
 
@@ -227,6 +233,7 @@ export class BuilderDashboardComponent implements OnInit {
           servicioNombreEn: c.servicio_nombre_en,
           servicioNombreFr: c.servicio_nombre_fr,
           estado:           c.estado,
+          fase:             faseObra(c.estado, seg?.estado ?? c.obra_estado) ?? 'no_iniciada',
           avance:           Math.round(seg?.porcentaje_avance ?? 0),
           actualizadoEn:    seg?.actualizado_en ?? c.actualizado_en,
         } as ObraResumen;

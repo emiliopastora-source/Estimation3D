@@ -77,7 +77,29 @@
                   @if (m.role === 'error') {
                     <span class="ai-msg__avatar ai-msg__avatar--error" aria-hidden="true"><i class="bi bi-exclamation-triangle"></i></span>
                   }
-                  <div class="ai-msg__bubble">{{ m.content }}</div>
+                  <div class="ai-msg__body">
+                    <div class="ai-msg__bubble">{{ m.content }}</div>
+                    @if (m.role === 'assistant') {
+                      @for (a of accionesDe(m); track a.id) {
+                        <ng-container [ngTemplateOutlet]="accionTpl" [ngTemplateOutletContext]="{ $implicit: a }" />
+                      }
+                      @if (enlacesDe(m).length) {
+                        <ng-container [ngTemplateOutlet]="enlacesTpl" [ngTemplateOutletContext]="{ $implicit: enlacesDe(m) }" />
+                      }
+                    }
+                  </div>
+                </li>
+              }
+              @if (pendientes().length) {
+                <!-- Propuestas sin confirmar que siguen vigentes tras recargar -->
+                <li class="ai-msg ai-msg--assistant">
+                  <span class="ai-msg__avatar" aria-hidden="true"><i class="bi bi-robot"></i></span>
+                  <div class="ai-msg__body">
+                    <p class="ai-pendiente-lbl">{{ 'ai_assistant.pendientes' | translate }}</p>
+                    @for (a of pendientes(); track a.id) {
+                      <ng-container [ngTemplateOutlet]="accionTpl" [ngTemplateOutletContext]="{ $implicit: a }" />
+                    }
+                  </div>
                 </li>
               }
               @if (enviando()) {
@@ -102,6 +124,17 @@
                     [ngModelOptions]="{ standalone: true }"
                     (keydown)="onKeydown($event)"
                     [disabled]="enviando()"></textarea>
+          @if (vozDisponible) {
+            <button type="button" class="ai-composer__mic btn"
+                    [class.ai-composer__mic--on]="escuchando()"
+                    [attr.aria-pressed]="escuchando()"
+                    [attr.aria-label]="(escuchando() ? 'ai_assistant.voz_parar' : 'ai_assistant.voz') | translate"
+                    [title]="(escuchando() ? 'ai_assistant.voz_parar' : 'ai_assistant.voz') | translate"
+                    [disabled]="enviando()"
+                    (click)="alternarVoz()">
+              <i class="bi" [class.bi-mic]="!escuchando()" [class.bi-stop-circle]="escuchando()" aria-hidden="true"></i>
+            </button>
+          }
           <button type="submit" class="ai-composer__send btn"
                   [disabled]="enviando() || !borrador().trim()"
                   [attr.aria-label]="'ai_assistant.send' | translate">
@@ -114,6 +147,22 @@
 
       <!-- ── Columna derecha: tarjetas ── -->
       <aside class="ai-aside">
+
+        <!-- Instrucciones de agente: actúa con los permisos del usuario -->
+        <section class="ai-card">
+          <h2 class="ai-card__title">{{ 'ai_assistant.ins_label' | translate }}</h2>
+          <p class="ai-card__hint">{{ 'ai_assistant.ins_hint' | translate }}</p>
+          <div class="ai-card__faqs ai-card__faqs--ins" role="list" [attr.aria-label]="'ai_assistant.ins_label' | translate">
+            @for (i of instrucciones(); track i.clave) {
+              <button type="button" class="ai-faq ai-faq--ins" role="listitem"
+                      [disabled]="enviando()"
+                      (click)="usarInstruccion(i)">
+                <i class="bi" [class.bi-lightning]="!i.rellenar" [class.bi-pencil]="i.rellenar" aria-hidden="true"></i>
+                {{ i.clave | translate }}
+              </button>
+            }
+          </div>
+        </section>
 
         <!-- Preguntas frecuentes (2 columnas) -->
         <section class="ai-card">
@@ -149,3 +198,108 @@
     </div>
   }
 </div>
+
+<!-- ═══ Enlaces que devuelve el agente: abren el resultado para verificarlo ═══ -->
+<ng-template #enlacesTpl let-enlaces>
+  <div class="ai-enlaces">
+    @for (e of enlaces; track $index) {
+      @if (e.url) {
+        <a class="ai-enlace" [href]="e.url" target="_blank" rel="noopener">
+          <i class="bi {{ iconoEnlace(e) }}" aria-hidden="true"></i>{{ etiquetaEnlace(e) }}
+        </a>
+      } @else if (e.ruta) {
+        <a class="ai-enlace" [routerLink]="e.ruta" [queryParams]="e.query ?? null">
+          <i class="bi {{ iconoEnlace(e) }}" aria-hidden="true"></i>{{ etiquetaEnlace(e) }}
+        </a>
+      }
+    }
+  </div>
+</ng-template>
+
+<!-- ═══ Tarjeta de acción: propuesta (Confirmar / Descartar) o ya hecha ═══ -->
+<ng-template #accionTpl let-a>
+  @if (a.herramienta === 'preparar_reporte_diario') {
+    <article class="ai-accion" [attr.data-estado]="decision(a)?.estado ?? a.estado"
+             [attr.aria-label]="'ai_assistant.accion_reporte_titulo' | translate: { fecha: fechaLarga(a.datos.fecha), numero: a.datos.numero }">
+      <header class="ai-accion__head">
+        <i class="bi bi-journal-text" aria-hidden="true"></i>
+        <span class="ai-accion__titulo">{{ 'ai_assistant.accion_reporte_titulo' | translate: { fecha: fechaLarga(a.datos.fecha), numero: a.datos.numero } }}</span>
+        @if (a.datos.actualiza_reporte_id) {
+          <span class="ai-accion__tag">{{ 'ai_assistant.accion_actualiza' | translate }}</span>
+        }
+      </header>
+      <dl class="ai-accion__datos">
+        <div><dt>{{ 'ai_assistant.accion_avance_dia' | translate }}</dt><dd>{{ a.datos.porcentaje_avance_dia }} %</dd></div>
+        <div><dt>{{ 'ai_assistant.accion_horas' | translate }}</dt><dd>{{ a.datos.horas_trabajadas }} h · {{ a.datos.hora_inicio }}</dd></div>
+      </dl>
+      @if (a.datos.actividades?.length) {
+        <ul class="ai-accion__acts">
+          @for (act of a.datos.actividades; track $index) { <li>{{ act }}</li> }
+        </ul>
+      }
+      @if (a.datos.no_reconocidas?.length) {
+        <p class="ai-accion__nota">{{ 'ai_assistant.accion_no_reconocidas' | translate: { lista: a.datos.no_reconocidas.join(', ') } }}</p>
+      }
+      @if (a.datos.primer_reporte) {
+        <p class="ai-accion__aviso">
+          <i class="bi bi-flag" aria-hidden="true"></i>
+          {{ 'ai_assistant.accion_primer_reporte' | translate: { fecha: fechaLarga(a.datos.fecha), hora: a.datos.hora_inicio } }}
+        </p>
+        @if (a.datos.inicio_confirmado && a.datos.inicio_confirmado !== a.datos.fecha) {
+          <p class="ai-accion__aviso">
+            <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+            {{ 'monitoring.confirm_inicio_difiere' | translate: { fecha: fechaLarga(a.datos.inicio_confirmado) } }}
+          </p>
+        }
+      }
+
+      @switch (decision(a)?.estado) {
+        @case ('hecha') {
+          <p class="ai-accion__res ai-accion__res--ok" role="status">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i>{{ decision(a)!.mensaje }}
+          </p>
+          @if (decision(a)!.enlaces?.length) {
+            <ng-container [ngTemplateOutlet]="enlacesTpl" [ngTemplateOutletContext]="{ $implicit: decision(a)!.enlaces }" />
+          }
+        }
+        @case ('descartada') {
+          <p class="ai-accion__res" role="status">{{ decision(a)!.mensaje }}</p>
+        }
+        @case ('error') {
+          <p class="ai-accion__res ai-accion__res--error" role="alert">{{ decision(a)!.mensaje }}</p>
+        }
+        @default {
+          @if (a.estado === 'propuesta') {
+            <div class="ai-accion__acc">
+              <button type="button" class="btn btn-primary btn-sm"
+                      [disabled]="decision(a)?.estado === 'enviando'"
+                      [attr.aria-busy]="decision(a)?.estado === 'enviando'"
+                      (click)="decidir(a, 'confirmar')">
+                @if (decision(a)?.estado === 'enviando') {
+                  <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                }
+                {{ 'ai_assistant.accion_confirmar' | translate }}
+              </button>
+              <button type="button" class="btn btn-outline-primary btn-sm"
+                      [disabled]="decision(a)?.estado === 'enviando'"
+                      (click)="decidir(a, 'descartar')">
+                {{ 'ai_assistant.accion_descartar' | translate }}
+              </button>
+            </div>
+          } @else {
+            <p class="ai-accion__res">{{ ('ai_assistant.accion_estado_' + a.estado) | translate }}</p>
+          }
+        }
+      }
+    </article>
+  } @else if (a.herramienta === 'asignar_verificacion_firma') {
+    <article class="ai-accion" data-estado="hecha">
+      <header class="ai-accion__head">
+        <i class="bi bi-person-check" aria-hidden="true"></i>
+        <span class="ai-accion__titulo">
+          {{ (a.datos.nueva ? 'ai_assistant.accion_firma_asignada' : 'ai_assistant.accion_firma_ya') | translate: { asignado: a.datos.asignado, numero: a.datos.numero } }}
+        </span>
+      </header>
+    </article>
+  }
+</ng-template>

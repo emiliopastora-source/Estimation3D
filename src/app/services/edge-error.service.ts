@@ -56,6 +56,7 @@ const CLAVE_POR_CODIGO: Record<string, string> = {
   ultimo_mensaje_usuario:  'edge_errors.ultimo_mensaje_usuario',
   expediente_sin_acceso:   'edge_errors.expediente_sin_acceso',
   asistente_no_disponible: 'edge_errors.asistente_no_disponible',
+  accion_no_encontrada:    'edge_errors.accion_no_encontrada',
   // crear-dossier-landing (formulario público de la landing)
   metodo_no_permitido:     'edge_errors.error_interno',
   email_invalido:          'edge_errors.email_invalido',

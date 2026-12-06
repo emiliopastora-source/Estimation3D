@@ -12,6 +12,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ContratoService } from '../../../services/contrato.service';
 import { ContratoConstructorListItem, nombreServicio } from '../../../models';
 import { PaginationComponent } from '../../../shared/pagination/pagination.component';
+import { FASES_OBRA, faseDesdeParam, faseObra } from '../../../shared/util/avance-expediente';
 import {
   coincideBusqueda, direccionLinea1, direccionLinea2, direccionCompleta,
 } from '../../../shared/util/busqueda';
@@ -37,7 +38,9 @@ export class AdminConstructionMonitoringListComponent implements OnInit {
   filtroEstado = signal('todos');
   vista        = signal<'tabla' | 'tarjetas'>('tarjetas');   // por defecto: tarjetas
 
-  readonly estados    = ['todos', 'firmado', 'en_ejecucion', 'completado', 'cancelado'];
+  // Filtro por fase de obra (contrato + seguimiento): el mismo criterio que los
+  // contadores del dashboard, que enlazan aquí con ?estado=<fase>.
+  readonly estados: string[] = ['todos', ...FASES_OBRA];
   readonly POR_PAGINA = 15;
   paginaActual = signal(1);
 
@@ -46,7 +49,7 @@ export class AdminConstructionMonitoringListComponent implements OnInit {
     const estado = this.filtroEstado();
 
     return this._contratos().filter(c => {
-      if (estado !== 'todos' && c.estado !== estado) return false;
+      if (estado !== 'todos' && faseObra(c.estado, c.obra_estado) !== estado) return false;
       if (q) {
         const haystack = [
           c.expediente_numero,
@@ -84,7 +87,8 @@ export class AdminConstructionMonitoringListComponent implements OnInit {
   estadoCounts = computed(() => {
     const counts: Record<string, number> = {};
     for (const c of this._contratos()) {
-      counts[c.estado] = (counts[c.estado] ?? 0) + 1;
+      const f = faseObra(c.estado, c.obra_estado);
+      if (f) counts[f] = (counts[f] ?? 0) + 1;
     }
     return counts;
   });
@@ -109,10 +113,8 @@ export class AdminConstructionMonitoringListComponent implements OnInit {
   }
 
   async ngOnInit() {
-    const estadoParam = this.route.snapshot.queryParamMap.get('estado');
-    if (estadoParam && this.estados.includes(estadoParam)) {
-      this.filtroEstado.set(estadoParam);
-    }
+    const fase = faseDesdeParam(this.route.snapshot.queryParamMap.get('estado'));
+    if (fase) this.filtroEstado.set(fase);
     try {
       const data = await this.contratoService.getContratosMonitoringAdmin();
       // actualizado_en DESC, y a igualdad, firmado_en DESC.
@@ -155,6 +157,14 @@ export class AdminConstructionMonitoringListComponent implements OnInit {
       archivado:    'badge-archivado',
     };
     return map[estado] ?? '';
+  }
+
+  iconoFase(fase: string): string {
+    const map: Record<string, string> = {
+      no_iniciada: 'bi-hourglass', en_curso: 'bi-hammer', pausada: 'bi-pause-circle',
+      por_cerrar: 'bi-flag', completada: 'bi-check-circle', cancelada: 'bi-x-circle',
+    };
+    return map[fase] ?? 'bi-circle';
   }
 
   iconoEstado(estado: string): string {

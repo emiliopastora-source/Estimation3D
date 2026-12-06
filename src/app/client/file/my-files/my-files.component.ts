@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal, computed, effect } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
@@ -10,6 +10,7 @@ import { EstimacionService } from '../../../services/estimacion.service';
 import { ContratoObraResumen, ExpedienteCliente, nombreServicio } from '../../../models';
 import { PaginationComponent } from '../../../shared/pagination/pagination.component';
 import { ClaudeIconComponent } from '../../../shared/ui/claude-icon/claude-icon.component';
+import { expedienteFinalizado } from '../../../shared/util/avance-expediente';
 
 // Config por estado. La etiqueta y el mensaje de ayuda son claves i18n
 // (`state.<estado>` y `state_hint.<estado>`) que resuelve la plantilla;
@@ -35,6 +36,7 @@ export class MyFilesComponent implements OnInit {
   private expedienteService = inject(ExpedienteService);
   private contratoService   = inject(ContratoService);
   private router            = inject(Router);
+  private route             = inject(ActivatedRoute);
   private translate         = inject(TranslateService);
 
   user        = toSignal(this.auth.user$);
@@ -53,14 +55,26 @@ export class MyFilesComponent implements OnInit {
   /** Contratos con la obra al 100 % (y aún abiertos), agrupados por expediente. */
   private obrasTerminadas = signal<ReadonlyMap<string, ContratoObraResumen[]>>(new Map());
 
+  /** Todos los contratos, agrupados por expediente: deciden si un expediente está finalizado. */
+  private contratosPorExp = signal<ReadonlyMap<string, ContratoObraResumen[]>>(new Map());
+
+  /**
+   * Finalizado = obra cerrada (todos sus contratos completados), cancelado o
+   * archivado. Antes bastaba `contratado`, y un contrato recién firmado con la
+   * obra al 0 % salía como «Finalizado». Mismo criterio que el dashboard.
+   */
+  private finalizado(e: ExpedienteCliente): boolean {
+    return expedienteFinalizado(e.estado, this.contratosPorExp().get(e.id) ?? []);
+  }
+
   /** Ids cuya miniatura 3D falló al cargar → se muestra el marcador de posición. */
   private fotosFallidas = signal<Set<string>>(new Set<string>());
 
   expedientesFiltrados = computed(() => {
     const todos = this.expedientes();
     switch (this.filtro()) {
-      case 'activos':     return todos.filter(e => e.estado !== 'cancelado' && e.estado !== 'contratado');
-      case 'finalizados': return todos.filter(e => e.estado === 'contratado' || e.estado === 'cancelado');
+      case 'activos':     return todos.filter(e => !this.finalizado(e));
+      case 'finalizados': return todos.filter(e =>  this.finalizado(e));
       default:            return todos;
     }
   });
@@ -83,8 +97,8 @@ export class MyFilesComponent implements OnInit {
 
   // ── Counts ─────────────────────────────────────────────────────────────────
   countTodos      = computed(() => this.expedientes().length);
-  countActivos    = computed(() => this.expedientes().filter(e => e.estado !== 'cancelado' && e.estado !== 'contratado').length);
-  countFinalizados= computed(() => this.expedientes().filter(e => e.estado === 'contratado' || e.estado === 'cancelado').length);
+  countActivos    = computed(() => this.expedientes().filter(e => !this.finalizado(e)).length);
+  countFinalizados= computed(() => this.expedientes().filter(e =>  this.finalizado(e)).length);
 
   // ── Pipeline milestones ────────────────────────────────────────────────────
   readonly PIPELINE = [
@@ -115,6 +129,9 @@ export class MyFilesComponent implements OnInit {
   async ngOnInit() {
     const userId = this.user()?.id;
     if (!userId) { this.router.navigate(['/login']); return; }
+    // Enlace profundo desde los contadores del dashboard: ?filtro=activos|finalizados
+    const f = this.route.snapshot.queryParamMap.get('filtro');
+    if (f === 'activos' || f === 'finalizados') this.filtro.set(f);
     try {
       const exps = await this.expedienteService.getMisExpedientes(userId);
       this.expedientes.set(exps);
@@ -143,10 +160,13 @@ export class MyFilesComponent implements OnInit {
     try {
       const contratos = await this.contratoService.getResumenObraExpedientes(expedienteIds);
       const porExp = new Map<string, ContratoObraResumen[]>();
-      for (const c of contratos.filter(x => x.obra_terminada)) {
-        porExp.set(c.expediente_id, [...(porExp.get(c.expediente_id) ?? []), c]);
+      const todos  = new Map<string, ContratoObraResumen[]>();
+      for (const c of contratos) {
+        todos.set(c.expediente_id, [...(todos.get(c.expediente_id) ?? []), c]);
+        if (c.obra_terminada) porExp.set(c.expediente_id, [...(porExp.get(c.expediente_id) ?? []), c]);
       }
       this.obrasTerminadas.set(porExp);
+      this.contratosPorExp.set(todos);
     } catch (e: any) {
       console.error('[MyFiles] obra:', e?.message);
     }

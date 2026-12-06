@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthSupabaseService } from '../../services/auth-supabase.service';
 import { matterportThumbFromTour } from '../../shared/util/matterport';
+import { faseObra } from '../../shared/util/avance-expediente';
 
 export interface DashboardStats {
   expedientes:  { total: number; porEstado: Record<string, number> };
@@ -32,12 +33,11 @@ export class AdminDashboardService {
   private get db() { return this.auth.client; }
 
   async getStats(): Promise<DashboardStats> {
-    const [expsR, estsR, ofersR, ctrsR, obrasR] = await Promise.all([
+    const [expsR, estsR, ofersR, ctrsR] = await Promise.all([
       this.db.from('expediente').select('estado'),
       this.db.from('estimacion').select('costo_estimado, costo_estimado_max'),
       this.db.from('oferta').select('estado, constructor_id'),
-      this.db.from('contrato').select('estado, precio_final'),
-      this.db.from('seguimiento_obra').select('estado, porcentaje_avance'),
+      this.db.from('contrato').select('estado, precio_final, seguimiento:seguimiento_obra ( estado, porcentaje_avance )'),
     ]);
 
     // ── Expedientes ───────────────────────────────────────────────────────────
@@ -73,21 +73,28 @@ export class AdminDashboardService {
     }
 
     // ── Obras (seguimiento) ───────────────────────────────────────────────────
-    const obras = obrasR.data ?? [];
+    // Por fase de obra (contrato + seguimiento), el mismo criterio que filtra la
+    // lista de seguimiento a la que enlaza cada contador. El avance medio es el
+    // de las obras EN CURSO: sin las no iniciadas (0 %), las pausadas ni las
+    // terminadas, que lo distorsionaban.
     const obrasPorEstado: Record<string, number> = {};
-    let avanceSum = 0;
-    for (const o of obras) {
-      obrasPorEstado[o.estado as string] = (obrasPorEstado[o.estado as string] ?? 0) + 1;
-      avanceSum += (o.porcentaje_avance as number) ?? 0;
+    let obrasTotal = 0, avanceSum = 0, enCurso = 0;
+    for (const c of ctrs as any[]) {
+      const seg = Array.isArray(c.seguimiento) ? c.seguimiento[0] : c.seguimiento;
+      const f = faseObra(c.estado as string, seg?.estado);
+      if (!f) continue;
+      obrasTotal++;
+      obrasPorEstado[f] = (obrasPorEstado[f] ?? 0) + 1;
+      if (f === 'en_curso') { enCurso++; avanceSum += Number(seg?.porcentaje_avance ?? 0); }
     }
-    const avanceMedio = obras.length ? Math.round(avanceSum / obras.length) : 0;
+    const avanceMedio = enCurso ? Math.round(avanceSum / enCurso) : 0;
 
     return {
       expedientes:  { total: exps.length,  porEstado: expsPorEstado },
       estimaciones: { total: ests.length,  promedioMin, promedioMax },
       ofertas:      { total: ofers.length, porEstado: ofersPorEstado, constructoresActivos: constructores.size },
       contratos:    { total: ctrs.length,  porEstado: ctrsPorEstado, valorTotal },
-      obras:        { total: obras.length, porEstado: obrasPorEstado, avanceMedio },
+      obras:        { total: obrasTotal, porEstado: obrasPorEstado, avanceMedio },
     };
   }
 

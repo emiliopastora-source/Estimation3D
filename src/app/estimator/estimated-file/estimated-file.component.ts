@@ -18,11 +18,12 @@ import {
   ArchivoRow,
   ESTADO_BADGE_ESTIMADOR,
 } from '../../models';
+import { ResumenExpedienteComponent } from '../../shared/ui/resumen-expediente/resumen-expediente.component';
 
 @Component({
     selector: 'app-estimated-file',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule, TranslatePipe, MatterportInfoComponent, VideoExpedienteComponent],
+    imports: [FormsModule, TranslatePipe, MatterportInfoComponent, VideoExpedienteComponent, ResumenExpedienteComponent],
     templateUrl: './estimated-file.component.html',
     styleUrl: './estimated-file.component.css'
 })

@@ -110,7 +110,8 @@
      Plantilla de tarjeta de contrato (value-led)
 ═══════════════════════════════════════════════════════════════════════ -->
 <ng-template #card let-c>
-  <article class="ct ct--{{ c.estado }}"
+  <article class="ct ct--{{ c.estado }}" [id]="'contrato-' + c.id" tabindex="-1"
+           [class.ct--resaltado]="resaltado() === c.id"
            [class.ct--busy]="confirmandoId() === c.id || confirmCancelId() === c.id">
 
     <!-- Cabecera: identidad del constructor + estado -->

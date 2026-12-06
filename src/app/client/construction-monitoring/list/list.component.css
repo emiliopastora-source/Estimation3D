@@ -116,3 +116,6 @@
 .cm-meta__item { display: inline-flex; align-items: center; gap: var(--ds-space-1); white-space: nowrap; }
 .cm-meta__avance { font-weight: var(--ds-weight-semibold); color: var(--ds-ink); }
 .cm-meta__obra { font-size: var(--ds-text-2xs); gap: 4px; }
+
+/* Obra a la que lleva un enlace profundo (?contrato=…) */
+.obra-resaltada { display: block; border-radius: var(--ds-radius-lg); box-shadow: 0 0 0 2px var(--ds-gold); }

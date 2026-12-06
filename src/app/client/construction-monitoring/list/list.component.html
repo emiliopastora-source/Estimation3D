@@ -79,7 +79,7 @@
           </span>
 
           @for (o of g.obras; track o.contratoId) {
-            <app-obra-card [obra]="o" />
+            <app-obra-card [obra]="o" [id]="'obra-' + o.contratoId" [class.obra-resaltada]="resaltado() === o.contratoId" />
           }
         </app-expediente-panel>
       }

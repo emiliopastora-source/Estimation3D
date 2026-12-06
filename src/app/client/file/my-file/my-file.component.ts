@@ -17,12 +17,13 @@ import { ContratosExpedienteComponent } from '../../../shared/ui/contratos-exped
 import { AvisoArchivadoComponent } from '../../../shared/ui/aviso-archivado/aviso-archivado.component';
 import { VideoFichaComponent } from '../../../shared/ui/presentacion-videos/video-ficha.component';
 import { DbPerfilVideo } from '../../../types/supabase';
+import { ResumenExpedienteComponent } from '../../../shared/ui/resumen-expediente/resumen-expediente.component';
 
 
 @Component({
     selector: 'app-my-file',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterLink, TranslatePipe, NgTemplateOutlet, MatterportInfoComponent, ContratosExpedienteComponent, AvisoArchivadoComponent, VideoFichaComponent],
+    imports: [RouterLink, TranslatePipe, NgTemplateOutlet, MatterportInfoComponent, ContratosExpedienteComponent, AvisoArchivadoComponent, VideoFichaComponent, ResumenExpedienteComponent],
     templateUrl: './my-file.component.html',
     styleUrl: './my-file.component.css'
 })
