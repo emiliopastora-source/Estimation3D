@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { ContratoAdminDetalle, ContratoAdminListItem, ContratoConstructorListItem, ContratoInput, ContratoObraResumen, ContratoPanelCliente, ContratoPdfData, ContratoListItem, ObraEstadoPanel, ServicioContrato } from '../models';
 import { ContratoRepository } from '../data/contrato.repository';
 import { OfertaRepository } from '../data/oferta.repository';
+import { ArchivoRepository } from '../data/archivo.repository';
 import { EstimacionRepository } from '../data/estimacion.repository';
 import { ServicioRepository } from '../data/servicio.repository';
 import { generarContratoPdfBlob } from '../shared/contrato-pdf';
@@ -13,14 +14,34 @@ export class ContratoService {
   private ofertaRepo   = inject(OfertaRepository);
   private estimacionRepo = inject(EstimacionRepository);
   private servicioRepo   = inject(ServicioRepository);
+  private archivoRepo    = inject(ArchivoRepository);
 
   // ── Listar contratos del cliente ─────────────────────────────────────────
 
   async getMisContratos(clienteId: string): Promise<ContratoListItem[]> {
     const rows  = await this.contratoRepo.findByClienteId(clienteId);
     const items = this.mapMisContratos(rows);
-    await this.adjuntarServicios(items, rows);
+    await Promise.all([
+      this.adjuntarServicios(items, rows),
+      this.adjuntarContratoConstructor(items),
+    ]);
     return items;
+  }
+
+  /**
+   * El contrato que cada constructor adjuntó a su oferta. Si no se puede leer,
+   * la lista sigue sin él: el PDF de la plataforma no depende de esto.
+   */
+  private async adjuntarContratoConstructor(items: ContratoListItem[]): Promise<void> {
+    const ofertaIds = [...new Set(items.map(i => i.oferta_id).filter((id): id is string => !!id))];
+    if (!ofertaIds.length) return;
+    try {
+      const archivos = await this.archivoRepo.findByOfertaIds(ofertaIds);
+      const porOferta = new Map(archivos.filter(a => a.es_contrato).map(a => [a.oferta_id, a]));
+      for (const it of items) it.contrato_constructor = it.oferta_id ? porOferta.get(it.oferta_id) ?? null : null;
+    } catch (e: any) {
+      console.error('[Contrato] contrato del constructor:', e?.message ?? e);
+    }
   }
 
   private mapMisContratos(rows: any[]): ContratoListItem[] {
@@ -34,6 +55,7 @@ export class ContratoService {
       return {
         id:                 c.id,
         expediente_id:      c.expediente_id                  ?? '',
+        oferta_id:          c.oferta_id                      ?? undefined,
         expediente_numero:  c.expediente?.numero             ?? '—',
         servicio_nombre:    svc?.nombre_es                   ?? '—',
         servicio_nombre_en: svc?.nombre_en ?? svc?.nombre_es ?? '—',

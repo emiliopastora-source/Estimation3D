@@ -811,6 +811,9 @@
                   <a [href]="doc.url" target="_blank" rel="noopener" class="dash-doc-link">
                     {{ doc.nombre }}
                   </a>
+                  @if (doc.esContrato) {
+                    <span class="tag tag-gold tag-sm">{{ 'offer_contract.badge' | translate }}</span>
+                  }
                   @if (doc.esPropio) {
                     <button type="button" class="dash-doc-del"
                             [disabled]="eliminando() !== null"

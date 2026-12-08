@@ -677,6 +677,17 @@
   font-weight: var(--ds-weight-medium);
 }
 .offer-doc-chip__size { color: var(--ds-ink-muted); flex-shrink: 0; }
+/* El contrato del constructor: borde dorado, como el resto de piezas clave. */
+.offer-doc-chip--contrato { border-color: var(--ds-gold-soft); background: var(--ds-gold-faint); }
+.offer-doc-chip--contrato:hover { border-color: var(--ds-gold); color: var(--ds-ink); background: var(--ds-gold-faint); }
+
+/* Oferta sin contrato adjunto (anteriores a que fuera obligatorio). */
+.offer-no-contract {
+  display: flex; align-items: center; gap: var(--ds-space-1);
+  margin: var(--ds-space-2) 0 0;
+  font-size: var(--ds-text-xs);
+  color: var(--ds-ink-muted);
+}
 
 .selected-badge {
   display: inline-flex;

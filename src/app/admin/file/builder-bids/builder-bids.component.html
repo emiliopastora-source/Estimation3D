@@ -191,6 +191,9 @@
                 @for (d of oferta.documentos; track d.id) {
                   <button class="offer-doc-chip" type="button" (click)="verArchivo(d)">
                     <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                    @if (d.es_contrato) {
+                      <span class="tag tag-gold tag-sm">{{ 'offer_contract.badge' | translate }}</span>
+                    }
                     <span class="offer-doc-chip__name">{{ d.nombre_archivo }}</span>
                     <span class="offer-doc-chip__size">{{ formatTamano(d.tamano_bytes) }}</span>
                   </button>

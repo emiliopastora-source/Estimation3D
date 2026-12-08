@@ -223,6 +223,15 @@
           {{ 'contract_list.download_pdf' | translate }}
         </button>
 
+        <!-- El contrato propio que el constructor adjuntó a su oferta -->
+        @if (c.contrato_constructor; as cc) {
+          <a class="btn-dl" [href]="publicUrl(cc.url_storage)" target="_blank" rel="noopener"
+             [title]="cc.nombre_archivo">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+            {{ 'offer_contract.title' | translate }}
+          </a>
+        }
+
         @if (c.estado === 'generado' && confirmandoId() !== c.id && confirmCancelId() !== c.id) {
           <button class="btn-sign" type="button" (click)="abrirPanelFirma(c.id)">
             <i class="bi bi-pen" aria-hidden="true"></i>

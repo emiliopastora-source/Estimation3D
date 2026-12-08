@@ -367,7 +367,12 @@
                     </div>
                     <div class="file-row__info">
                       <span class="file-row__name">{{ d.nombre_archivo }}</span>
-                      <span class="file-row__meta">{{ formatTamano(d.tamano_bytes) }}</span>
+                      <span class="file-row__meta">
+                        @if (d.es_contrato) {
+                          <span class="tag tag-gold tag-sm me-1">{{ 'offer_contract.badge' | translate }}</span>
+                        }
+                        {{ formatTamano(d.tamano_bytes) }}
+                      </span>
                     </div>
                     <button class="btn btn-outline-secondary btn-sm flex-shrink-0"
                             type="button" (click)="verArchivo(d)"

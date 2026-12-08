@@ -281,6 +281,7 @@ export type Database = {
       archivo: {
         Row: {
           creado_en: string
+          es_contrato: boolean
           estimacion_id: string | null
           expediente_id: string | null
           id: string
@@ -295,6 +296,7 @@ export type Database = {
         }
         Insert: {
           creado_en?: string
+          es_contrato?: boolean
           estimacion_id?: string | null
           expediente_id?: string | null
           id?: string
@@ -309,6 +311,7 @@ export type Database = {
         }
         Update: {
           creado_en?: string
+          es_contrato?: boolean
           estimacion_id?: string | null
           expediente_id?: string | null
           id?: string

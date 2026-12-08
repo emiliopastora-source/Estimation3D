@@ -59,14 +59,18 @@ export class ContratosExpedienteComponent {
     ];
   });
 
-  /** Documentos de cada contrato: los que subió su constructor, por id de contrato. */
+  /**
+   * Documentos de cada contrato: los que subió su constructor, por id de
+   * contrato. El contrato que adjuntó a su oferta, el primero.
+   */
   docsPorContrato = computed(() => {
     const docs = this.documentos() ?? [];
     const porContrato = new Map<string, ArchivoVM[]>();
     for (const c of this.contratos()) {
-      porContrato.set(c.id, c.constructor_id
+      const suyos = c.constructor_id
         ? docs.filter(d => d.tipo === 'documento' && d.subidoPor === c.constructor_id)
-        : []);
+        : [];
+      porContrato.set(c.id, [...suyos.filter(d => d.esContrato), ...suyos.filter(d => !d.esContrato)]);
     }
     return porContrato;
   });

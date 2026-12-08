@@ -972,7 +972,21 @@
     "err_doc": "Le document d'offre (PDF) est obligatoire.",
     "err_session": "Aucune session active.",
     "success_sent": "Offre envoyée avec succès.",
-    "success_updated": "Offre mise à jour avec succès."
+    "success_updated": "Offre mise à jour avec succès.",
+    "contract": "Contrat",
+    "contract_hint": "Votre contrat avec le client, en un seul PDF. Le client le verra comme le contrat de cette offre.",
+    "no_contract": "Contrat non joint",
+    "contract_replace_hint": "Il remplacera le contrat actuel à l’enregistrement.",
+    "replace": "Remplacer",
+    "other_docs": "Autres documents",
+    "checklist_contract": "Contrat",
+    "err_contract": "Joignez votre contrat en PDF : il est obligatoire.",
+    "err_contract_one": "Le contrat est un seul PDF : joignez un seul fichier."
+  },
+  "offer_contract": {
+    "badge": "Contrat",
+    "title": "Contrat du constructeur",
+    "missing": "Aucun contrat joint"
   },
   "my_offer": {
     "not_found": "Offre introuvable",

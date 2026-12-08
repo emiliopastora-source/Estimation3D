@@ -850,6 +850,9 @@
                     <p class="fued-attach-status fued-attach-status--saved">
                       <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
                       <span class="fued-attach-fname" [title]="doc.nombre_archivo">{{ doc.nombre_archivo }}</span>
+                      @if (doc.es_contrato) {
+                        <span class="tag tag-gold tag-sm">{{ 'offer_contract.badge' | translate }}</span>
+                      }
                       <button class="fued-view-link" type="button" (click)="verArchivo(doc)">
                         {{ 'make_offer.view' | translate }}
                       </button>

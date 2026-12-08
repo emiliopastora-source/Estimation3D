@@ -432,6 +432,11 @@ export class BuilderOfferComponent implements OnInit {
     window.open(this.publicUrl(archivo.url_storage), '_blank');
   }
 
+  /** La oferta trae el contrato del constructor (las anteriores a que fuera obligatorio, no). */
+  tieneContrato(oferta: OfertaConConstructor): boolean {
+    return oferta.documentos.some(d => d.es_contrato);
+  }
+
   // ── Servicio i18n ─────────────────────────────────────────────────────────
 
   nombreDe(s: ServicioCompleto): string {

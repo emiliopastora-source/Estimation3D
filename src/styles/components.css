@@ -479,6 +479,16 @@
   border-color: var(--ds-gold-soft);
   color: var(--ds-ink);
 }
+/* Compacta: dentro de filas de archivos y chips (p. ej. «Contrato»). */
+.tag-sm {
+  gap: 0.25rem;
+  padding: 0.0625rem 0.5rem;
+  font-size: var(--ds-text-2xs);
+  font-weight: var(--ds-weight-semibold);
+  line-height: 1.5;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
 /* ============================================================
    STAT BLOCK (números grandes)

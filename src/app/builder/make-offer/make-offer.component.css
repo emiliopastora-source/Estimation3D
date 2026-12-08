@@ -449,6 +449,38 @@
 }
 .attach-item__icon--pdf   { background: var(--ds-danger-soft);  color: var(--ds-danger); }
 
+/* Hallmark · component: contract attachment slot · genre: editorial
+ * theme: locked (design.md · warm editorial)
+ * states: default · hover · focus · active · disabled · loading · error · success
+ * contrast: pass · pre-emit critique: P4 H5 E4 S5 R5 V4
+ *
+ * Contrato: la pieza que el cliente leerá como «el contrato». Sobre crema y
+ * con el acento dorado del sistema, separado de los documentos de apoyo. */
+.attach-item--contrato {
+  background: var(--ds-surface);
+  border-style: solid;
+  border-color: var(--ds-gold-soft);
+}
+.attach-item__icon--contrato { background: var(--ds-gold-faint); color: var(--ds-gold-ink); }
+/* Se intentó enviar sin contrato. */
+.attach-item--contrato.attach-item--falta {
+  border-style: dashed;
+  border-color: var(--ds-danger);
+}
+.attach-item--contrato.attach-item--drag { border-style: dashed; }
+
+.attach-item__desc {
+  font-size: var(--ds-text-2xs);
+  color: var(--ds-ink-muted);
+  margin: 0 0 var(--ds-space-1);
+}
+
+.attach-divider {
+  height: 1px;
+  margin: 0 var(--ds-space-3);
+  background: var(--ds-border);
+}
+
 .attach-item__info { flex: 1; min-width: 0; }
 .attach-item__label {
   display: flex; align-items: center; gap: var(--ds-space-1);
@@ -471,6 +503,9 @@
 .attach-remove-btn { flex-shrink: 0; }
 .attach-item__name--new   { color: var(--ds-success-ink); }
 .attach-item__name--saved { color: var(--ds-ink-secondary); }
+/* Contrato guardado que el nuevo sustituirá al guardar. */
+.attach-item__name--replaced .attach-item__fname { text-decoration: line-through; }
+.attach-item__name--replaced { color: var(--ds-ink-muted); }
 
 .attach-item__size {
   font-size: var(--ds-text-2xs); color: var(--ds-ink-muted);
@@ -480,6 +515,7 @@
 .attach-item__empty {
   font-size: var(--ds-text-2xs); color: var(--ds-ink-muted); margin-bottom: 0;
 }
+.attach-item__empty--falta { color: var(--ds-danger-ink); font-weight: var(--ds-weight-semibold); }
 
 .attach-view-btn {
   background: none; border: none; padding: 0;
@@ -606,6 +642,6 @@
   .context-row      { padding: 0.7rem var(--ds-space-3); }
   .price-input      { font-size: var(--ds-text-lg); }
   .attach-item      { flex-wrap: wrap; }
-  .attach-item > label { width: 100%; }
+  .attach-item > .btn { width: 100%; }
   .photos-grid      { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
 }

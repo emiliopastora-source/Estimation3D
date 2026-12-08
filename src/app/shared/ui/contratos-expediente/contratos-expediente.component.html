@@ -102,6 +102,9 @@
                       <a class="cx-link cx-docs__link" [href]="d.url" target="_blank" rel="noopener" [title]="d.nombre">
                         <i class="bi {{ docIcon(d.mimeType) }}" aria-hidden="true"></i>
                         <span class="cx-docs__name">{{ d.nombre }}</span>
+                        @if (d.esContrato) {
+                          <span class="tag tag-gold tag-sm">{{ 'offer_contract.badge' | translate }}</span>
+                        }
                       </a>
                     </li>
                   }

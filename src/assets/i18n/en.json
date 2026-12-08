@@ -972,7 +972,21 @@
     "err_doc": "Offer document (PDF) is required.",
     "err_session": "No active session.",
     "success_sent": "Offer sent successfully.",
-    "success_updated": "Offer updated successfully."
+    "success_updated": "Offer updated successfully.",
+    "contract": "Contract",
+    "contract_hint": "Your contract with the client, as a single PDF. The client will see it as this offer’s contract.",
+    "no_contract": "Contract not attached yet",
+    "contract_replace_hint": "It will replace the current contract when you save.",
+    "replace": "Replace",
+    "other_docs": "Other documents",
+    "checklist_contract": "Contract",
+    "err_contract": "Attach your contract as a PDF: it is required.",
+    "err_contract_one": "The contract is a single PDF: attach only one file."
+  },
+  "offer_contract": {
+    "badge": "Contract",
+    "title": "Constructor’s contract",
+    "missing": "No contract attached"
   },
   "my_offer": {
     "not_found": "Offer not found",

@@ -193,6 +193,9 @@
                                   <span class="md-file__kind">{{ 'my_documents.presentation_video' | translate }}</span>&ngsp;
                                   <span class="md-file__sep md-file__sep--kind" aria-hidden="true">·</span>
                                 }
+                                @if (a.esContrato) {
+                                  <span class="tag tag-gold tag-sm">{{ 'offer_contract.badge' | translate }}</span>&ngsp;
+                                }
                                 {{ formatTamano(a.tamanoBytes) }}
                                 <span class="md-file__sep" aria-hidden="true">·</span>
                                 {{ a.subidoPorNombre }}
@@ -231,6 +234,9 @@
                                 @if (a.fuente === 'presentacion') {
                                   <span class="md-file__kind">{{ 'my_documents.presentation_video' | translate }}</span>&ngsp;
                                   <span class="md-file__sep md-file__sep--kind" aria-hidden="true">·</span>
+                                }
+                                @if (a.esContrato) {
+                                  <span class="tag tag-gold tag-sm">{{ 'offer_contract.badge' | translate }}</span>&ngsp;
                                 }
                                 {{ formatTamano(a.tamanoBytes) }}
                                 <span class="md-file__sep" aria-hidden="true">·</span>

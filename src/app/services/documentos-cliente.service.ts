@@ -35,6 +35,7 @@ export interface ArchivoVM {
   subidoPorNombre: string;
   subidoPorRol:    RolSubida;
   esPropio:        boolean;         // archivo propio en storage → borrable por RLS
+  esContrato?:     boolean;         // contrato que el constructor adjuntó a su oferta
   // Sólo en fuente 'presentacion': el video de presentación (se abre en el
   // reproductor, no por URL) y la URL firmada de su miniatura.
   presentacion?:   DbPerfilVideo;
@@ -295,9 +296,11 @@ export class DocumentosClienteService {
             subidoPor:    o.constructor_id ?? null,
             subidoPorRol: 'constructor',
             esPropio:     false,
+            esContrato:   !!a.es_contrato,
           });
         }
       };
+      // `cargarPorOferta` ya trae el contrato el primero.
       push(arch.documentos, 'documento');
       push(arch.videos, 'video');
     }

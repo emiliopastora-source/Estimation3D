@@ -476,35 +476,98 @@
 
               <!-- â”€â”€ Adjuntos â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
               <div class="form-field mb-4">
-                <label class="form-field__label">
-                  <i class="bi bi-paperclip me-1"></i>{{ 'make_offer.attachments' | translate }}
-                </label>
-                <div class="attach-panel">
+                <p class="form-field__label" id="mo-adjuntos-label">
+                  <i class="bi bi-paperclip me-1" aria-hidden="true"></i>{{ 'make_offer.attachments' | translate }}
+                </p>
+                <div class="attach-panel" role="group" aria-labelledby="mo-adjuntos-label">
 
-                  <!-- PDF — varios documentos, clic o arrastre -->
+                  <!-- Contrato — un PDF, obligatorio; el cliente lo ve como el contrato -->
+                  <div class="attach-item attach-item--docs attach-item--contrato"
+                       [class.attach-item--drag]="dragContrato()"
+                       [class.attach-item--falta]="intentado() && !tieneContrato()"
+                       (dragover)="onDragOverContrato($event)"
+                       (dragleave)="onDragLeaveContrato()"
+                       (drop)="onDropContrato($event)">
+                    <div class="attach-item__icon attach-item__icon--contrato" aria-hidden="true">
+                      <i class="bi bi-file-earmark-text"></i>
+                    </div>
+                    <div class="attach-item__info">
+                      <p class="attach-item__label" id="mo-contrato-label">
+                        {{ 'make_offer.contract' | translate }}
+                        <span class="req-mark" aria-hidden="true">*</span>
+                      </p>
+                      <p class="attach-item__desc" id="mo-contrato-desc">{{ 'make_offer.contract_hint' | translate }}</p>
+
+                      @if (contratoActual(); as c) {
+                        <p class="attach-item__name attach-item__name--saved"
+                           [class.attach-item__name--replaced]="!!contratoNuevo()">
+                          <i class="bi bi-check-circle" aria-hidden="true"></i>
+                          <span class="attach-item__fname" [title]="c.nombre_archivo">{{ c.nombre_archivo }}</span>
+                          <button class="attach-view-btn" type="button" (click)="verArchivo(c)">
+                            {{ 'make_offer.view' | translate }}
+                          </button>
+                        </p>
+                      }
+
+                      @if (contratoNuevo(); as f) {
+                        <p class="attach-item__name attach-item__name--new">
+                          <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                          <span class="attach-item__fname" [title]="f.name">{{ f.name }}</span>
+                          <span class="attach-item__size">{{ formatTamano(f.size) }}</span>
+                          <button class="attach-remove-btn" type="button"
+                                  [disabled]="enviando()"
+                                  [title]="'common.delete' | translate"
+                                  [attr.aria-label]="('common.delete' | translate) + ': ' + f.name"
+                                  (click)="quitarContratoPendiente()">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i>
+                          </button>
+                        </p>
+                        @if (contratoActual()) {
+                          <p class="attach-item__hint">{{ 'make_offer.contract_replace_hint' | translate }}</p>
+                        }
+                      }
+
+                      @if (!tieneContrato()) {
+                        <p class="attach-item__empty"
+                           [class.attach-item__empty--falta]="intentado()">{{ 'make_offer.no_contract' | translate }}</p>
+                      }
+                    </div>
+                    <button id="mo-contrato" class="btn btn-outline-secondary btn-sm mb-0 flex-shrink-0" type="button"
+                            [disabled]="enviando()"
+                            aria-describedby="mo-contrato-desc"
+                            (click)="contratoInput.click()">
+                      <i class="bi bi-upload me-1" aria-hidden="true"></i>
+                      {{ (tieneContrato() ? 'make_offer.replace' : 'make_offer.attach') | translate }}
+                      <span class="visually-hidden">{{ 'make_offer.contract' | translate }}</span>
+                    </button>
+                    <input #contratoInput type="file" accept=".pdf,application/pdf" class="d-none"
+                           tabindex="-1" aria-hidden="true" (change)="onContrato($event)" />
+                  </div>
+
+                  <div class="attach-divider" role="presentation"></div>
+
+                  <!-- Otros documentos — varios PDF, opcionales; clic o arrastre -->
                   <div id="mo-docs" class="attach-item attach-item--docs"
                        [class.attach-item--drag]="dragDocs()"
                        (dragover)="onDragOverDocs($event)"
                        (dragleave)="onDragLeaveDocs()"
                        (drop)="onDropDocs($event)">
-                    <div class="attach-item__icon attach-item__icon--pdf">
+                    <div class="attach-item__icon attach-item__icon--pdf" aria-hidden="true">
                       <i class="bi bi-file-earmark-pdf"></i>
                     </div>
                     <div class="attach-item__info">
                       <p class="attach-item__label">
-                        {{ 'make_offer.pdf_doc' | translate }}
-                        @if (!ofertaId()) {
-                          <span class="req-mark">*</span>
-                        }
+                        {{ 'make_offer.other_docs' | translate }}
+                        <span class="opt-badge">{{ 'common.optional' | translate }}</span>
                       </p>
 
-                      @if (!documentosActuales().length && !documentosOferta().length) {
+                      @if (!otrosActuales().length && !documentosOferta().length) {
                         <p class="attach-item__empty">{{ 'make_offer.no_document' | translate }}</p>
                       }
 
-                      @for (doc of documentosActuales(); track doc.id) {
+                      @for (doc of otrosActuales(); track doc.id) {
                         <p class="attach-item__name attach-item__name--saved">
-                          <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                          <i class="bi bi-check-circle" aria-hidden="true"></i>
                           <span class="attach-item__fname" [title]="doc.nombre_archivo">{{ doc.nombre_archivo }}</span>
                           <button class="attach-view-btn" type="button" (click)="verArchivo(doc)">
                             {{ 'make_offer.view' | translate }}
@@ -512,6 +575,7 @@
                           <button class="attach-remove-btn" type="button"
                                   [disabled]="eliminandoDoc() !== null"
                                   [title]="'common.delete' | translate"
+                                  [attr.aria-label]="('common.delete' | translate) + ': ' + doc.nombre_archivo"
                                   (click)="eliminarDocumentoGuardado(doc)">
                             @if (eliminandoDoc() === doc.id) {
                               <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
@@ -524,11 +588,12 @@
 
                       @for (file of documentosOferta(); track file.name + file.size; let i = $index) {
                         <p class="attach-item__name attach-item__name--new">
-                          <i class="bi bi-check-circle" aria-hidden="true"></i>
+                          <i class="bi bi-plus-circle" aria-hidden="true"></i>
                           <span class="attach-item__fname" [title]="file.name">{{ file.name }}</span>
                           <span class="attach-item__size">{{ formatTamano(file.size) }}</span>
                           <button class="attach-remove-btn" type="button"
                                   [title]="'common.delete' | translate"
+                                  [attr.aria-label]="('common.delete' | translate) + ': ' + file.name"
                                   (click)="quitarDocumentoPendiente(i)">
                             <i class="bi bi-x-lg" aria-hidden="true"></i>
                           </button>
@@ -537,11 +602,15 @@
 
                       <p class="attach-item__hint">{{ 'my_documents.add_drop' | translate }}</p>
                     </div>
-                    <label class="btn btn-outline-secondary btn-sm mb-0 flex-shrink-0">
-                      <i class="bi bi-upload me-1"></i>
+                    <button class="btn btn-outline-secondary btn-sm mb-0 flex-shrink-0" type="button"
+                            [disabled]="enviando()"
+                            (click)="docsInput.click()">
+                      <i class="bi bi-upload me-1" aria-hidden="true"></i>
                       {{ 'make_offer.attach' | translate }}
-                      <input type="file" accept=".pdf" multiple class="d-none" (change)="onDocumentos($event)" />
-                    </label>
+                      <span class="visually-hidden">{{ 'make_offer.other_docs' | translate }}</span>
+                    </button>
+                    <input #docsInput type="file" accept=".pdf,application/pdf" multiple class="d-none"
+                           tabindex="-1" aria-hidden="true" (change)="onDocumentos($event)" />
                   </div>
 
                 </div>
@@ -571,13 +640,11 @@
                                 [class.bi-circle]="!descripcion.trim()"></i>
                   {{ 'make_offer.checklist_desc' | translate }}
                 </div>
-                @if (!ofertaId()) {
-                  <div class="checklist__item" [class.checklist__item--done]="documentosOferta().length > 0">
-                    <i class="bi" [class.bi-check-circle-fill]="documentosOferta().length > 0"
-                                  [class.bi-circle]="documentosOferta().length === 0"></i>
-                    PDF
-                  </div>
-                }
+                <div class="checklist__item" [class.checklist__item--done]="tieneContrato()">
+                  <i class="bi" [class.bi-check-circle-fill]="tieneContrato()"
+                                [class.bi-circle]="!tieneContrato()"></i>
+                  {{ 'make_offer.checklist_contract' | translate }}
+                </div>
               </div>
 
               <!-- â”€â”€ Feedback â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->

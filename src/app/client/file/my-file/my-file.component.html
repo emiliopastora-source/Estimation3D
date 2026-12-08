@@ -694,7 +694,7 @@
                       </div>
                       <div class="file-row__info">
                         <p class="file-row__name">{{ doc.nombre }}</p>
-                        <p class="file-row__meta">{{ formatTamano(doc.tamanoBytes) }}</p>
+                        <p class="file-row__meta">@if (doc.esContrato) {<span class="tag tag-gold tag-sm me-1">{{ 'offer_contract.badge' | translate }}</span>}{{ formatTamano(doc.tamanoBytes) }}</p>
                       </div>
                       <div class="file-row__actions">
                         <a [href]="doc.url" target="_blank" rel="noopener"
@@ -1265,7 +1265,7 @@
                         </div>
                         <div class="file-row__info">
                           <p class="file-row__name">{{ doc.nombre_archivo }}</p>
-                          <p class="file-row__meta">{{ formatTamano(doc.tamano_bytes) }}</p>
+                          <p class="file-row__meta">@if (doc.es_contrato) {<span class="tag tag-gold tag-sm me-1">{{ 'offer_contract.badge' | translate }}</span>}{{ formatTamano(doc.tamano_bytes) }}</p>
                         </div>
                         <div class="file-row__actions">
                           <a [href]="publicUrl(doc.url_storage)" target="_blank" rel="noopener"

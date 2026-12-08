@@ -8,6 +8,7 @@ import { ExpedientePanelComponent } from '../../../shared/ui/expediente-panel/ex
 import { AvisoArchivadoComponent } from '../../../shared/ui/aviso-archivado/aviso-archivado.component';
 import { AuthSupabaseService } from '../../../services/auth-supabase.service';
 import { ContratoService } from '../../../services/contrato.service';
+import { ArchivoService } from '../../../services/archivo.service';
 import { ToastService } from '../../../services/toast.service';
 import { ContratoListItem, nombreServicio, serviciosParaContrato } from '../../../models';
 
@@ -21,6 +22,7 @@ import { ContratoListItem, nombreServicio, serviciosParaContrato } from '../../.
 export class ContractListComponent implements OnInit {
   private auth            = inject(AuthSupabaseService);
   private contratoService = inject(ContratoService);
+  private archivoService  = inject(ArchivoService);
   private toast           = inject(ToastService);
   private translate       = inject(TranslateService);
   private router          = inject(Router);
@@ -85,6 +87,8 @@ export class ContractListComponent implements OnInit {
       valor:       cs.filter(c => c.estado !== 'cancelado').reduce((s, c) => s + (c.precio_final ?? 0), 0),
     };
   });
+
+  publicUrl(storagePath: string): string { return this.archivoService.publicUrl(storagePath); }
 
   /** Cerrados: completados, cancelados y archivados (expediente archivado). */
   esCerrado(estado: string): boolean { return estado === 'completado' || estado === 'cancelado' || estado === 'archivado'; }

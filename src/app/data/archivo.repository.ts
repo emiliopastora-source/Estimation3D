@@ -16,6 +16,7 @@ export type ArchivoInsertData = {
   oferta_id?:     string;
   expediente_id?: string;
   reporte_id?:    string;
+  es_contrato?:   boolean;
 };
 
 @Injectable({ providedIn: 'root' })
@@ -60,7 +61,7 @@ export class ArchivoRepository {
     if (!ofertaIds.length) return [];
     const { data, error } = await this.db
       .from('archivo')
-      .select('id, nombre_archivo, url_storage, mime_type, tamano_bytes, tipo, oferta_id')
+      .select('id, nombre_archivo, url_storage, mime_type, tamano_bytes, tipo, oferta_id, es_contrato')
       .in('oferta_id', ofertaIds)
       .order('creado_en', { ascending: false });
     if (error) throw new Error(error.message);
@@ -70,7 +71,7 @@ export class ArchivoRepository {
   async findByOfertaId(ofertaId: string): Promise<ArchivoConTipo[]> {
     const { data, error } = await this.db
       .from('archivo')
-      .select('id, nombre_archivo, url_storage, mime_type, tamano_bytes, tipo')
+      .select('id, nombre_archivo, url_storage, mime_type, tamano_bytes, tipo, es_contrato')
       .eq('oferta_id', ofertaId)
       .order('creado_en', { ascending: false });
     // Antes se ignoraba `error` y un fallo devolvía []. Quien lo usa para
@@ -88,6 +89,18 @@ export class ArchivoRepository {
       .maybeSingle();
     if (error) throw new Error(error.message);
     return data as { id: string; url_storage: string } | null;
+  }
+
+  /** El contrato del constructor en su oferta, con lo necesario para restaurarlo. */
+  async findContratoByOfertaId(ofertaId: string): Promise<ArchivoInsertData & { id: string } | null> {
+    const { data, error } = await this.db
+      .from('archivo')
+      .select('id, tipo, nombre_archivo, url_storage, mime_type, tamano_bytes, subido_por, oferta_id, es_contrato')
+      .eq('oferta_id', ofertaId)
+      .eq('es_contrato', true)
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    return data as (ArchivoInsertData & { id: string }) | null;
   }
 
   async insert(data: ArchivoInsertData): Promise<void> {

@@ -334,6 +334,7 @@
               box-shadow var(--ds-duration-fast) var(--ds-ease-out);
 }
 .btn-dl { background: transparent; border: 1px solid var(--ds-border-strong); color: var(--ds-ink-secondary); }
+a.btn-dl { text-decoration: none; }
 .btn-dl:hover:not(:disabled) { background: var(--ds-bg-alt); color: var(--ds-ink); }
 .btn-dl:disabled { opacity: 0.55; cursor: not-allowed; }
 

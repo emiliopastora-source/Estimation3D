@@ -86,12 +86,21 @@ export class MakeOfferComponent implements OnInit {
   fechaInicio                    = '';
   descripcion                    = '';
 
-  // Documentos PDF de la oferta (varios).
+  // Contrato del constructor con el cliente: un PDF, obligatorio. Al guardar
+  // sustituye al que hubiera.
+  contratoNuevo = signal<File | null>(null);
+
+  // Otros documentos PDF de la oferta (varios, opcionales).
   documentosOferta = signal<File[]>([]);
 
-  // Archivos ya guardados (modo edición)
+  // Archivos ya guardados (modo edición): el contrato llega el primero.
   documentosActuales = signal<ArchivoRow[]>([]);
+  contratoActual     = computed(() => this.documentosActuales().find(d => d.es_contrato) ?? null);
+  otrosActuales      = computed(() => this.documentosActuales().filter(d => !d.es_contrato));
+  /** Hay contrato guardado o elegido para subir. */
+  tieneContrato      = computed(() => !!this.contratoActual() || !!this.contratoNuevo());
 
+  dragContrato  = signal(false);
   dragDocs      = signal(false);
   eliminandoDoc = signal<string | null>(null);
 
@@ -127,7 +136,7 @@ export class MakeOfferComponent implements OnInit {
     if (this.plazoMin && this.plazoMin > 0 && this.plazoMax && this.plazoMax >= (this.plazoMin ?? 0)) n++;
     if (this.fechaInicio) n++;
     if (this.descripcion.trim()) n++;
-    if (this.documentosActuales().length || this.documentosOferta().length) n++;
+    if (this.tieneContrato()) n++;
     return n;
   }
 
@@ -146,12 +155,12 @@ export class MakeOfferComponent implements OnInit {
     else if (this.plazoMin && this.plazoMax < this.plazoMin) l.push({ etiqueta: 'make_offer.max_deadline', destino: 'mo-plazo-max', motivo: 'missing_fields.reason_below_min' });
     if (!this.fechaInicio) l.push({ etiqueta: 'make_offer.start_date', destino: 'mo-fecha-inicio' });
     if (!this.descripcion.trim()) l.push({ etiqueta: 'make_offer.approach_desc', destino: 'mo-descripcion' });
-    if (!this.ofertaId() && !this.documentosOferta().length) l.push({ etiqueta: 'make_offer.pdf_doc', destino: 'mo-docs' });
+    // También al editar: las ofertas anteriores a este campo deben adjuntarlo.
+    if (!this.tieneContrato()) l.push({ etiqueta: 'make_offer.contract', destino: 'mo-contrato' });
     return this.faltantesEstables(l);
   }
 
   get formularioCompleto(): boolean {
-    const esNueva = !this.ofertaId();
     return !!(
       !this.serviciosOfertaInvalidos &&
       this.precio && this.precio > 0 &&
@@ -159,7 +168,7 @@ export class MakeOfferComponent implements OnInit {
       this.plazoMax && this.plazoMax >= (this.plazoMin ?? 0) &&
       this.fechaInicio &&
       this.descripcion.trim() &&
-      (!esNueva || this.documentosOferta().length > 0)
+      this.tieneContrato()
     );
   }
 
@@ -215,6 +224,35 @@ export class MakeOfferComponent implements OnInit {
     } catch (e: any) {
       console.error('[MakeOffer] matterport:', e.message);
     }
+  }
+
+  // ── Contrato: un solo PDF, clic o arrastre ─────────────────────────────────
+  onContrato(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    this.elegirContrato(files);
+  }
+
+  onDragOverContrato(e: DragEvent) { e.preventDefault(); this.dragContrato.set(true); }
+  onDragLeaveContrato()            { this.dragContrato.set(false); }
+  onDropContrato(e: DragEvent) {
+    e.preventDefault();
+    this.dragContrato.set(false);
+    this.elegirContrato(Array.from(e.dataTransfer?.files ?? []));
+  }
+
+  private elegirContrato(files: File[]) {
+    if (!files.length) return;
+    this.errorEnvio.set('');
+    if (files.length > 1) { this.errorEnvio.set('make_offer.err_contract_one'); return; }
+    const err = this.validarDocumento(files[0]);
+    if (err) { this.errorEnvio.set(err); return; }
+    this.contratoNuevo.set(files[0]);
+  }
+
+  quitarContratoPendiente() {
+    this.contratoNuevo.set(null);
   }
 
   onDocumentos(event: Event) {
@@ -308,10 +346,11 @@ export class MakeOfferComponent implements OnInit {
       return;
     }
 
-    const esNueva = !this.ofertaId();
-    const docs    = this.documentosOferta();
-    if (esNueva && !docs.length) {
-      this.errorEnvio.set('make_offer.err_doc');
+    const esNueva  = !this.ofertaId();
+    const docs     = this.documentosOferta();
+    const contrato = this.contratoNuevo();
+    if (!this.tieneContrato()) {
+      this.errorEnvio.set('make_offer.err_contract');
       return;
     }
 
@@ -332,37 +371,60 @@ export class MakeOfferComponent implements OnInit {
     this.enviando.set(true);
     try {
       if (esNueva) {
+        // `tieneContrato` sin oferta guardada: el contrato es el elegido.
         await this.ofertaService.enviar(
           this.expedienteId,
           userId,
           form,
+          contrato!,
           docs,
           null,
         );
         this.enviada.set(true);
         this.exitoMsg.set('make_offer.success_sent');
       } else {
-        await this.ofertaService.actualizar(
-          this.ofertaId()!,
-          userId,
-          form,
-          null,
-        );
-        if (docs.length) {
-          await this.ofertaService.agregarDocumentos(this.ofertaId()!, userId, docs);
+        const ofertaId = this.ofertaId()!;
+        await this.ofertaService.actualizar(ofertaId, userId, form, null);
+        if (contrato) {
+          await this.ofertaService.guardarContrato(ofertaId, userId, contrato);
         }
         if (docs.length) {
-          const ofertaArchivos = await this.archivoService.cargarPorOferta(this.ofertaId()!);
-          this.documentosActuales.set(ofertaArchivos.documentos);
-          this.documentosOferta.set([]);
+          await this.ofertaService.agregarDocumentos(ofertaId, userId, docs);
+        }
+        if (contrato || docs.length) {
+          await this.recargarArchivosOferta(ofertaId);
         }
         this.exitoMsg.set('make_offer.success_updated');
       }
     } catch (e: any) {
       console.error('[MakeOffer] guardar:', e.message);
       this.errorEnvio.set(e.message);
+      if (esNueva) await this.pasarAEdicionTrasFallo(userId);
     } finally {
       this.enviando.set(false);
+    }
+  }
+
+  private async recargarArchivosOferta(ofertaId: string) {
+    const ofertaArchivos = await this.archivoService.cargarPorOferta(ofertaId);
+    this.documentosActuales.set(ofertaArchivos.documentos);
+    this.contratoNuevo.set(null);
+    this.documentosOferta.set([]);
+  }
+
+  /**
+   * La oferta se crea antes que sus archivos: si falló una subida, ya existe.
+   * Se pasa a modo edición con lo que sí se guardó, para no crear otra al
+   * reintentar; lo que falte (el contrato, p. ej.) vuelve a pedirse.
+   */
+  private async pasarAEdicionTrasFallo(userId: string) {
+    try {
+      const creada = await this.ofertaService.getOfertaPorExpediente(this.expedienteId, userId);
+      if (!creada) return;
+      this.ofertaId.set(creada.id);
+      await this.recargarArchivosOferta(creada.id);
+    } catch (e: any) {
+      console.error('[MakeOffer] recuperar oferta:', e?.message ?? e);
     }
   }
 

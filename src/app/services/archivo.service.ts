@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ArchivoRow } from '../models';
+import { ArchivoRow, contratoPrimero } from '../models';
 import { ArchivoRepository } from '../data';
 
 export type TipoArchivo = 'foto' | 'video' | 'documento';
@@ -46,10 +46,11 @@ export class ArchivoService {
     };
   }
 
+  /** `documentos` incluye el contrato del constructor (`es_contrato`), siempre el primero. */
   async cargarPorOferta(ofertaId: string): Promise<{ documentos: ArchivoRow[]; videos: ArchivoRow[] }> {
     const rows = await this.archivoRepo.findByOfertaId(ofertaId);
     return {
-      documentos: rows.filter(a => a.tipo === 'documento') as ArchivoRow[],
+      documentos: contratoPrimero(rows.filter(a => a.tipo === 'documento')) as ArchivoRow[],
       videos:     rows.filter(a => a.tipo === 'video')     as ArchivoRow[],
     };
   }

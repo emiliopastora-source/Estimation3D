@@ -569,11 +569,13 @@
                       </div>
                     }
 
-                    <!-- Documentos -->
+                    <!-- Documentos: el contrato del constructor llega el primero -->
                     @if (oferta.documentos.length > 0) {
                       <div class="offer-docs" (click)="$event.stopPropagation()">
                         @for (d of oferta.documentos; track d.id) {
-                          <button class="offer-doc-chip" type="button" (click)="verDocumento(d)">
+                          <button class="offer-doc-chip" type="button"
+                                  [class.offer-doc-chip--contrato]="d.es_contrato"
+                                  (click)="verDocumento(d)">
                             <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13"
                                  viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                  stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
@@ -582,11 +584,20 @@
                               <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
                               <path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
                             </svg>
+                            @if (d.es_contrato) {
+                              <span class="tag tag-gold tag-sm">{{ 'offer_contract.badge' | translate }}</span>
+                            }
                             <span class="offer-doc-chip__name">{{ d.nombre_archivo }}</span>
                             <span class="offer-doc-chip__size">{{ formatTamano(d.tamano_bytes) }}</span>
                           </button>
                         }
                       </div>
+                    }
+                    @if (!tieneContrato(oferta)) {
+                      <p class="offer-no-contract">
+                        <i class="bi bi-file-earmark-x" aria-hidden="true"></i>
+                        {{ 'offer_contract.missing' | translate }}
+                      </p>
                     }
 
                   </div>

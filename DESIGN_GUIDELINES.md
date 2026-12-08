@@ -388,6 +388,7 @@ Además de Bootstrap, tienes estas utilidades propias:
 
 ### Componentes
 - `.tag`, `.tag-gold` — chips/etiquetas pill
+- `.tag-sm` — variante compacta de `.tag` para filas de archivos y chips (p. ej. la marca «Contrato»)
 - `.stat`, `.stat__value`, `.stat__label` — números grandes con etiqueta
 - `.divider-dot` — separador con punto dorado central
 - `.link-underline` — enlace con animación de subrayado

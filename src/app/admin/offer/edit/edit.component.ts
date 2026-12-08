@@ -554,7 +554,7 @@ export class AdminOfferEditComponent implements OnInit {
     try {
       if (esNueva) {
         await this.ofertaService.enviar(
-          this.expedienteId, constructorId, form, docs, null,
+          this.expedienteId, constructorId, form, null, docs, null,
         );
         this.enviada.set(true);
         this.exitoMsg.set('make_offer.success_sent');

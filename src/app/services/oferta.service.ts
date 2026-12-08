@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { OfertaConConstructor, OfertaDashboard, OfertaDetalle, OfertaForm, OfertaRow, ArchivoRow } from '../models';
+import { OfertaConConstructor, OfertaDashboard, OfertaDetalle, OfertaForm, OfertaRow, ArchivoRow, contratoPrimero } from '../models';
 import {
   OfertaRepository,
   ArchivoRepository,
@@ -52,7 +52,8 @@ export class OfertaService {
         constructor_nombre:   perfil ? `${perfil.nombre} ${perfil.apellido}`.trim() || '—' : '—',
         constructor_telefono: perfil?.telefono ?? '—',
         constructor_email:    perfil?.email    ?? '—',
-        documentos: archivosOferta.filter(a => a.tipo === 'documento') as ArchivoRow[],
+        // El contrato del constructor (`es_contrato`) va primero.
+        documentos: contratoPrimero(archivosOferta.filter(a => a.tipo === 'documento')) as ArchivoRow[],
         videos:     archivosOferta.filter(a => a.tipo === 'video')     as ArchivoRow[],
       } as OfertaConConstructor;
     });
@@ -130,6 +131,47 @@ export class OfertaService {
       await this.archivoRepo.tryRemoveFromStorage([path]);
       throw err;
     }
+  }
+
+  /**
+   * Sube el contrato del constructor y, si la oferta ya tenía uno, lo sustituye.
+   *
+   * La base admite un solo contrato por oferta (índice único parcial) y el
+   * constructor no tiene UPDATE sobre `archivo`, así que el cambio es borrar la
+   * fila anterior e insertar la nueva. El fichero anterior solo se quita del
+   * storage cuando la nueva fila ya está: si el insert falla, se restaura la
+   * fila anterior y la oferta no se queda sin contrato.
+   */
+  async guardarContrato(ofertaId: string, constructorId: string, file: File): Promise<void> {
+    const anterior = await this.archivoRepo.findContratoByOfertaId(ofertaId);
+    const path = `ofertas/${ofertaId}/contrato/${Date.now()}_${file.name}`;
+    await this.archivoRepo.uploadToStorage(path, file);
+    try {
+      if (anterior) await this.archivoRepo.deleteById(anterior.id);
+      try {
+        await this.archivoRepo.insert({
+          tipo:           'documento',
+          nombre_archivo: file.name,
+          url_storage:    path,
+          mime_type:      file.type || 'application/pdf',
+          tamano_bytes:   file.size,
+          subido_por:     constructorId,
+          oferta_id:      ofertaId,
+          es_contrato:    true,
+        });
+      } catch (err) {
+        if (anterior) {
+          const { id: _id, ...fila } = anterior;
+          await this.archivoRepo.insert(fila).catch(e =>
+            console.error('[Oferta] no se pudo restaurar el contrato anterior:', e));
+        }
+        throw err;
+      }
+    } catch (err) {
+      await this.archivoRepo.tryRemoveFromStorage([path]);
+      throw err;
+    }
+    if (anterior) await this.archivoRepo.tryRemoveFromStorage([anterior.url_storage]);
   }
 
   /**
@@ -246,13 +288,22 @@ export class OfertaService {
     });
   }
 
+  /**
+   * Crea la oferta y sube sus archivos: el contrato primero, porque es el
+   * obligatorio para el constructor. Devuelve el id de la oferta.
+   * `contratoFile` es null solo desde administración, que aún no lo pide.
+   *
+   * Si falla una subida, la oferta ya existe: quien llama puede recargarla
+   * con `getOfertaPorExpediente` y seguir en modo edición.
+   */
   async enviar(
     expedienteId:    string,
     constructorId:   string,
     form:            OfertaForm,
+    contratoFile:    File | null,
     documentoFiles:  File[],
     videoFile:       File | null,
-  ): Promise<void> {
+  ): Promise<string> {
     const ofertaId = await this.ofertaRepo.insert({
       expediente_id:     expedienteId,
       constructor_id:    constructorId,
@@ -266,14 +317,18 @@ export class OfertaService {
       servicio_ids:      form.servicio_ids ?? [],
     });
 
+    // Antes de los archivos: si una subida falla, la oferta ya existe y el
+    // expediente debe constar en oferta igualmente.
+    await this.ofertaRepo.updateEstadoExpedienteEnOferta(expedienteId);
+
+    if (contratoFile) await this.guardarContrato(ofertaId, constructorId, contratoFile);
     if (documentoFiles.length) {
       await this.agregarDocumentos(ofertaId, constructorId, documentoFiles);
     }
     if (videoFile) {
       await this.subirArchivoOferta(ofertaId, constructorId, videoFile, 'video');
     }
-
-    await this.ofertaRepo.updateEstadoExpedienteEnOferta(expedienteId);
+    return ofertaId;
   }
 
   /**

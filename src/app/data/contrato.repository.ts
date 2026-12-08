@@ -180,7 +180,7 @@ export class ContratoRepository {
     const { data, error } = await this.db
       .from('contrato')
       .select(`
-        id, expediente_id, precio_final, garantia_anos, estado, generado_en, firmado_en, url_pdf, descripcion_trabajo, servicio_ids,
+        id, expediente_id, oferta_id, precio_final, garantia_anos, estado, generado_en, firmado_en, url_pdf, descripcion_trabajo, servicio_ids,
         expediente:expediente_id (
           numero,
           servicio:servicio_id ( nombre_es, nombre_en, nombre_fr, descripcion_es, descripcion_en, descripcion_fr ),

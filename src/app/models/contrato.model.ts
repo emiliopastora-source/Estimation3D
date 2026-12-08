@@ -1,3 +1,5 @@
+import { ArchivoRow } from './archivo.model';
+
 export interface ContratoListItem {
   // ── campos visuales ───────────────────────────────────────────────────────
   id:                 string;
@@ -17,6 +19,10 @@ export interface ContratoListItem {
   url_pdf:            string | null;
   /** La obra llegó al 100 % y el contrato sigue abierto (falta que administración lo complete). */
   obra_terminada?:    boolean;
+  /** Oferta adjudicada de la que sale el contrato. */
+  oferta_id?:         string;
+  /** Contrato que el constructor adjuntó a su oferta (PDF propio, no el que genera la plataforma). */
+  contrato_constructor?: ArchivoRow | null;
 
   // ── datos para regenerar el PDF en cualquier idioma ───────────────────────
   cliente_nombre:       string;

@@ -972,7 +972,21 @@
     "err_doc": "El documento de oferta (PDF) es obligatorio.",
     "err_session": "No hay sesión activa.",
     "success_sent": "Oferta enviada correctamente.",
-    "success_updated": "Oferta actualizada correctamente."
+    "success_updated": "Oferta actualizada correctamente.",
+    "contract": "Contrato",
+    "contract_hint": "Tu contrato con el cliente, en un solo PDF. El cliente lo verá como el contrato de esta oferta.",
+    "no_contract": "Falta adjuntar el contrato",
+    "contract_replace_hint": "Reemplazará al contrato actual al guardar.",
+    "replace": "Reemplazar",
+    "other_docs": "Otros documentos",
+    "checklist_contract": "Contrato",
+    "err_contract": "Adjunta tu contrato en PDF: es obligatorio.",
+    "err_contract_one": "El contrato es un solo PDF: adjunta un único archivo."
+  },
+  "offer_contract": {
+    "badge": "Contrato",
+    "title": "Contrato del constructor",
+    "missing": "Sin contrato adjunto"
   },
   "my_offer": {
     "not_found": "Oferta no encontrada",
