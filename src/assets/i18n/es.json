@@ -2417,6 +2417,7 @@
     "col_deadline": "Plazo",
     "col_price": "Precio",
     "col_status": "Estado",
+    "estado_generado": "Pendiente de firma",
     "estado_firmado": "Firmado",
     "estado_en_ejecucion": "En ejecución",
     "estado_completado": "Completado",

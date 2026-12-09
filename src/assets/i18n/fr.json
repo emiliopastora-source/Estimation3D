@@ -2417,6 +2417,7 @@
     "col_deadline": "Délai",
     "col_price": "Prix",
     "col_status": "État",
+    "estado_generado": "En attente de signature",
     "estado_firmado": "Signé",
     "estado_en_ejecucion": "En cours",
     "estado_completado": "Terminé",

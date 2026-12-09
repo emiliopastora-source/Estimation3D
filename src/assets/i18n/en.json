@@ -2417,6 +2417,7 @@
     "col_deadline": "Timeline",
     "col_price": "Price",
     "col_status": "Status",
+    "estado_generado": "Pending signature",
     "estado_firmado": "Signed",
     "estado_en_ejecucion": "In progress",
     "estado_completado": "Completed",
