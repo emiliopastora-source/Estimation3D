@@ -346,6 +346,7 @@
   },
   "common": {
     "loading": "Loading…",
+    "chars": "characters",
     "retry": "Retry",
     "save": "Save",
     "cancel": "Cancel",
@@ -986,7 +987,10 @@
   "offer_contract": {
     "badge": "Contract",
     "title": "Constructor’s contract",
-    "missing": "No contract attached"
+    "missing": "No contract attached",
+    "view": "View contract",
+    "generated_note": "The constructor did not attach a contract: this is the template Estimation3D generates, as a suggestion.",
+    "err_open": "The contract could not be opened. Please try again."
   },
   "my_offer": {
     "not_found": "Offer not found",
@@ -1886,7 +1890,9 @@
     "oferta_archivado": "Archived",
     "status_archivado": "Archived",
     "delete_blocked_archivado": "An offer cannot be deleted while the file is archived.",
-    "video_need_constructor": "Choose a contractor to see and manage their introduction video."
+    "video_need_constructor": "Choose a contractor to see and manage their introduction video.",
+    "contract_hint": "The constructor’s contract with the client, as a single PDF. The client will see it as this offer’s contract.",
+    "contract_locked": "This offer has been decided: its contract can be viewed but not changed."
   },
   "admin_file": {
     "title": "Files",

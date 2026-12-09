@@ -834,15 +834,32 @@
 
             <div class="mon-pdf-section">
               <p class="mon-pdf-section__label">{{ 'monitoring.section_pdf' | translate }}</p>
-              <div class="mon-pdf-langs">
-                @for (lang of LANGS; track lang) {
-                  <button class="mon-btn mon-btn--sm"
-                          [class.is-active]="langPdf() === lang"
-                          (click)="verPdf(lang)">
-                    {{ lang.toUpperCase() }}
-                  </button>
+              @if (c.contrato_constructor; as cc) {
+                <!-- El contrato adjuntado a la oferta: se ve tal cual, sin idioma -->
+                <p class="mon-pdf-section__file" [title]="cc.nombre_archivo">
+                  <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                  <span>{{ cc.nombre_archivo }}</span>
+                </p>
+                <button class="mon-btn mon-btn--sm" type="button"
+                        [disabled]="generandoPdf()"
+                        (click)="verContratoConstructor()">
+                  {{ 'offer_contract.view' | translate }}
+                </button>
+                @if (errorPdf()) {
+                  <p class="mon-pdf-section__error" role="alert">{{ 'offer_contract.err_open' | translate }}</p>
                 }
-              </div>
+              } @else {
+                <div class="mon-pdf-langs">
+                  @for (lang of LANGS; track lang) {
+                    <button class="mon-btn mon-btn--sm"
+                            [class.is-active]="langPdf() === lang"
+                            (click)="verPdf(lang)">
+                      {{ lang.toUpperCase() }}
+                    </button>
+                  }
+                </div>
+                <p class="mon-pdf-section__note">{{ 'offer_contract.generated_note' | translate }}</p>
+              }
               @if (generandoPdf()) {
                 <div class="mon-pdf-loading">
                   <span class="mon-spinner"></span>

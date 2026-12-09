@@ -111,6 +111,14 @@ export class AdminOfferEditComponent implements OnInit {
   documentosOferta   = signal<File[]>([]);
   documentosActuales = signal<ArchivoRow[]>([]);
 
+  // Contrato del constructor con el cliente: un PDF, obligatorio, igual que en
+  // /builder/make-offer. Al guardar sustituye al que hubiera.
+  contratoNuevo  = signal<File | null>(null);
+  contratoActual = computed(() => this.documentosActuales().find(d => d.es_contrato) ?? null);
+  otrosActuales  = computed(() => this.documentosActuales().filter(d => !d.es_contrato));
+  tieneContrato  = computed(() => !!this.contratoActual() || !!this.contratoNuevo());
+
+  dragContrato  = signal(false);
   dragDocs      = signal(false);
   eliminandoDoc = signal<string | null>(null);
 
@@ -228,6 +236,15 @@ export class AdminOfferEditComponent implements OnInit {
    * para el tope de 5 ni para el selector de constructor.
    */
   ofertasActivas = computed(() => this.todasLasOfertas().filter(o => !o.eliminada_en));
+
+  /**
+   * El contrato se adjunta o reemplaza mientras la oferta es nueva o está
+   * pendiente. Aceptada (el cliente pudo firmarlo) o rechazada, solo se ve.
+   */
+  contratoEditable = computed(() => {
+    const id = this.ofertaId();
+    return !id || this.todasLasOfertas().find(o => o.id === id)?.estado === 'pendiente';
+  });
   /** Lo lee la plantilla para pasárselo a <app-oferta-reparto>. */
   expedienteId = '';
 
@@ -243,7 +260,7 @@ export class AdminOfferEditComponent implements OnInit {
     if (this.plazoMin && this.plazoMin > 0 && this.plazoMax && this.plazoMax >= (this.plazoMin ?? 0)) n++;
     if (this.fechaInicio) n++;
     if (this.descripcion.trim()) n++;
-    if (this.documentosActuales().length || this.documentosOferta().length) n++;
+    if (this.tieneContrato()) n++;
     return n;
   }
 
@@ -258,9 +275,12 @@ export class AdminOfferEditComponent implements OnInit {
   }
   get fechaInicioInvalida(): boolean { return !this.fechaInicio; }
   get descripcionInvalida(): boolean { return !this.descripcion.trim(); }
-  /** El documento sólo es obligatorio al crear la oferta. */
-  get documentoInvalido():   boolean {
-    return !this.ofertaId() && this.documentosOferta().length === 0;
+  /**
+   * El contrato es obligatorio en toda oferta que aún puede cambiarlo: nueva o
+   * pendiente, también las anteriores a este campo.
+   */
+  get contratoInvalido():    boolean {
+    return this.contratoEditable() && !this.tieneContrato();
   }
 
   /** Con varios servicios, la oferta tiene que decir a cuáles se presenta. */
@@ -279,12 +299,11 @@ export class AdminOfferEditComponent implements OnInit {
     if (this.plazoMaxInvalido) l.push({ etiqueta: 'make_offer.max_deadline', destino: 'ao-plazo-max', ...(this.plazoMax ? { motivo: 'missing_fields.reason_below_min' } : {}) });
     if (this.fechaInicioInvalida) l.push({ etiqueta: 'make_offer.start_date', destino: 'ao-fecha-inicio' });
     if (this.descripcionInvalida) l.push({ etiqueta: 'make_offer.approach_desc', destino: 'ao-descripcion' });
-    if (this.documentoInvalido) l.push({ etiqueta: 'make_offer.pdf_doc', destino: 'ao-docs' });
+    if (this.contratoInvalido) l.push({ etiqueta: 'make_offer.contract', destino: 'ao-contrato' });
     return this.faltantesEstables(l);
   }
 
   get formularioCompleto(): boolean {
-    const esNueva = !this.ofertaId();
     return !!(
       this.constructorSeleccionadoId() &&
       !this.serviciosOfertaInvalidos &&
@@ -293,7 +312,7 @@ export class AdminOfferEditComponent implements OnInit {
       this.plazoMax && this.plazoMax >= (this.plazoMin ?? 0) &&
       this.fechaInicio &&
       this.descripcion.trim() &&
-      (!esNueva || this.documentosOferta().length > 0)
+      !this.contratoInvalido
     );
   }
 
@@ -430,6 +449,7 @@ export class AdminOfferEditComponent implements OnInit {
     this.descripcion  = oferta.descripcion;
     this.documentosActuales.set(oferta.documentos ?? []);
     this.documentosOferta.set([]);
+    this.contratoNuevo.set(null);
     this.exitoMsg.set('');
     this.errorEnvio.set('');
   }
@@ -447,6 +467,7 @@ export class AdminOfferEditComponent implements OnInit {
     this.descripcion  = '';
     this.documentosActuales.set([]);
     this.documentosOferta.set([]);
+    this.contratoNuevo.set(null);
     this.exitoMsg.set('');
     this.errorEnvio.set('');
   }
@@ -460,6 +481,36 @@ export class AdminOfferEditComponent implements OnInit {
     } else {
       this.limpiarFormulario();
     }
+  }
+
+  // ── Contrato: un solo PDF, clic o arrastre ─────────────────────────────────
+  onContrato(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    this.elegirContrato(files);
+  }
+
+  onDragOverContrato(e: DragEvent) { e.preventDefault(); this.dragContrato.set(true); }
+  onDragLeaveContrato()            { this.dragContrato.set(false); }
+  onDropContrato(e: DragEvent) {
+    e.preventDefault();
+    this.dragContrato.set(false);
+    if (!this.contratoEditable()) return;
+    this.elegirContrato(Array.from(e.dataTransfer?.files ?? []));
+  }
+
+  private elegirContrato(files: File[]) {
+    if (!files.length) return;
+    this.errorEnvio.set('');
+    if (files.length > 1) { this.errorEnvio.set('make_offer.err_contract_one'); return; }
+    const err = this.validarDocumento(files[0]);
+    if (err) { this.errorEnvio.set(err); return; }
+    this.contratoNuevo.set(files[0]);
+  }
+
+  quitarContratoPendiente() {
+    this.contratoNuevo.set(null);
   }
 
   onDocumentos(event: Event) {
@@ -535,9 +586,10 @@ export class AdminOfferEditComponent implements OnInit {
     if (!this.fechaInicio) { this.errorEnvio.set('make_offer.err_date'); return; }
     if (!this.descripcion.trim()) { this.errorEnvio.set('make_offer.err_desc'); return; }
 
-    const esNueva = !this.ofertaId();
-    const docs    = this.documentosOferta();
-    if (esNueva && !docs.length) { this.errorEnvio.set('make_offer.err_doc'); return; }
+    const esNueva  = !this.ofertaId();
+    const docs     = this.documentosOferta();
+    const contrato = this.contratoEditable() ? this.contratoNuevo() : null;
+    if (this.contratoInvalido) { this.errorEnvio.set('make_offer.err_contract'); return; }
 
     const form: OfertaForm = {
       precio:            this.precio,
@@ -554,7 +606,7 @@ export class AdminOfferEditComponent implements OnInit {
     try {
       if (esNueva) {
         await this.ofertaService.enviar(
-          this.expedienteId, constructorId, form, null, docs, null,
+          this.expedienteId, constructorId, form, contrato, docs, null,
         );
         this.enviada.set(true);
         this.exitoMsg.set('make_offer.success_sent');
@@ -565,14 +617,16 @@ export class AdminOfferEditComponent implements OnInit {
           await this.refrescarArchivos(newOffer.id);
         }
       } else {
-        await this.ofertaService.actualizar(
-          this.ofertaId()!, constructorId, form, null,
-        );
-        if (docs.length) {
-          await this.ofertaService.agregarDocumentos(this.ofertaId()!, constructorId, docs);
+        const ofertaId = this.ofertaId()!;
+        await this.ofertaService.actualizar(ofertaId, constructorId, form, null);
+        if (contrato) {
+          await this.ofertaService.guardarContrato(ofertaId, constructorId, contrato);
         }
         if (docs.length) {
-          await this.refrescarArchivos(this.ofertaId()!);
+          await this.ofertaService.agregarDocumentos(ofertaId, constructorId, docs);
+        }
+        if (contrato || docs.length) {
+          await this.refrescarArchivos(ofertaId);
         }
         // Sin esto la tarjeta de «Ofertas recibidas» seguía mostrando el precio
         // y el plazo anteriores hasta recargar la página.
@@ -581,6 +635,7 @@ export class AdminOfferEditComponent implements OnInit {
       }
     } catch (e: any) {
       this.errorEnvio.set(e.message);
+      if (esNueva) await this.pasarAEdicionTrasFallo(constructorId);
     } finally {
       this.enviando.set(false);
     }
@@ -590,6 +645,24 @@ export class AdminOfferEditComponent implements OnInit {
     const archivos = await this.archivoService.cargarPorOferta(ofertaId);
     this.documentosActuales.set(archivos.documentos);
     this.documentosOferta.set([]);
+    this.contratoNuevo.set(null);
+  }
+
+  /**
+   * La oferta se crea antes que sus archivos: si falló una subida, ya existe.
+   * Se pasa a editarla con lo que sí se guardó, para no crear otra al
+   * reintentar; lo que falte (el contrato, p. ej.) vuelve a pedirse.
+   */
+  private async pasarAEdicionTrasFallo(constructorId: string) {
+    try {
+      const ofertas = await this.recargarOfertas();
+      const creada  = ofertas.find(o => o.constructor_id === constructorId && !o.eliminada_en);
+      if (!creada) return;
+      this.ofertaId.set(creada.id);
+      await this.refrescarArchivos(creada.id);
+    } catch (e: any) {
+      console.error('[AdminOffer] recuperar oferta:', e?.message ?? e);
+    }
   }
 
   publicUrl(storagePath: string): string {

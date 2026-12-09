@@ -338,14 +338,22 @@ async function verOfertaYContrato(ctx: Ctx, input: any) {
     };
   }
 
-  // PDF: URL firmada de 10 minutos, solo para contratos que el usuario ve
-  // (resumen_expediente ya filtró por rol) y que tienen PDF.
+  // PDF, solo para contratos que el usuario ve (resumen_expediente ya filtró
+  // por rol) y que tienen PDF. Si la oferta trae el contrato del constructor
+  // (archivo.es_contrato), ESE es el contrato: su URL pública (bucket
+  // 'archivos'). Si no, el PDF que genera la plataforma: URL firmada de 10 min.
   const salida = [];
   for (const c of contratos) {
     let pdf: string | null = null;
     if (c.tiene_pdf) {
-      const { data: fila } = await ctx.db.from('contrato').select('url_pdf').eq('id', c.id).single();
-      if (fila?.url_pdf) {
+      const { data: fila } = await ctx.db.from('contrato').select('url_pdf, oferta_id').eq('id', c.id).single();
+      const { data: propio } = fila?.oferta_id
+        ? await ctx.db.from('archivo').select('url_storage')
+            .eq('oferta_id', fila.oferta_id).eq('es_contrato', true).maybeSingle()
+        : { data: null };
+      if (propio?.url_storage) {
+        pdf = ctx.db.storage.from('archivos').getPublicUrl(propio.url_storage).data?.publicUrl ?? null;
+      } else if (fila?.url_pdf) {
         const { data: firmado } = await ctx.db.storage.from('contratos').createSignedUrl(fila.url_pdf, 600);
         pdf = firmado?.signedUrl ?? null;
       }

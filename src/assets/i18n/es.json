@@ -346,6 +346,7 @@
   },
   "common": {
     "loading": "Cargando…",
+    "chars": "caracteres",
     "retry": "Reintentar",
     "save": "Guardar",
     "cancel": "Cancelar",
@@ -986,7 +987,10 @@
   "offer_contract": {
     "badge": "Contrato",
     "title": "Contrato del constructor",
-    "missing": "Sin contrato adjunto"
+    "missing": "Sin contrato adjunto",
+    "view": "Ver contrato",
+    "generated_note": "El constructor no adjuntó su contrato: este es el modelo que genera Estimation3D, como sugerencia.",
+    "err_open": "No se pudo abrir el contrato. Inténtalo de nuevo."
   },
   "my_offer": {
     "not_found": "Oferta no encontrada",
@@ -1886,7 +1890,9 @@
     "oferta_archivado": "Archivada",
     "status_archivado": "Archivado",
     "delete_blocked_archivado": "No se puede eliminar una oferta cuando el expediente está archivado.",
-    "video_need_constructor": "Elige un constructor para ver y gestionar su video de presentación."
+    "video_need_constructor": "Elige un constructor para ver y gestionar su video de presentación.",
+    "contract_hint": "Contrato del constructor con el cliente, en un solo PDF. El cliente lo verá como el contrato de esta oferta.",
+    "contract_locked": "La oferta ya está decidida: su contrato se puede ver, pero no cambiar."
   },
   "admin_file": {
     "title": "Expedientes",

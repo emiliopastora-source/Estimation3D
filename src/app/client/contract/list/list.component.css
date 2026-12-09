@@ -257,6 +257,12 @@
   flex-wrap: wrap;
 }
 .ct__dates { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ds-space-3); }
+/* Origen del contrato: el del constructor (dorado, es la pieza clave) o el
+   modelo generado por la plataforma como sugerencia (neutro). */
+.ct__date--origen { color: var(--ds-gold-ink); font-weight: var(--ds-weight-semibold); }
+/* La nota es una frase: línea propia bajo las fechas, icono a la primera línea. */
+.ct__date.ct__date--sugerido { flex-basis: 100%; align-items: flex-start; }
+.ct__date--sugerido .bi { margin-top: 0.15em; }
 .ct__date {
   display: inline-flex;
   align-items: center;
@@ -334,12 +340,12 @@
               box-shadow var(--ds-duration-fast) var(--ds-ease-out);
 }
 .btn-dl { background: transparent; border: 1px solid var(--ds-border-strong); color: var(--ds-ink-secondary); }
-a.btn-dl { text-decoration: none; }
 .btn-dl:hover:not(:disabled) { background: var(--ds-bg-alt); color: var(--ds-ink); }
 .btn-dl:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .btn-pdf { background: var(--ds-gold-faint); border: 1.5px solid var(--ds-gold-soft); color: var(--ds-gold-ink); font-weight: var(--ds-weight-semibold); }
 .btn-pdf:hover, .btn-pdf--open { background: var(--ds-gold-soft); border-color: var(--ds-gold); }
+.btn-pdf:disabled { opacity: 0.7; cursor: progress; }
 
 .btn-sign { background: var(--ds-gold); border: none; color: var(--ds-ink); font-weight: var(--ds-weight-semibold); }
 .btn-sign:hover:not(:disabled) { background: var(--ds-gold-hover); transform: translateY(-1px); box-shadow: var(--ds-shadow-gold); }

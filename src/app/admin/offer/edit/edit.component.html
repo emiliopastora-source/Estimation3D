@@ -821,44 +821,110 @@
             </div>
 
             <!-- Adjuntos -->
-            <div class="fued-field">
-              <label class="fued-label">
-                <i class="bi bi-paperclip"></i>{{ 'make_offer.attachments' | translate }}
-              </label>
+            <div class="fued-field" role="group" aria-labelledby="ao-adjuntos-label">
+              <p class="fued-label" id="ao-adjuntos-label">
+                <i class="bi bi-paperclip" aria-hidden="true"></i>{{ 'make_offer.attachments' | translate }}
+              </p>
 
+              <!-- Contrato — un PDF, obligatorio; el cliente lo ve como el contrato -->
+              <div class="fued-attach-row fued-attach-row--docs fued-attach-row--contrato"
+                   [class.fued-attach-row--invalid]="contratoInvalido"
+                   [class.fued-attach-row--drag]="dragContrato()"
+                   (dragover)="onDragOverContrato($event)"
+                   (dragleave)="onDragLeaveContrato()"
+                   (drop)="onDropContrato($event)">
+                <div class="fued-attach-icon fued-attach-icon--contrato" aria-hidden="true">
+                  <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <div class="fued-attach-info">
+                  <p class="fued-attach-name">
+                    {{ 'make_offer.contract' | translate }}
+                    @if (contratoEditable()) { <span class="fued-req" aria-hidden="true">*</span> }
+                  </p>
+                  <p class="fued-attach-desc" id="ao-contrato-desc">
+                    {{ (contratoEditable() ? 'admin_offer.contract_hint' : 'admin_offer.contract_locked') | translate }}
+                  </p>
+
+                  @if (contratoActual(); as c) {
+                    <p class="fued-attach-status fued-attach-status--saved"
+                       [class.fued-attach-status--replaced]="!!contratoNuevo()">
+                      <i class="bi bi-check-circle" aria-hidden="true"></i>
+                      <span class="fued-attach-fname" [title]="c.nombre_archivo">{{ c.nombre_archivo }}</span>
+                      <button class="fued-view-link" type="button" (click)="verArchivo(c)">
+                        {{ 'make_offer.view' | translate }}
+                      </button>
+                    </p>
+                  }
+
+                  @if (contratoNuevo(); as f) {
+                    <p class="fued-attach-status fued-attach-status--new">
+                      <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                      <span class="fued-attach-fname" [title]="f.name">{{ f.name }}</span>
+                      <button class="fued-doc-remove" type="button"
+                              [disabled]="enviando()"
+                              [title]="'common.delete' | translate"
+                              [attr.aria-label]="('common.delete' | translate) + ': ' + f.name"
+                              (click)="quitarContratoPendiente()">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                      </button>
+                    </p>
+                    @if (contratoActual()) {
+                      <p class="fued-attach-hint">{{ 'make_offer.contract_replace_hint' | translate }}</p>
+                    }
+                  }
+
+                  @if (!tieneContrato()) {
+                    <p class="fued-attach-empty"
+                       [class.fued-attach-empty--falta]="contratoInvalido">
+                      {{ (contratoEditable() ? 'make_offer.no_contract' : 'offer_contract.missing') | translate }}
+                    </p>
+                  }
+                </div>
+                @if (contratoEditable()) {
+                  <button id="ao-contrato" class="fued-btn-upload mb-0 flex-shrink-0" type="button"
+                          [disabled]="enviando()"
+                          aria-describedby="ao-contrato-desc"
+                          (click)="contratoInput.click()">
+                    <i class="bi bi-upload" aria-hidden="true"></i>
+                    {{ (tieneContrato() ? 'make_offer.replace' : 'make_offer.attach') | translate }}
+                    <span class="visually-hidden">{{ 'make_offer.contract' | translate }}</span>
+                  </button>
+                  <input #contratoInput type="file" accept=".pdf,application/pdf" class="fued-file-input"
+                         tabindex="-1" aria-hidden="true" (change)="onContrato($event)" />
+                }
+              </div>
+
+              <!-- Otros documentos — varios PDF, opcionales; clic o arrastre -->
               <div id="ao-docs" class="fued-attach-row fued-attach-row--docs"
-                   [class.fued-attach-row--invalid]="documentoInvalido"
                    [class.fued-attach-row--drag]="dragDocs()"
                    (dragover)="onDragOverDocs($event)"
                    (dragleave)="onDragLeaveDocs()"
                    (drop)="onDropDocs($event)">
-                <div class="fued-attach-icon fued-attach-icon--pdf">
+                <div class="fued-attach-icon fued-attach-icon--pdf" aria-hidden="true">
                   <i class="bi bi-file-earmark-pdf"></i>
                 </div>
                 <div class="fued-attach-info">
                   <p class="fued-attach-name">
-                    {{ 'make_offer.pdf_doc' | translate }}
-                    @if (!ofertaId()) { <span class="fued-req">*</span> }
+                    {{ 'make_offer.other_docs' | translate }}
+                    <span class="fued-opt">({{ 'common.optional' | translate }})</span>
                   </p>
 
-                  @if (!documentosActuales().length && !documentosOferta().length) {
+                  @if (!otrosActuales().length && !documentosOferta().length) {
                     <p class="fued-attach-empty">{{ 'make_offer.no_document' | translate }}</p>
                   }
 
                   <!-- Ya guardados -->
-                  @for (doc of documentosActuales(); track doc.id) {
+                  @for (doc of otrosActuales(); track doc.id) {
                     <p class="fued-attach-status fued-attach-status--saved">
-                      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+                      <i class="bi bi-check-circle" aria-hidden="true"></i>
                       <span class="fued-attach-fname" [title]="doc.nombre_archivo">{{ doc.nombre_archivo }}</span>
-                      @if (doc.es_contrato) {
-                        <span class="tag tag-gold tag-sm">{{ 'offer_contract.badge' | translate }}</span>
-                      }
                       <button class="fued-view-link" type="button" (click)="verArchivo(doc)">
                         {{ 'make_offer.view' | translate }}
                       </button>
                       <button class="fued-doc-remove" type="button"
                               [disabled]="eliminandoDoc() !== null"
                               [title]="'common.delete' | translate"
+                              [attr.aria-label]="('common.delete' | translate) + ': ' + doc.nombre_archivo"
                               (click)="eliminarDocumentoGuardado(doc)">
                         @if (eliminandoDoc() === doc.id) {
                           <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
@@ -872,10 +938,11 @@
                   <!-- Pendientes de subir -->
                   @for (file of documentosOferta(); track file.name + file.size; let i = $index) {
                     <p class="fued-attach-status fued-attach-status--new">
-                      <i class="bi bi-check-circle" aria-hidden="true"></i>
+                      <i class="bi bi-plus-circle" aria-hidden="true"></i>
                       <span class="fued-attach-fname" [title]="file.name">{{ file.name }}</span>
                       <button class="fued-doc-remove" type="button"
                               [title]="'common.delete' | translate"
+                              [attr.aria-label]="('common.delete' | translate) + ': ' + file.name"
                               (click)="quitarDocumentoPendiente(i)">
                         <i class="bi bi-x-lg" aria-hidden="true"></i>
                       </button>
@@ -884,12 +951,15 @@
 
                   <p class="fued-attach-hint">{{ 'my_documents.add_drop' | translate }}</p>
                 </div>
-                <label class="fued-btn-upload mb-0 flex-shrink-0">
-                  <i class="bi bi-upload"></i>
+                <button class="fued-btn-upload mb-0 flex-shrink-0" type="button"
+                        [disabled]="enviando()"
+                        (click)="docsInput.click()">
+                  <i class="bi bi-upload" aria-hidden="true"></i>
                   {{ 'make_offer.attach' | translate }}
-                  <input type="file" accept=".pdf" multiple class="fued-file-input"
-                         (change)="onDocumentos($event)" />
-                </label>
+                  <span class="visually-hidden">{{ 'make_offer.other_docs' | translate }}</span>
+                </button>
+                <input #docsInput type="file" accept=".pdf,application/pdf" multiple class="fued-file-input"
+                       tabindex="-1" aria-hidden="true" (change)="onDocumentos($event)" />
               </div>
             </div>
 
@@ -922,13 +992,11 @@
                 <i class="bi" [class.bi-check-lg]="!!descripcion.trim()"
                               [class.bi-text-paragraph]="!descripcion.trim()"></i>
               </div>
-              @if (!ofertaId()) {
-                <div class="fued-prog-dot" [class.fued-prog-dot--done]="documentosOferta().length > 0"
-                     title="PDF">
-                  <i class="bi" [class.bi-check-lg]="documentosOferta().length > 0"
-                                [class.bi-file-earmark-pdf]="documentosOferta().length === 0"></i>
-                </div>
-              }
+              <div class="fued-prog-dot" [class.fued-prog-dot--done]="tieneContrato()"
+                   [title]="'make_offer.checklist_contract' | translate">
+                <i class="bi" [class.bi-check-lg]="tieneContrato()"
+                              [class.bi-file-earmark-text]="!tieneContrato()"></i>
+              </div>
             </div>
 
             @if (errorEnvio()) {

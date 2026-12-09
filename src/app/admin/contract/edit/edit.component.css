@@ -656,6 +656,24 @@
   color: var(--ds-ink-muted);
   margin: 0;
 }
+/* Contrato del constructor: su título y el aviso de los contratos sin él. */
+.pdf-prompt-title {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-lg);
+  color: var(--ds-ink);
+  margin: 0 0 var(--ds-space-1);
+}
+.pdf-prompt-note {
+  max-width: 52ch;
+  font-size: var(--ds-text-xs);
+  color: var(--ds-ink-muted);
+  margin: var(--ds-space-2) 0 0;
+}
+.pdf-prompt-error {
+  font-size: var(--ds-text-xs);
+  color: var(--ds-danger-ink);
+  margin: var(--ds-space-2) 0 0;
+}
 
 /* Loading state */
 .pdf-loading {

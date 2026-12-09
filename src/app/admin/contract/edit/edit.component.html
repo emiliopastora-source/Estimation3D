@@ -418,20 +418,23 @@
         </h2>
 
         <div class="pdf-controls">
-          <!-- Selector de idioma -->
-          <div class="lang-selector" role="group" [attr.aria-label]="'admin_contract_detail.pdf_lang' | translate">
-            @for (lang of LANGS; track lang) {
-              <button
-                class="lang-chip"
-                [class.lang-chip--active]="langPdf() === lang"
-                type="button"
-                (click)="verPdf(lang)"
-                [disabled]="generandoPdf()"
-              >
-                {{ ('admin_contract_detail.lang_' + lang) | translate }}
-              </button>
-            }
-          </div>
+          <!-- Selector de idioma: solo para el PDF que genera la plataforma.
+               El contrato del constructor se ve tal cual. -->
+          @if (!c.contrato_constructor) {
+            <div class="lang-selector" role="group" [attr.aria-label]="'admin_contract_detail.pdf_lang' | translate">
+              @for (lang of LANGS; track lang) {
+                <button
+                  class="lang-chip"
+                  [class.lang-chip--active]="langPdf() === lang"
+                  type="button"
+                  (click)="verPdf(lang)"
+                  [disabled]="generandoPdf()"
+                >
+                  {{ ('admin_contract_detail.lang_' + lang) | translate }}
+                </button>
+              }
+            </div>
+          }
 
           <!-- Ampliar / Reducir (sólo cuando visible y con PDF) -->
           @if (pdfTamano() !== 'oculto' && pdfUrl()) {
@@ -467,11 +470,25 @@
 
       <!-- Cuerpo del PDF (oculto cuando pdfTamano === 'oculto') -->
       @if (pdfTamano() !== 'oculto') {
-        @if (!pdfUrl() && !generandoPdf()) {
+        @if (!pdfUrl() && !generandoPdf() && c.contrato_constructor; as cc) {
+          <!-- Estado inicial: el contrato del constructor -->
+          <div class="pdf-prompt">
+            <i class="bi bi-file-earmark-text pdf-prompt-icon" aria-hidden="true"></i>
+            <p class="pdf-prompt-title">{{ 'offer_contract.title' | translate }}</p>
+            <p class="pdf-prompt-text">{{ cc.nombre_archivo }}</p>
+            @if (errorPdf()) {
+              <p class="pdf-prompt-error" role="alert">{{ 'offer_contract.err_open' | translate }}</p>
+            }
+            <button class="lang-chip lang-chip--large mt-3" type="button" (click)="verContratoConstructor()">
+              {{ 'offer_contract.view' | translate }}
+            </button>
+          </div>
+        } @else if (!pdfUrl() && !generandoPdf()) {
           <!-- Estado inicial: selección de idioma -->
           <div class="pdf-prompt">
             <i class="bi bi-file-earmark-pdf pdf-prompt-icon"></i>
             <p class="pdf-prompt-text">{{ 'admin_contract_detail.pdf_prompt' | translate }}</p>
+            <p class="pdf-prompt-note">{{ 'offer_contract.generated_note' | translate }}</p>
             <div class="lang-selector lang-selector--large">
               @for (lang of LANGS; track lang) {
                 <button

@@ -306,8 +306,12 @@ export class DocumentosClienteService {
     }
 
     // D. Contratos (PDF firmado en bucket 'contratos'), uno por contrato. Con
-    //    varios, el nombre del constructor distingue un PDF de otro.
-    const conPdf = contratos.filter(c => !!c.url_pdf);
+    //    varios, el nombre del constructor distingue un PDF de otro. Si la
+    //    oferta trae el contrato del constructor, ese es el contrato (ya está
+    //    arriba, en C, marcado): el PDF de la plataforma no se lista.
+    const ofertasConContrato = new Set(
+      ofertasArch.filter(({ arch }) => arch.documentos.some(d => d.es_contrato)).map(({ o }) => o.id));
+    const conPdf = contratos.filter(c => !!c.url_pdf && !ofertasConContrato.has(c.oferta_id));
     const urls = await this.contratoRepo
       .getSignedUrls(conPdf.map(c => c.url_pdf as string))
       .catch(() => new Map<string, string>());

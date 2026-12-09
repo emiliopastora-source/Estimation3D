@@ -160,6 +160,8 @@ export class ConstructionMonitoringComponent implements OnInit, OnDestroy {
   pdfVisible   = signal(false);
   pdfGrande    = signal(false);
   generandoPdf = signal(false);
+  /** No se pudo abrir el contrato adjuntado a la oferta. */
+  errorPdf     = signal(false);
   pdfUrl       = signal<SafeResourceUrl | null>(null);
   langPdf      = signal<LangPdf>('fr');
 
@@ -862,6 +864,30 @@ export class ConstructionMonitoringComponent implements OnInit, OnDestroy {
   esPasoActual(key: string): boolean { return this.contrato()?.estado === key; }
 
   // ── PDF ───────────────────────────────────────────────────────────────────
+  /**
+   * El contrato que el constructor adjuntó a su oferta: ES el contrato y se ve
+   * tal cual. El PDF generado (por idioma) queda para los contratos sin él.
+   */
+  async verContratoConstructor() {
+    const archivo = this.contrato()?.contrato_constructor;
+    if (!archivo || this.generandoPdf()) return;
+    this.generandoPdf.set(true);
+    this.errorPdf.set(false);
+    this.pdfVisible.set(true);
+    try {
+      const blob = await this.contratoService.descargarContratoConstructor(archivo);
+      this.revokeBlobUrl();
+      this.rawBlobUrl = URL.createObjectURL(blob);
+      this.pdfUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(this.rawBlobUrl));
+    } catch (e: any) {
+      console.error('[Monitoring] contrato del constructor:', e?.message ?? e);
+      this.errorPdf.set(true);
+      this.pdfVisible.set(false);
+    } finally {
+      this.generandoPdf.set(false);
+    }
+  }
+
   async verPdf(lang: LangPdf) {
     const c = this.contrato();
     if (!c) return;

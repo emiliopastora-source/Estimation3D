@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { ContratoAdminDetalle, ContratoAdminListItem, ContratoConstructorListItem, ContratoInput, ContratoObraResumen, ContratoPanelCliente, ContratoPdfData, ContratoListItem, ObraEstadoPanel, ServicioContrato } from '../models';
+import { ArchivoRow, ContratoAdminDetalle, ContratoAdminListItem, ContratoConstructorListItem, ContratoInput, ContratoObraResumen, ContratoPanelCliente, ContratoPdfData, ContratoListItem, ObraEstadoPanel, ServicioContrato } from '../models';
 import { ContratoRepository } from '../data/contrato.repository';
 import { OfertaRepository } from '../data/oferta.repository';
 import { ArchivoRepository } from '../data/archivo.repository';
@@ -30,17 +30,40 @@ export class ContratoService {
 
   /**
    * El contrato que cada constructor adjuntó a su oferta. Si no se puede leer,
-   * la lista sigue sin él: el PDF de la plataforma no depende de esto.
+   * la lista sigue sin él y cada tarjeta cae al PDF de la plataforma.
    */
   private async adjuntarContratoConstructor(items: ContratoListItem[]): Promise<void> {
-    const ofertaIds = [...new Set(items.map(i => i.oferta_id).filter((id): id is string => !!id))];
-    if (!ofertaIds.length) return;
+    const porOferta = await this.contratosDelConstructor(items.map(i => i.oferta_id ?? ''))
+      .catch(() => new Map<string, ArchivoRow>());
+    for (const it of items) it.contrato_constructor = it.oferta_id ? porOferta.get(it.oferta_id) ?? null : null;
+  }
+
+  // ── Contrato del constructor ─────────────────────────────────────────────
+  // Si la oferta adjudicada trae el contrato del constructor (`archivo.es_contrato`),
+  // ESE es el contrato: se ve, se descarga y se firma. Si no, el PDF que genera
+  // la plataforma, como hasta ahora, queda como contrato sugerido.
+
+  /** Contrato del constructor por id de oferta. Las ofertas sin él no aparecen. */
+  async contratosDelConstructor(ofertaIds: string[]): Promise<Map<string, ArchivoRow>> {
+    const ids = [...new Set(ofertaIds.filter(Boolean))];
+    if (!ids.length) return new Map();
+    const archivos = await this.archivoRepo.findByOfertaIds(ids);
+    return new Map(archivos.filter(a => a.es_contrato).map(a => [a.oferta_id, a as ArchivoRow]));
+  }
+
+  /** El fichero del contrato del constructor, para el visor o para descargarlo. */
+  async descargarContratoConstructor(archivo: ArchivoRow): Promise<Blob> {
+    return this.archivoRepo.download(archivo.url_storage);
+  }
+
+  /** Su contrato del constructor, o null si no tiene o no se puede leer. */
+  private async contratoDelConstructor(ofertaId: string | null | undefined): Promise<ArchivoRow | null> {
+    if (!ofertaId) return null;
     try {
-      const archivos = await this.archivoRepo.findByOfertaIds(ofertaIds);
-      const porOferta = new Map(archivos.filter(a => a.es_contrato).map(a => [a.oferta_id, a]));
-      for (const it of items) it.contrato_constructor = it.oferta_id ? porOferta.get(it.oferta_id) ?? null : null;
+      return (await this.contratosDelConstructor([ofertaId])).get(ofertaId) ?? null;
     } catch (e: any) {
       console.error('[Contrato] contrato del constructor:', e?.message ?? e);
+      return null;
     }
   }
 
@@ -118,12 +141,18 @@ export class ContratoService {
     const items = rows.map((c: any) => this.mapPanelCliente(c));
 
     const paths = rows.map((c: any) => c.url_pdf as string | null).filter((p): p is string => !!p);
-    const [urls] = await Promise.all([
+    const [urls, delConstructor] = await Promise.all([
       this.contratoRepo.getSignedUrls(paths).catch(() => new Map<string, string>()),
+      this.contratosDelConstructor(rows.map((c: any) => c.oferta_id as string))
+        .catch(() => new Map<string, ArchivoRow>()),
       this.adjuntarServicios(items, rows),
     ]);
+    // El contrato del constructor manda; sin él, el PDF de la plataforma.
     items.forEach((it, i) => {
-      it.pdf_url = rows[i].url_pdf ? urls.get(rows[i].url_pdf) ?? null : null;
+      const propio = delConstructor.get(rows[i].oferta_id);
+      it.pdf_url = propio
+        ? this.archivoRepo.getPublicUrl(propio.url_storage)
+        : rows[i].url_pdf ? urls.get(rows[i].url_pdf) ?? null : null;
     });
     return items;
   }
@@ -205,6 +234,10 @@ export class ContratoService {
    * contratos nuevos, o que aún no tenían PDF, lo necesitan. Los PDF de los
    * contratos que el RPC eliminó (ofertas que salen de la selección) se borran
    * del bucket: ya no hay fila que los apunte.
+   *
+   * Tampoco lo necesitan los contratos cuya oferta trae el contrato del
+   * constructor: ese archivo es el contrato y la plataforma no genera otro.
+   * Si no se puede saber, se genera (es lo que se hacía antes).
    */
   async adjudicarConservando(
     expedienteId: string,
@@ -218,7 +251,10 @@ export class ContratoService {
       if (a.url_pdf && !vigentes.has(a.id)) await this.eliminarPdfStorage(a.url_pdf).catch(() => {});
     }
     const conPdf = new Set(antes.filter(a => a.url_pdf).map(a => a.id));
-    return { contratos, requierenPdf: contratos.filter(c => !conPdf.has(c.id_contrato)) };
+    const sinPdf = contratos.filter(c => !conPdf.has(c.id_contrato));
+    const delConstructor = await this.contratosDelConstructor(sinPdf.map(c => c.id_oferta))
+      .catch(() => new Map<string, ArchivoRow>());
+    return { contratos, requierenPdf: sinPdf.filter(c => !delConstructor.has(c.id_oferta)) };
   }
 
   async eliminarContrato(contratoId: string, pdfPath: string | null): Promise<void> {
@@ -393,6 +429,7 @@ export class ContratoService {
       oferta_fecha_inicio:  ofe?.fecha_inicio      ?? null,
       plazo_semanas_min:    ofe?.plazo_semanas_min ?? null,
       plazo_semanas_max:    ofe?.plazo_semanas_max ?? null,
+      contrato_constructor: await this.contratoDelConstructor(ofe?.id),
     };
   }
 
@@ -444,6 +481,7 @@ export class ContratoService {
       oferta_fecha_inicio:  ofe?.fecha_inicio      ?? null,
       plazo_semanas_min:    ofe?.plazo_semanas_min ?? null,
       plazo_semanas_max:    ofe?.plazo_semanas_max ?? null,
+      contrato_constructor: await this.contratoDelConstructor(ofe?.id),
     };
   }
 

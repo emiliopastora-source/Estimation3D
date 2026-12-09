@@ -8,7 +8,6 @@ import { ExpedientePanelComponent } from '../../../shared/ui/expediente-panel/ex
 import { AvisoArchivadoComponent } from '../../../shared/ui/aviso-archivado/aviso-archivado.component';
 import { AuthSupabaseService } from '../../../services/auth-supabase.service';
 import { ContratoService } from '../../../services/contrato.service';
-import { ArchivoService } from '../../../services/archivo.service';
 import { ToastService } from '../../../services/toast.service';
 import { ContratoListItem, nombreServicio, serviciosParaContrato } from '../../../models';
 
@@ -22,7 +21,6 @@ import { ContratoListItem, nombreServicio, serviciosParaContrato } from '../../.
 export class ContractListComponent implements OnInit {
   private auth            = inject(AuthSupabaseService);
   private contratoService = inject(ContratoService);
-  private archivoService  = inject(ArchivoService);
   private toast           = inject(ToastService);
   private translate       = inject(TranslateService);
   private router          = inject(Router);
@@ -42,6 +40,8 @@ export class ContractListComponent implements OnInit {
   // ── PDF viewer ────────────────────────────────────────────────────────────
   pdfVistaId  = signal<string | null>(null);
   pdfBlobUrl  = signal<string | null>(null);
+  /** Descargando el contrato del constructor para el visor. */
+  abriendoPdf = signal<string | null>(null);
 
   // ── Agrupación por expediente (acordeón, como Mis documentos) ──────────────
   /** Expedientes abiertos. Arranca abierto el primero. */
@@ -87,8 +87,6 @@ export class ContractListComponent implements OnInit {
       valor:       cs.filter(c => c.estado !== 'cancelado').reduce((s, c) => s + (c.precio_final ?? 0), 0),
     };
   });
-
-  publicUrl(storagePath: string): string { return this.archivoService.publicUrl(storagePath); }
 
   /** Cerrados: completados, cancelados y archivados (expediente archivado). */
   esCerrado(estado: string): boolean { return estado === 'completado' || estado === 'cancelado' || estado === 'archivado'; }
@@ -263,21 +261,32 @@ export class ContractListComponent implements OnInit {
 
   // ── PDF — descarga ────────────────────────────────────────────────────────
 
-  descargarPdf(c: ContratoListItem) {
+  /**
+   * El contrato de la tarjeta: el que adjuntó el constructor a su oferta o, si
+   * no hay, el PDF que genera la plataforma (como sugerencia) en el idioma activo.
+   */
+  private async contratoBlob(c: ContratoListItem): Promise<Blob> {
+    return c.contrato_constructor
+      ? this.contratoService.descargarContratoConstructor(c.contrato_constructor)
+      : this.generarBlob(c);
+  }
+
+  async descargarPdf(c: ContratoListItem) {
     if (this.descargando()) return;
     this.descargando.set(c.id);
     try {
-      const blob   = this.generarBlob(c);
+      const blob   = await this.contratoBlob(c);
       const objUrl = URL.createObjectURL(blob);
       const a      = document.createElement('a');
       a.href     = objUrl;
-      a.download = `contrato-${c.expediente_numero}.pdf`;
+      a.download = c.contrato_constructor?.nombre_archivo || `contrato-${c.expediente_numero}.pdf`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(objUrl);
     } catch (e: any) {
       console.error('[ContractList] descargarPdf:', e.message);
+      this.toast.show(this.translate.instant('offer_contract.err_open'), 'danger');
     } finally {
       this.descargando.set(null);
     }
@@ -285,20 +294,25 @@ export class ContractListComponent implements OnInit {
 
   // ── PDF — visor inline ────────────────────────────────────────────────────
 
-  togglePdf(c: ContratoListItem): void {
+  async togglePdf(c: ContratoListItem): Promise<void> {
     if (this.pdfVistaId() === c.id) {
       if (this.pdfBlobUrl()) URL.revokeObjectURL(this.pdfBlobUrl()!);
       this.pdfVistaId.set(null);
       this.pdfBlobUrl.set(null);
       return;
     }
-    if (this.pdfBlobUrl()) URL.revokeObjectURL(this.pdfBlobUrl()!);
+    if (this.abriendoPdf()) return;
+    this.abriendoPdf.set(c.id);
     try {
-      const blob = this.generarBlob(c);
+      const blob = await this.contratoBlob(c);
+      if (this.pdfBlobUrl()) URL.revokeObjectURL(this.pdfBlobUrl()!);
       this.pdfBlobUrl.set(URL.createObjectURL(blob));
       this.pdfVistaId.set(c.id);
     } catch (e: any) {
       console.error('[ContractList] togglePdf:', e.message);
+      this.toast.show(this.translate.instant('offer_contract.err_open'), 'danger');
+    } finally {
+      this.abriendoPdf.set(null);
     }
   }
 

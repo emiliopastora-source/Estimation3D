@@ -372,7 +372,7 @@ export class MakeOfferComponent implements OnInit {
     try {
       if (esNueva) {
         // `tieneContrato` sin oferta guardada: el contrato es el elegido.
-        await this.ofertaService.enviar(
+        const nuevaId = await this.ofertaService.enviar(
           this.expedienteId,
           userId,
           form,
@@ -382,6 +382,13 @@ export class MakeOfferComponent implements OnInit {
         );
         this.enviada.set(true);
         this.exitoMsg.set('make_offer.success_sent');
+        // Lo subido pasa a «guardado»: sin esto, el contrato seguía pintado
+        // como pendiente, con una ✕ que no lo quitaba del servidor.
+        try {
+          await this.recargarArchivosOferta(nuevaId);
+        } catch (e: any) {
+          console.error('[MakeOffer] recargar archivos:', e?.message ?? e);
+        }
       } else {
         const ofertaId = this.ofertaId()!;
         await this.ofertaService.actualizar(ofertaId, userId, form, null);

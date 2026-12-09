@@ -203,13 +203,34 @@
             {{ 'contract_list.signed_on' | translate }}: <strong>{{ formatFecha(c.firmado_en) }}</strong>
           </span>
         }
+        <!-- De dónde sale el contrato: el del constructor o, si no adjuntó
+             ninguno, el modelo que genera la plataforma como sugerencia. Va
+             detrás de las fechas para no partir el par generado / firmado. -->
+        @if (c.contrato_constructor; as cc) {
+          <span class="ct__date ct__date--origen" [title]="cc.nombre_archivo">
+            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+            {{ 'offer_contract.title' | translate }}
+          </span>
+        } @else {
+          <span class="ct__date ct__date--sugerido">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            {{ 'offer_contract.generated_note' | translate }}
+          </span>
+        }
       </div>
 
       <div class="ct__actions">
         <button class="btn-pdf" type="button"
-                [class.btn-pdf--open]="pdfVistaId() === c.id" (click)="togglePdf(c)">
-          <i class="bi" [class.bi-chevron-up]="pdfVistaId() === c.id"
-             [class.bi-file-earmark-text]="pdfVistaId() !== c.id" aria-hidden="true"></i>
+                [class.btn-pdf--open]="pdfVistaId() === c.id"
+                [disabled]="abriendoPdf() === c.id"
+                [attr.aria-busy]="abriendoPdf() === c.id"
+                (click)="togglePdf(c)">
+          @if (abriendoPdf() === c.id) {
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+          } @else {
+            <i class="bi" [class.bi-chevron-up]="pdfVistaId() === c.id"
+               [class.bi-file-earmark-text]="pdfVistaId() !== c.id" aria-hidden="true"></i>
+          }
           {{ pdfVistaId() === c.id ? ('contract_list.close_pdf' | translate) : ('contract_list.view_pdf' | translate) }}
         </button>
 
@@ -222,15 +243,6 @@
           }
           {{ 'contract_list.download_pdf' | translate }}
         </button>
-
-        <!-- El contrato propio que el constructor adjuntó a su oferta -->
-        @if (c.contrato_constructor; as cc) {
-          <a class="btn-dl" [href]="publicUrl(cc.url_storage)" target="_blank" rel="noopener"
-             [title]="cc.nombre_archivo">
-            <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
-            {{ 'offer_contract.title' | translate }}
-          </a>
-        }
 
         @if (c.estado === 'generado' && confirmandoId() !== c.id && confirmCancelId() !== c.id) {
           <button class="btn-sign" type="button" (click)="abrirPanelFirma(c.id)">

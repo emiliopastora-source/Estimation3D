@@ -346,6 +346,7 @@
   },
   "common": {
     "loading": "Chargement…",
+    "chars": "caractères",
     "retry": "Réessayer",
     "save": "Enregistrer",
     "cancel": "Annuler",
@@ -986,7 +987,10 @@
   "offer_contract": {
     "badge": "Contrat",
     "title": "Contrat du constructeur",
-    "missing": "Aucun contrat joint"
+    "missing": "Aucun contrat joint",
+    "view": "Voir le contrat",
+    "generated_note": "Le constructeur n’a pas joint de contrat : voici le modèle généré par Estimation3D, à titre de suggestion.",
+    "err_open": "Impossible d’ouvrir le contrat. Veuillez réessayer."
   },
   "my_offer": {
     "not_found": "Offre introuvable",
@@ -1886,7 +1890,9 @@
     "oferta_archivado": "Archivée",
     "status_archivado": "Archivé",
     "delete_blocked_archivado": "Impossible de supprimer une offre lorsque le dossier est archivé.",
-    "video_need_constructor": "Choisissez un constructeur pour voir et gérer sa vidéo de présentation."
+    "video_need_constructor": "Choisissez un constructeur pour voir et gérer sa vidéo de présentation.",
+    "contract_hint": "Le contrat du constructeur avec le client, en un seul PDF. Le client le verra comme le contrat de cette offre.",
+    "contract_locked": "L’offre est déjà tranchée : son contrat peut être consulté, mais pas modifié."
   },
   "admin_file": {
     "title": "Dossiers",

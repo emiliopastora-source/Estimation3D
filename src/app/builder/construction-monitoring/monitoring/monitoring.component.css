@@ -813,6 +813,16 @@
 .mon-pdf-section { border-top: 1px solid var(--ds-border-subtle); padding-top: var(--ds-space-3); }
 .mon-pdf-section__label { font-size: var(--ds-text-xs); color: var(--ds-ink-muted); text-transform: uppercase; letter-spacing: var(--ds-tracking-wide); font-weight: var(--ds-weight-medium); margin: 0 0 var(--ds-space-2); }
 .mon-pdf-langs { display: flex; gap: var(--ds-space-2); flex-wrap: wrap; }
+/* Contrato adjuntado a la oferta: nombre del archivo; aviso del generado. */
+.mon-pdf-section__file {
+  display: flex; align-items: center; gap: var(--ds-space-1);
+  min-width: 0; margin: 0 0 var(--ds-space-2);
+  font-size: var(--ds-text-sm); font-weight: var(--ds-weight-medium); color: var(--ds-ink);
+}
+.mon-pdf-section__file > .bi { color: var(--ds-gold-ink); flex-shrink: 0; }
+.mon-pdf-section__file > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mon-pdf-section__note { font-size: var(--ds-text-xs); color: var(--ds-ink-muted); margin: var(--ds-space-2) 0 0; }
+.mon-pdf-section__error { font-size: var(--ds-text-xs); color: var(--ds-danger-ink); margin: var(--ds-space-2) 0 0; }
 .mon-pdf-langs .mon-btn.is-active { background: var(--ds-gold-faint); border-color: var(--ds-gold); color: var(--ds-gold-ink); font-weight: var(--ds-weight-semibold); }
 .mon-pdf-loading { display: flex; justify-content: center; padding: var(--ds-space-4); }
 .mon-pdf-viewer {

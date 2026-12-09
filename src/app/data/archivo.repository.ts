@@ -171,6 +171,13 @@ export class ArchivoRepository {
     return (data ?? []) as { id: string; name: string; metadata: Record<string, unknown> }[];
   }
 
+  /** Descarga un fichero del bucket como Blob (para verlo o descargarlo con su nombre). */
+  async download(path: string): Promise<Blob> {
+    const { data, error } = await this.db.storage.from(BUCKET).download(path);
+    if (error || !data) throw new Error(error?.message ?? 'No se pudo descargar el archivo');
+    return data;
+  }
+
   getPublicUrl(path: string): string {
     return this.db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
   }

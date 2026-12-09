@@ -1482,6 +1482,9 @@
   line-height: 1;
 }
 
+/* La etiqueta del grupo de adjuntos es un <p> (no rotula un único campo). */
+p.fued-label { margin: 0; }
+
 .fued-req {
   color: var(--ds-danger);
   font-weight: var(--ds-weight-bold);
@@ -1655,6 +1658,25 @@
   color: var(--ds-danger);
 }
 
+/* Contrato: la pieza que el cliente leerá como «el contrato». Sobre crema y
+   con el acento dorado del sistema, separado de los documentos de apoyo. */
+.fued-attach-row--contrato {
+  background: var(--ds-surface);
+  border-style: solid;
+  border-color: var(--ds-gold-soft);
+}
+.fued-attach-row--contrato.fued-attach-row--invalid { border-style: dashed; }
+.fued-attach-row--contrato.fued-attach-row--drag    { border-style: dashed; }
+.fued-attach-icon--contrato {
+  background: var(--ds-gold-faint);
+  color: var(--ds-gold-ink);
+}
+.fued-attach-desc {
+  font-size: var(--ds-text-2xs);
+  color: var(--ds-ink-muted);
+  margin: 0 0 var(--ds-space-1);
+}
+
 .fued-attach-info {
   flex: 1;
   min-width: 0;
@@ -1696,12 +1718,16 @@
 .fued-attach-status--saved {
   color: var(--ds-success-ink);
 }
+/* Contrato guardado que el nuevo sustituirá al guardar. */
+.fued-attach-status--replaced { color: var(--ds-ink-muted); }
+.fued-attach-status--replaced .fued-attach-fname { text-decoration: line-through; }
 
 .fued-attach-empty {
   font-size: var(--ds-text-xs);
   color: var(--ds-ink-muted);
   margin: 0;
 }
+.fued-attach-empty--falta { color: var(--ds-danger-ink); font-weight: var(--ds-weight-semibold); }
 
 .fued-btn-upload {
   display: inline-flex;
@@ -1720,11 +1746,14 @@
   white-space: nowrap;
 }
 
-.fued-btn-upload:hover {
+.fued-btn-upload:hover:not(:disabled) {
   background: var(--ds-gold-faint);
   border-color: var(--ds-gold-soft);
   color: var(--ds-ink);
 }
+.fued-btn-upload:focus-visible { outline: none; box-shadow: var(--ds-focus-ring); border-color: var(--ds-gold); }
+.fued-btn-upload:active:not(:disabled) { background: var(--ds-gold-soft); }
+.fued-btn-upload:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .fued-file-input {
   display: none;

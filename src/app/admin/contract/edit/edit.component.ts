@@ -71,6 +71,8 @@ export class AdminContractEditComponent implements OnInit, OnDestroy {
   errorCompletar       = signal<string | null>(null);
 
   generandoPdf  = signal(false);
+  /** No se pudo abrir el contrato del constructor. */
+  errorPdf      = signal(false);
   pdfUrl        = signal<SafeResourceUrl | null>(null);
   /** 'oculto' = sólo header; 'normal' = iframe a altura media; 'grande' = iframe alto */
   pdfTamano     = signal<'oculto' | 'normal' | 'grande'>('normal');
@@ -209,6 +211,30 @@ export class AdminContractEditComponent implements OnInit, OnDestroy {
       this.errorFirmar.set(e.message);
     } finally {
       this.firmando.set(false);
+    }
+  }
+
+  /**
+   * El contrato que el constructor adjuntó a su oferta: ES el contrato. Se
+   * muestra tal cual (sin idioma); el PDF generado queda solo para los
+   * contratos sin él.
+   */
+  async verContratoConstructor() {
+    const archivo = this.contrato()?.contrato_constructor;
+    if (!archivo || this.generandoPdf()) return;
+    this.generandoPdf.set(true);
+    this.errorPdf.set(false);
+    try {
+      const blob = await this.contratoService.descargarContratoConstructor(archivo);
+      this.revokeBlobUrl();
+      this.rawBlobUrl = URL.createObjectURL(blob);
+      this.pdfUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(this.rawBlobUrl));
+      if (this.pdfTamano() === 'oculto') this.pdfTamano.set('normal');
+    } catch (e: any) {
+      console.error('[AdminContract] contrato del constructor:', e?.message ?? e);
+      this.errorPdf.set(true);
+    } finally {
+      this.generandoPdf.set(false);
     }
   }
 

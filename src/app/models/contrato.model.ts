@@ -93,6 +93,11 @@ export interface ContratoAdminDetalle {
   oferta_fecha_inicio:  string | null;
   plazo_semanas_min:    number | null;
   plazo_semanas_max:    number | null;
+  /**
+   * El contrato que el constructor adjuntó a su oferta. Si existe, ES el
+   * contrato; si no, se usa el PDF que genera la plataforma.
+   */
+  contrato_constructor?: ArchivoRow | null;
 }
 
 /** Vista aplanada para la lista admin de contratos (expedientes adjudicado/contratado). */
@@ -199,7 +204,10 @@ export interface ContratoPanelCliente {
   firmado_en:           string | null;
   actualizado_en:       string;
   fecha_inicio:         string | null;
-  /** URL firmada del PDF (1 h). Null si el contrato no tiene PDF o no se pudo firmar. */
+  /**
+   * URL del contrato: el que adjuntó el constructor a su oferta o, si no hay,
+   * el PDF generado por la plataforma (firmada, 1 h). Null si no hay ninguno.
+   */
   pdf_url:              string | null;
   /** Perfil del constructor: liga el contrato con los documentos que ese constructor subió. */
   constructor_id:       string;
