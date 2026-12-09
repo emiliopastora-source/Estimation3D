@@ -426,6 +426,34 @@ export class ContratoRepository {
   }
 
   /**
+   * Rutas de los PDF de contratos ya borrados de un expediente que siguen en el
+   * bucket. Las apunta un disparador al borrarse el contrato; RLS deja ver solo
+   * las del cliente (y todas al administrador).
+   */
+  async findPdfsPendientes(expedienteId: string): Promise<string[]> {
+    const { data, error } = await this.db
+      .from('contrato_pdf_pendiente')
+      .select('url_pdf')
+      .eq('expediente_id', expedienteId);
+    if (error) throw new Error(error.message);
+    return (data ?? []).map(r => r.url_pdf);
+  }
+
+  /** Quita del bucket varios PDF; falla si Storage devuelve error. */
+  async removePdfsFromStorage(paths: string[]): Promise<void> {
+    const { error } = await this.db.storage.from('contratos').remove(paths);
+    if (error) throw new Error(error.message);
+  }
+
+  async deletePdfsPendientes(paths: string[]): Promise<void> {
+    const { error } = await this.db
+      .from('contrato_pdf_pendiente')
+      .delete()
+      .in('url_pdf', paths);
+    if (error) throw new Error(error.message);
+  }
+
+  /**
    * El cliente cancela UN contrato suyo. Antes esto llamaba a
    * `cancelar_contrato(p_expediente_id)`, que borraba todos los contratos del
    * expediente y reseteaba todas las ofertas: con varios constructores

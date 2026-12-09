@@ -7,13 +7,15 @@ import {
   EstimacionRepository,
 } from '../data';
 import { matterportThumbFromTour } from '../shared/util/matterport';
+import { ContratoService } from './contrato.service';
 
 @Injectable({ providedIn: 'root' })
 export class OfertaService {
-  private ofertaRepo     = inject(OfertaRepository);
-  private archivoRepo    = inject(ArchivoRepository);
-  private perfilRepo     = inject(PerfilRepository);
-  private estimacionRepo = inject(EstimacionRepository);
+  private ofertaRepo      = inject(OfertaRepository);
+  private archivoRepo     = inject(ArchivoRepository);
+  private perfilRepo      = inject(PerfilRepository);
+  private estimacionRepo  = inject(EstimacionRepository);
+  private contratoService = inject(ContratoService);
 
   /**
    * `incluirEliminadas` sólo lo activan las pantallas de administración. Para
@@ -338,8 +340,10 @@ export class OfertaService {
    * documentos son justo lo que hace falta para restaurarla— y el RPC se limita
    * a marcarla y dejar constancia en `oferta_auditoria`.
    */
+  /** Si la oferta estaba aceptada, el RPC borra su contrato sin firmar: su PDF sobra. */
   async eliminarOferta(ofertaId: string, expedienteId: string): Promise<void> {
     await this.ofertaRepo.eliminarConCascada(ofertaId, expedienteId);
+    await this.contratoService.limpiarPdfsBorrados(expedienteId);
   }
 
   /** Deshace la baja. Falla si el constructor ya tiene otra oferta activa. */

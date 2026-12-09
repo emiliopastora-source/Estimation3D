@@ -233,7 +233,7 @@ export class ContratoService {
    * adjudicación no crea otro contrato ni hay que rehacer su PDF. Solo los
    * contratos nuevos, o que aún no tenían PDF, lo necesitan. Los PDF de los
    * contratos que el RPC eliminó (ofertas que salen de la selección) se borran
-   * del bucket: ya no hay fila que los apunte.
+   * del bucket con `limpiarPdfsBorrados`: ya no hay fila que los apunte.
    *
    * Tampoco lo necesitan los contratos cuya oferta trae el contrato del
    * constructor: ese archivo es el contrato y la plataforma no genera otro.
@@ -246,10 +246,7 @@ export class ContratoService {
     const antes     = await this.listarPorExpediente(expedienteId);
     const contratos = await this.adjudicarOfertas(expedienteId, ofertaIds);
 
-    const vigentes = new Set(contratos.map(c => c.id_contrato));
-    for (const a of antes) {
-      if (a.url_pdf && !vigentes.has(a.id)) await this.eliminarPdfStorage(a.url_pdf).catch(() => {});
-    }
+    await this.limpiarPdfsBorrados(expedienteId);
     const conPdf = new Set(antes.filter(a => a.url_pdf).map(a => a.id));
     const sinPdf = contratos.filter(c => !conPdf.has(c.id_contrato));
     const delConstructor = await this.contratosDelConstructor(sinPdf.map(c => c.id_oferta))
@@ -262,8 +259,26 @@ export class ContratoService {
     await this.contratoRepo.deleteById(contratoId);
   }
 
-  async eliminarPdfStorage(pdfPath: string): Promise<void> {
-    return this.contratoRepo.removePdfFromStorage(pdfPath);
+  /**
+   * Quita del bucket los PDF de los contratos borrados del expediente. Hay que
+   * llamarlo después de cualquier RPC que borre contratos (adjudicar, rechazar
+   * o eliminar una oferta aceptada).
+   *
+   * La base apunta cada PDF al borrar su contrato (`contrato_pdf_pendiente`) y
+   * deja verlo y borrarlo a su cliente: sin eso, una vez borrada la fila, el
+   * cliente ya no podía tocar el objeto y quedaba huérfano. Primero se borra el
+   * objeto y después la fila; si algo falla, la fila sigue y se reintenta en la
+   * próxima llamada. Nunca lanza: el contrato ya está borrado y esto es limpieza.
+   */
+  async limpiarPdfsBorrados(expedienteId: string): Promise<void> {
+    try {
+      const paths = await this.contratoRepo.findPdfsPendientes(expedienteId);
+      if (!paths.length) return;
+      await this.contratoRepo.removePdfsFromStorage(paths);
+      await this.contratoRepo.deletePdfsPendientes(paths);
+    } catch (e: any) {
+      console.error('[ContratoService] PDF de contratos borrados:', e?.message ?? e);
+    }
   }
 
   /** El cliente cancela uno de sus contratos. No toca los demás del expediente. */

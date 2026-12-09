@@ -442,6 +442,30 @@ export type Database = {
           },
         ]
       }
+      contrato_pdf_pendiente: {
+        Row: {
+          borrado_en: string
+          cliente_id: string
+          contrato_id: string
+          expediente_id: string
+          url_pdf: string
+        }
+        Insert: {
+          borrado_en?: string
+          cliente_id: string
+          contrato_id: string
+          expediente_id: string
+          url_pdf: string
+        }
+        Update: {
+          borrado_en?: string
+          cliente_id?: string
+          contrato_id?: string
+          expediente_id?: string
+          url_pdf?: string
+        }
+        Relationships: []
+      }
       estimacion: {
         Row: {
           actualizado_en: string

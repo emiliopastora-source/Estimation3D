@@ -327,13 +327,8 @@ export class BuilderOfferComponent implements OnInit {
     this.exitoMsg.set('');
 
     try {
-      // Rutas de los PDF antes de que el RPC elimine los contratos
-      const contratos = await this.contratoService.listarPorExpediente(this.expedienteId);
-
       for (const ofertaId of aceptadas) {
         await this.contratoService.rechazarOferta(this.expedienteId, ofertaId);
-        const url = contratos.find(c => c.oferta_id === ofertaId)?.url_pdf;
-        if (url) await this.contratoService.eliminarPdfStorage(url).catch(() => {});
       }
 
       this.expediente.update(e => e ? { ...e, estado: 'estimado' } : e);
@@ -346,6 +341,8 @@ export class BuilderOfferComponent implements OnInit {
       console.error('[BuilderOffer] rechazarAceptadas:', e.message);
       this.errorMsg.set(e.message);
     } finally {
+      // También si falló a medias: los PDF de las ya rechazadas sobran.
+      await this.contratoService.limpiarPdfsBorrados(this.expedienteId);
       this.rechazando.set(false);
     }
   }
