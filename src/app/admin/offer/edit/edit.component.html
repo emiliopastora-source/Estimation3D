@@ -33,6 +33,12 @@
 
   } @else {
 
+    <!-- Dos zonas: la de lectura (cabecera, contexto, ofertas) y el formulario.
+         El formulario arranca arriba, a la altura de la cabecera, para que en
+         una pantalla de escritorio la tarjeta se vea entera. -->
+    <div class="fued-layout">
+    <div class="fued-layout__main">
+
     <!-- PAGE HEADER -->
     <header class="fued-header">
       <div class="fued-header__top">
@@ -97,7 +103,7 @@
       <app-aviso-archivado class="mb-4" ambito="admin" />
     }
 
-    <!-- 3-COLUMN WORKSPACE -->
+    <!-- WORKSPACE: contexto + ofertas -->
     <div class="fued-workspace">
 
       <!-- COL 1: Expedition context -->
@@ -660,7 +666,10 @@
 
       </div><!-- /fued-col-offers -->
 
-      <!-- COL 3: Form panel (sticky) -->
+    </div><!-- /fued-workspace -->
+    </div><!-- /fued-layout__main -->
+
+      <!-- Formulario de la oferta -->
       <aside class="fued-col-form">
         <div class="fued-form-panel">
 
@@ -682,6 +691,11 @@
 
           <!-- Form body -->
           <div class="fued-form-panel__body">
+
+            <!-- Dos columnas en escritorio ancho: quién y qué cubre · condiciones.
+                 En pantallas más estrechas se apilan en el mismo orden. -->
+            <div class="fued-form-cols">
+            <div class="fued-form-col">
 
             <!-- Constructor -->
             <div class="fued-field">
@@ -719,7 +733,8 @@
                                         [perfilId]="id"
                                         [admin]="true"
                                         [nombre]="constructorSeleccionadoNombre"
-                                        [explicacion]="false" />
+                                        [explicacion]="false"
+                                        [compacto]="true" />
                 }
               } @else {
                 <p class="fued-field-hint">{{ 'admin_offer.video_need_constructor' | translate }}</p>
@@ -745,6 +760,9 @@
                   describedBy="oferta-servicios-hint" />
               </div>
             }
+
+            </div><!-- /fued-form-col: constructor -->
+            <div class="fued-form-col">
 
             <!-- Precio -->
             <div class="fued-field">
@@ -809,7 +827,7 @@
             </div>
 
             <!-- Descripcion -->
-            <div class="fued-field">
+            <div class="fued-field fued-field--desc">
               <label class="fued-label" for="ao-descripcion">
                 <i class="bi bi-text-paragraph"></i>{{ 'make_offer.approach_desc' | translate }}
                 <span class="fued-req">*</span>
@@ -820,11 +838,17 @@
                         [(ngModel)]="descripcion"></textarea>
             </div>
 
+            </div><!-- /fued-form-col: condiciones -->
+            </div><!-- /fued-form-cols -->
+
             <!-- Adjuntos -->
             <div class="fued-field" role="group" aria-labelledby="ao-adjuntos-label">
               <p class="fued-label" id="ao-adjuntos-label">
                 <i class="bi bi-paperclip" aria-hidden="true"></i>{{ 'make_offer.attachments' | translate }}
               </p>
+
+              <!-- Contrato y otros documentos: lado a lado en escritorio ancho -->
+              <div class="fued-attach-grid">
 
               <!-- Contrato — un PDF, obligatorio; el cliente lo ve como el contrato -->
               <div class="fued-attach-row fued-attach-row--docs fued-attach-row--contrato"
@@ -961,7 +985,18 @@
                 <input #docsInput type="file" accept=".pdf,application/pdf" multiple class="fued-file-input"
                        tabindex="-1" aria-hidden="true" (change)="onDocumentos($event)" />
               </div>
+              </div><!-- /fued-attach-grid -->
             </div>
+
+            @if (errorEnvio()) {
+              <div class="fued-alert fued-alert--danger">{{ errorEnvio() | translate }}</div>
+            }
+            @if (exitoMsg()) {
+              <div class="fued-alert fued-alert--success">{{ exitoMsg() | translate }}</div>
+            }
+
+            <!-- Pie: progreso y acciones. En escritorio ancho comparten fila. -->
+            <div class="fued-form-foot">
 
             <!-- Progress strip -->
             <div class="fued-progress-strip">
@@ -999,13 +1034,6 @@
               </div>
             </div>
 
-            @if (errorEnvio()) {
-              <div class="fued-alert fued-alert--danger">{{ errorEnvio() | translate }}</div>
-            }
-            @if (exitoMsg()) {
-              <div class="fued-alert fued-alert--success">{{ exitoMsg() | translate }}</div>
-            }
-
             <!-- Actions -->
             <div class="fued-form-actions">
               <button class="fued-btn-submit" type="button"
@@ -1024,6 +1052,7 @@
                 <i class="bi bi-arrow-left"></i>{{ 'admin_offer.back_btn' | translate }}
               </button>
             </div>
+            </div><!-- /fued-form-foot -->
             <!-- El botón ya no se bloquea con el formulario incompleto: al pulsarlo,
                  este resumen dice qué falta. -->
             <app-campos-faltantes class="mt-3" [extra]="faltantes" [intento]="intentos()" />
@@ -1075,7 +1104,7 @@
         </div><!-- /fued-form-panel -->
       </aside><!-- /fued-col-form -->
 
-    </div><!-- /fued-workspace -->
+    </div><!-- /fued-layout -->
 
   }
 

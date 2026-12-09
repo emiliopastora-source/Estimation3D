@@ -195,3 +195,20 @@
   .ve-dialog__foot { padding-inline: var(--ds-space-4); }
   .ve-dialog__foot .btn { flex: 1 1 auto; }
 }
+
+/* ── Compacto ─────────────────────────────────────────────────────────────
+   Miniatura de 7.5rem junto al título (la ranura normal se apila a todo lo
+   ancho por debajo de 30rem). Sólo se apila por debajo de 19rem, en móvil,
+   para que «Quitar» no se parta en dos líneas. Para formularios donde la
+   altura cuenta. */
+:host(.ve--compacto) .ve { gap: var(--ds-space-3); }
+:host(.ve--compacto) .ve-slot {
+  grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+  gap: var(--ds-space-3);
+}
+:host(.ve--compacto) .ve-slot__title { font-size: var(--ds-text-base); }
+:host(.ve--compacto) .ve-remove { margin-top: var(--ds-space-1); }
+:host(.ve--compacto) .ve-empty { padding: var(--ds-space-3); }
+@container (max-width: 19rem) {
+  :host(.ve--compacto) .ve-slot { grid-template-columns: minmax(0, 1fr); }
+}

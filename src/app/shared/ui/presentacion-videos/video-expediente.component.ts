@@ -41,7 +41,8 @@ type Tarea = { tipo: 'subiendo'; titulo: string } | { tipo: 'guardando' } | { ti
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TranslatePipe, ReproductorVideoComponent],
     templateUrl: './video-expediente.component.html',
-    styleUrls: ['./video-slot.css', './video-expediente.component.css']
+    styleUrls: ['./video-slot.css', './video-expediente.component.css'],
+    host: { '[class.ve--compacto]': 'compacto()' }
 })
 export class VideoExpedienteComponent implements OnInit {
   private readonly service   = inject(PerfilVideoService);
@@ -66,6 +67,12 @@ export class VideoExpedienteComponent implements OnInit {
   readonly nombre       = input('');
   /** Falso: sin el párrafo que explica qué es el video (columnas estrechas). */
   readonly explicacion  = input(true);
+  /**
+   * Miniatura pequeña junto al título a cualquier ancho, en vez de apilada a
+   * todo lo ancho en columnas estrechas: para formularios donde la altura
+   * cuenta (p. ej. la tarjeta de la oferta en admin/offer/edit).
+   */
+  readonly compacto     = input(false);
 
   /**
    * Prefijo de los id del diálogo. Puede haber varios en la misma página (el

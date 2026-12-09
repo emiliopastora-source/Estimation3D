@@ -1,3 +1,8 @@
+/* Hallmark · redesign: admin/offer/edit · la tarjeta de la oferta se ve entera en escritorio
+ * theme: locked (design.md · warm editorial · beige paper · gold accent)
+ * layout: lectura | formulario; ≥1680px tarjeta a dos columnas, sin caja de scroll propia
+ * pre-emit critique: P4 H4 E4 S4 R5 V4
+ */
 /* ============================================================
    HOST + ROOT
    ============================================================ */
@@ -338,18 +343,28 @@
 }
 
 /* ============================================================
-   3-COLUMN WORKSPACE
+   LAYOUT: lectura (cabecera + contexto + ofertas) | formulario
+   El formulario sube hasta la altura de la cabecera: así la tarjeta
+   gana la altura que antes ocupaba el encabezado de la página.
    ============================================================ */
 
-.fued-workspace {
+.fued-layout {
   display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) 380px;
   gap: var(--ds-space-5);
   align-items: start;
 }
 
-/* min-width:0 en las 3 columnas: el contenido ancho (títulos, direcciones,
+.fued-workspace {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--ds-space-5);
+  align-items: start;
+}
+
+/* min-width:0 en las columnas: el contenido ancho (títulos, direcciones,
    nombres) no expande las pistas del grid ni desborda la pantalla. */
+.fued-layout__main,
 .fued-col-context,
 .fued-col-offers,
 .fued-col-form { min-width: 0; }
@@ -628,19 +643,23 @@
 
 .fued-offer-card__row1 {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--ds-space-3);
+  gap: var(--ds-space-1) var(--ds-space-3);
 }
 
+/* El nombre pasa a otra línea en vez de cortarse: con el formulario ancho
+   la columna de ofertas se estrecha y el nombre debe leerse entero. Si no
+   queda sitio, el precio baja a la línea siguiente (la fila envuelve). */
 .fued-offer-card__name {
+  flex: 1 1 9rem;
   font-size: var(--ds-text-base);
   font-weight: var(--ds-weight-medium);
   color: var(--ds-ink);
   margin: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .fued-offer-card__price {
@@ -920,30 +939,11 @@
 }
 
 /* ============================================================
-   COL 3: Form panel (sticky)
+   FORM PANEL
+   Sin caja de scroll propia: la tarjeta se ve entera. Si la ventana
+   es más baja que la tarjeta, se desplaza la página, no la tarjeta.
+   Sólo se queda fija al bajar cuando cabe (ver «Escritorio ancho»).
    ============================================================ */
-
-.fued-col-form {
-  position: sticky;
-  top: var(--ds-space-5);
-  max-height: calc(100vh - 5rem);
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ds-border) transparent;
-}
-
-.fued-col-form::-webkit-scrollbar {
-  width: 4px;
-}
-
-.fued-col-form::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.fued-col-form::-webkit-scrollbar-thumb {
-  background: var(--ds-border);
-  border-radius: var(--ds-radius-pill);
-}
 
 /* Form panel */
 .fued-form-panel {
@@ -1472,6 +1472,21 @@
   gap: var(--ds-space-3);
 }
 
+/* Grupos del cuerpo: «constructor» y «condiciones». Apilados por defecto;
+   a dos columnas en escritorio ancho. */
+.fued-form-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-4);
+}
+
+.fued-form-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  min-width: 0;
+}
+
 .fued-label {
   display: flex;
   align-items: center;
@@ -1594,6 +1609,16 @@ p.fued-label { margin: 0; }
   border-radius: var(--ds-radius-md);
   margin-top: var(--ds-space-2);
 }
+
+/* Contrato + otros documentos. El hueco lo pone el grid, no el margen. */
+.fued-attach-grid {
+  display: grid;
+  /* minmax(0,…): sin él, la pista crece al texto más largo y desborda. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ds-space-3);
+  margin-top: var(--ds-space-2);
+}
+.fued-attach-grid > .fued-attach-row { margin-top: 0; }
 
 /* Documentos: varios adjuntos + zona de arrastre */
 .fued-attach-row--docs {
@@ -1839,13 +1864,24 @@ p.fued-label { margin: 0; }
    FORM ACTIONS
    ============================================================ */
 
+/* Pie: progreso encima de las acciones; en escritorio ancho, en una fila. */
+.fued-form-foot {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+}
+
+/* Si no caben en una fila, «Volver» baja debajo: ningún botón parte su
+   texto en dos líneas. */
 .fued-form-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ds-space-3);
 }
 
 .fued-btn-submit {
-  flex: 1;
+  flex: 1 1 auto;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1879,6 +1915,7 @@ p.fued-label { margin: 0; }
 }
 
 .fued-btn-draft {
+  flex: 1 1 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2019,34 +2056,132 @@ p.fued-label { margin: 0; }
    RESPONSIVE
    ============================================================ */
 
+/* ── Escritorio ancho (≥1680px): la tarjeta se ve entera ────────────────────
+   Más ancha y a dos columnas por dentro (constructor · condiciones), con
+   los adjuntos lado a lado y el progreso en la fila de las acciones. Así
+   pasa de ~1.500px de alto a menos de lo que mide una pantalla 1080p.
+   Desde 1680px las ofertas conservan ~370px de ancho; por debajo, la
+   tarjeta sigue a una columna (y la ventana es demasiado baja para ella). */
+@media (min-width: 1680px) {
+  .fued-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(680px, 42vw, 800px);
+  }
+
+  .fued-form-panel__head {
+    padding: var(--ds-space-3) var(--ds-space-5);
+  }
+
+  .fued-form-panel__subtitle {
+    margin-top: var(--ds-space-1);
+  }
+
+  .fued-form-panel__body {
+    padding: var(--ds-space-4) var(--ds-space-5);
+  }
+
+  /* Columnas iguales. Por debajo de ~24rem los servicios van uno por fila:
+     a dos por fila, los nombres largos se partirían a mitad de palabra. */
+  .fued-form-cols {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--ds-space-5);
+  }
+
+  /* La descripción llena lo que deja la columna del constructor (video,
+     servicios): más sitio para escribir sin que la tarjeta crezca. */
+  .fued-field--desc {
+    flex: 1 1 auto;
+  }
+
+  .fued-field--desc .fued-textarea {
+    flex: 1 1 auto;
+    min-height: 6rem;
+  }
+
+  /* Sin servicios debajo, la línea del video no separa nada. */
+  .fued-video:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .fued-attach-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .fued-form-foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ds-space-4);
+    padding-top: var(--ds-space-3);
+    border-top: 1px solid var(--ds-border);
+  }
+
+  /* Junto a los botones, los puntos van sin caja. */
+  .fued-form-foot .fued-progress-strip {
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .fued-form-foot .fued-form-actions {
+    flex: 0 1 auto;
+  }
+
+  .fued-danger-zone {
+    padding: var(--ds-space-2) var(--ds-space-5);
+  }
+}
+
+/* Fija al bajar sólo si la tarjeta cabe en la ventana: si no, quedaría
+   cortada por abajo hasta el final de la lista de ofertas. */
+@media (min-width: 1680px) and (min-height: 860px) {
+  .fued-col-form {
+    position: sticky;
+    top: var(--ds-space-5);
+  }
+}
+
 @media (max-width: 1200px) {
+  .fued-layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: var(--ds-space-4);
+  }
+
   .fued-workspace {
-    grid-template-columns: 220px minmax(0, 1fr) 340px;
+    grid-template-columns: 220px minmax(0, 1fr);
     gap: var(--ds-space-4);
   }
 }
 
+/* ≤960px: la cabecera vuelve a ocupar todo el ancho y el contexto se apila
+   sobre las ofertas, con el formulario al lado. `display: contents` deja
+   que los hijos de la zona de lectura se coloquen en el grid del layout. */
 @media (max-width: 960px) {
-  .fued-workspace {
-    grid-template-columns: 1fr 340px;
+  .fued-layout {
+    row-gap: 0;
   }
 
-  .fued-col-context {
-    grid-column: 1 / 2;
-    grid-row: 1;
-    position: static;
-    max-height: none;
-    overflow-y: visible;
+  .fued-layout__main {
+    display: contents;
   }
 
-  .fued-col-offers {
-    grid-column: 1 / 2;
-    grid-row: 2;
+  .fued-layout__main > * {
+    grid-column: 1 / -1;
+  }
+
+  .fued-layout__main > .fued-workspace {
+    grid-column: 1;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .fued-col-form {
     grid-column: 2;
-    grid-row: 1 / 3;
+  }
+
+  .fued-col-context {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
   }
 }
 
@@ -2055,29 +2190,13 @@ p.fued-label { margin: 0; }
     padding: var(--ds-space-4) var(--ds-space-3) var(--ds-space-8);
   }
 
-  .fued-workspace {
-    grid-template-columns: 1fr;
-  }
-
-  .fued-col-context {
-    grid-column: 1;
-    grid-row: 1;
-    position: static;
-    max-height: none;
-    overflow-y: visible;
-  }
-
-  .fued-col-offers {
-    grid-column: 1;
-    grid-row: 2;
+  .fued-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .fued-col-form {
     grid-column: 1;
-    grid-row: 3;
-    position: static;
-    max-height: none;
-    overflow-y: visible;
+    margin-top: var(--ds-space-4);
   }
 
   .fued-header__title {
@@ -2092,6 +2211,11 @@ p.fued-label { margin: 0; }
     flex-direction: column;
     align-items: flex-start;
     gap: var(--ds-space-1);
+  }
+
+  /* En columna, la base de 9rem sería altura. */
+  .fued-offer-card__name {
+    flex: 0 1 auto;
   }
 }
 
