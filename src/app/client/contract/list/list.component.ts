@@ -357,14 +357,22 @@ export class ContractListComponent implements OnInit {
     return `${c.plazo_semanas_min ?? '?'} – ${c.plazo_semanas_max ?? '?'} ${sem}`;
   }
 
+  /**
+   * Fecha sola (AAAA-MM-DD, como fecha_inicio): tal cual. Instante
+   * (timestamptz, como generado_en o firmado_en): su día en Montreal. Cortar
+   * el texto UTC daba el día siguiente a lo ocurrido por la noche.
+   */
   formatFecha(valor: string | null): string {
     if (!valor) return '—';
-    const raw = valor.includes('T') ? valor.split('T')[0] : valor;
-    const d   = new Date(`${raw}T00:00:00`);
+    const soloFecha = /^\d{4}-\d{2}-\d{2}$/.test(valor);
+    const d = soloFecha ? new Date(`${valor}T00:00:00`) : new Date(valor);
     if (isNaN(d.getTime())) return '—';
     const localeMap: Record<string, string> = { es: 'es-CA', en: 'en-US', fr: 'fr-CA' };
     const locale = localeMap[this.translate.currentLang] ?? 'fr-CA';
-    const parts  = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(d);
+    const parts  = new Intl.DateTimeFormat(locale, {
+      day: 'numeric', month: 'long', year: 'numeric',
+      ...(soloFecha ? {} : { timeZone: 'America/Toronto' }),
+    }).formatToParts(d);
     const p: Record<string, string> = {};
     for (const part of parts) p[part.type] = part.value;
     return this.translate.currentLang === 'en'

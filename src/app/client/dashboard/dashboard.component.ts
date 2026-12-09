@@ -532,13 +532,22 @@ export class DashboardComponent implements OnInit {
   isFaseDone(idx: number): boolean   { return this.faseActual() > idx + 1; }
   isFaseActive(idx: number): boolean { return this.faseActual() === idx + 1; }
 
+  /**
+   * Fecha sola (AAAA-MM-DD): tal cual. Instante (timestamptz, como
+   * generado_en o firmado_en): su día en Montreal, no en la zona del
+   * navegador.
+   */
   formatFecha(valor: string | null | undefined): string {
     if (!valor) return '—';
-    const d = new Date(valor.includes('T') ? valor : `${valor}T00:00:00`);
+    const soloFecha = /^\d{4}-\d{2}-\d{2}$/.test(valor);
+    const d = soloFecha ? new Date(`${valor}T00:00:00`) : new Date(valor);
     if (isNaN(d.getTime())) return '—';
     const localeMap: Record<string, string> = { es: 'es-CA', en: 'en-US', fr: 'fr-CA' };
     const locale = localeMap[this.translate.currentLang] ?? 'fr-CA';
-    const parts  = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }).formatToParts(d);
+    const parts  = new Intl.DateTimeFormat(locale, {
+      day: 'numeric', month: 'long', year: 'numeric',
+      ...(soloFecha ? {} : { timeZone: 'America/Toronto' }),
+    }).formatToParts(d);
     const p: Record<string, string> = {};
     for (const part of parts) p[part.type] = part.value;
     return this.translate.currentLang === 'en'
