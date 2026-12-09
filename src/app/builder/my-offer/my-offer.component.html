@@ -1,6 +1,6 @@
-﻿<!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+﻿<!-- ══════════════════════════════════════════════════════════════
      LIGHTBOX
-â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+══════════════════════════════════════════════════════════════ -->
 @if (fotoAmpliada()) {
   <div class="lightbox-overlay" (click)="cerrarFoto()">
     <button class="lightbox-close" type="button" (click)="cerrarFoto()"
@@ -15,20 +15,20 @@
 
 <div class="page-wrapper">
 
-  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  <!-- ══════════════════════════════════════════════════════════════
        ESTADO: CARGANDO
-  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  ══════════════════════════════════════════════════════════════════ -->
   @if (cargando()) {
     <div class="page-loading">
       <div class="spinner-border spinner-border-sm me-2" style="color:var(--ds-gold)" role="status">
-        <span class="visually-hidden">Cargandoâ€¦</span>
+        <span class="visually-hidden">Cargando…</span>
       </div>
       <span class="text-ink-muted">{{ 'common.loading' | translate }}</span>
     </div>
 
-  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  <!-- ══════════════════════════════════════════════════════════════
        ESTADO: NO ENCONTRADO
-  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  ══════════════════════════════════════════════════════════════════ -->
   } @else if (!detalle()) {
     <div class="empty-wrap">
       <div class="card card-premium text-center px-4 py-5">
@@ -47,12 +47,12 @@
       </div>
     </div>
 
-  <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+  <!-- ══════════════════════════════════════════════════════════════
        CONTENIDO PRINCIPAL
-  â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+  ══════════════════════════════════════════════════════════════════ -->
   } @else {
 
-    <!-- â”€â”€ Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <!-- ── Header ──────────────────────────────────────────────────────────── -->
     <header class="card card-premium mb-4 fade-up"
             [class.header--accepted]="detalle()!.estado === 'aceptada'"
             [class.header--rejected]="detalle()!.estado === 'rechazada'">
@@ -108,15 +108,15 @@
     <!-- Ficha común: estado del contrato, fechas de inicio y lo que falta -->
     <app-resumen-expediente class="d-block mb-4" [expedienteId]="detalle()!.expediente_id" />
 
-    <!-- â”€â”€ Main grid â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+    <!-- ── Main grid ────────────────────────────────────────────────────────── -->
     <div class="row g-4 align-items-start">
 
-      <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           COLUMNA IZQUIERDA â€” Contexto del expediente + Media + DescripciÃ³n + Adjuntos
-      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+      <!-- ════════════════════════════════════════════════════════════
+           COLUMNA IZQUIERDA — Contexto del expediente + Media + Descripción + Adjuntos
+      ════════════════════════════════════════════════════════════ -->
       <div class="col-lg-7 d-flex flex-column gap-3 fade-up" style="--delay:80ms">
 
-        <!-- â”€â”€ Contexto del expediente â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <!-- ── Contexto del expediente ──────────────────────────────────────── -->
         <div class="info-card">
           <div class="info-card__header">
             <span class="section-heading">
@@ -150,7 +150,7 @@
             <div class="context-content">
               <p class="context-label">{{ 'common.address' | translate }}</p>
               <p class="context-value mb-1">{{ detalle()!.canton }}, {{ detalle()!.provincia }}</p>
-              <p class="context-sub mb-0">{{ detalle()!.distrito }} Â· {{ detalle()!.direccion }}</p>
+              <p class="context-sub mb-0">{{ detalle()!.distrito }} · {{ detalle()!.direccion }}</p>
               @if (detalle()!.referencia) {
                 <p class="context-sub mb-0">{{ detalle()!.referencia }}</p>
               }
@@ -165,8 +165,8 @@
               <p class="context-label">{{ 'my_offer.scheduled_visit' | translate }}</p>
               <p class="context-value mb-0">
                 {{ formatFecha(detalle()!.fecha_visita) }}
-                @if (formatHora(detalle()!.fecha_visita) !== 'â€”') {
-                  <span class="context-time">Â· {{ formatHora(detalle()!.fecha_visita) }}</span>
+                @if (formatHora(detalle()!.fecha_visita) !== '—') {
+                  <span class="context-time">· {{ formatHora(detalle()!.fecha_visita) }}</span>
                 }
               </p>
             </div>
@@ -180,8 +180,8 @@
               <p class="context-label">{{ 'my_offer.estimator_visit' | translate }}</p>
               <p class="context-value mb-0">
                 {{ formatFecha(detalle()!.fecha_visita_real) }}
-                @if (formatHora(detalle()!.fecha_visita_real) !== 'â€”') {
-                  <span class="context-time">Â· {{ formatHora(detalle()!.fecha_visita_real) }}</span>
+                @if (formatHora(detalle()!.fecha_visita_real) !== '—') {
+                  <span class="context-time">· {{ formatHora(detalle()!.fecha_visita_real) }}</span>
                 }
               </p>
             </div>
@@ -199,7 +199,7 @@
           }
         </div>
 
-        <!-- â”€â”€ Archivos del expediente â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <!-- ── Archivos del expediente ──────────────────────────────────────── -->
         <div class="info-card overflow-hidden">
 
           <div class="media-tabs">
@@ -333,7 +333,7 @@
           </div>
         }
 
-        <!-- â”€â”€ DescripciÃ³n del enfoque â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <!-- ── Descripción del enfoque ──────────────────────────────────────── -->
         <div class="info-card">
           <div class="info-card__header">
             <span class="section-heading">
@@ -341,11 +341,11 @@
             </span>
           </div>
           <div class="p-4">
-            <p class="desc-text">{{ detalle()!.descripcion || 'â€”' }}</p>
+            <p class="desc-text">{{ detalle()!.descripcion || '—' }}</p>
           </div>
         </div>
 
-        <!-- â”€â”€ Adjuntos de la oferta â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+        <!-- ── Adjuntos de la oferta ────────────────────────────────────────── -->
         <div class="info-card overflow-hidden">
           <div class="info-card__header">
             <span class="section-heading">
@@ -452,13 +452,13 @@
 
       </div><!-- /col izquierda -->
 
-      <!-- â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-           COLUMNA DERECHA â€” Resumen de la oferta (sticky)
-      â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• -->
+      <!-- ════════════════════════════════════════════════════════════
+           COLUMNA DERECHA — Resumen de la oferta (sticky)
+      ════════════════════════════════════════════════════════════ -->
       <div class="col-lg-5 fade-up" style="--delay:160ms">
         <div class="sidebar-sticky">
 
-          <!-- â”€â”€ Tarjeta de resumen â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+          <!-- ── Tarjeta de resumen ───────────────────────────────────────── -->
           <div class="summary-card mb-3"
                [class.summary-card--accepted]="detalle()!.estado === 'aceptada'"
                [class.summary-card--rejected]="detalle()!.estado === 'rechazada'"
@@ -490,7 +490,7 @@
 
               <hr class="summary-divider">
 
-              <!-- MÃ©tricas clave -->
+              <!-- Métricas clave -->
               <div class="metrics-grid">
                 <div class="metric-item">
                   <span class="metric-item__label">
@@ -558,7 +558,7 @@
             </div>
           </div>
 
-          <!-- â”€â”€ Acciones â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ -->
+          <!-- ── Acciones ─────────────────────────────────────────────────── -->
           <div class="d-flex flex-column gap-2">
             @if (detalle()!.estado === 'pendiente') {
               <button class="btn-edit" type="button" (click)="editarOferta()">
