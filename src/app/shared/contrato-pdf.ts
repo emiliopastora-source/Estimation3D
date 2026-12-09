@@ -10,6 +10,7 @@ const L: Record<string, Record<string, string>> = {
     parties:        'PARTES',
     client:         'CLIENTE',
     contractor:     'CONSTRUCTOR',
+    name:           'Nombre',
     phone:          'Teléfono',
     email:          'Correo',
     service:        'SERVICIO',
@@ -41,6 +42,7 @@ const L: Record<string, Record<string, string>> = {
     parties:        'PARTIES',
     client:         'CLIENT',
     contractor:     'CONTRACTOR',
+    name:           'Name',
     phone:          'Phone',
     email:          'Email',
     service:        'SERVICE',
@@ -72,6 +74,7 @@ const L: Record<string, Record<string, string>> = {
     parties:        'PARTIES',
     client:         'CLIENT',
     contractor:     'CONSTRUCTEUR',
+    name:           'Nom',
     phone:          'Téléphone',
     email:          'Courriel',
     service:        'SERVICE',
@@ -96,6 +99,16 @@ const L: Record<string, Record<string, string>> = {
     generated:      'Document généré par le système',
   },
 };
+
+const LOCALE: Record<string, string> = { es: 'es-CA', en: 'en-CA', fr: 'fr-CA' };
+
+/** AAAA-MM-DD en el idioma del contrato; cualquier otra forma, tal cual. */
+function fechaLarga(valor: string, lang: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return valor;
+  return new Intl.DateTimeFormat(LOCALE[lang] ?? 'fr-CA', {
+    day: 'numeric', month: 'long', year: 'numeric',
+  }).format(new Date(`${valor}T00:00:00`));
+}
 
 export function generarContratoPdfBlob(d: ContratoPdfData): Blob {
   const l   = L[d.lang] ?? L['fr'];
@@ -139,9 +152,12 @@ export function generarContratoPdfBlob(d: ContratoPdfData): Blob {
     const lines = doc.splitTextToSize(value || '—', BODY - 45 - indent);
     const alto  = Math.max(lines.length * 5, 5.5);
     newPageIfNeeded(alto + 1.5);
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(100, 80, 30);
-    doc.text(`${label}:`, PAD + indent, y);
+    // Sin etiqueta (líneas que continúan la anterior) no se pinta el «:» suelto.
+    if (label) {
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(100, 80, 30);
+      doc.text(`${label}:`, PAD + indent, y);
+    }
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(30, 30, 30);
     doc.text(lines, PAD + 45 + indent, y);
@@ -190,14 +206,14 @@ export function generarContratoPdfBlob(d: ContratoPdfData): Blob {
   doc.setTextColor(60, 60, 60);
   doc.text(l['client'], PAD, y);
   y += 6;
-  row(l['clientSign'].split(' ')[1] ?? 'Nom', d.clienteNombre, 3);
+  row(l['name'], d.clienteNombre, 3);
   y += 2;
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(60, 60, 60);
   doc.text(l['contractor'], PAD, y);
   y += 6;
-  row('Nom', d.constructorNombre, 3);
+  row(l['name'], d.constructorNombre, 3);
   row(l['phone'], d.constructorTelefono, 3);
   row(l['email'], d.constructorEmail, 3);
   y += 2;
@@ -217,7 +233,8 @@ export function generarContratoPdfBlob(d: ContratoPdfData): Blob {
   });
   y += 2;
   row(l['address'], d.direccion);
-  row('', `${d.canton}  ${d.provincia}  ${d.distrito}`);
+  const localidad = [d.canton, d.provincia, d.distrito].filter(Boolean).join(' ');
+  if (localidad) row('', localidad);
   row('', l['country']);
   y += 2;
   hRule();
@@ -228,7 +245,7 @@ export function generarContratoPdfBlob(d: ContratoPdfData): Blob {
     style: 'currency', currency: 'CAD', maximumFractionDigits: 0,
   }).format(d.precioFinal);
   row(l['price'], precio);
-  if (d.fechaInicio) row(l['start'], d.fechaInicio);
+  if (d.fechaInicio) row(l['start'], fechaLarga(d.fechaInicio, d.lang));
   const plazo = (d.plazoMin || d.plazoMax)
     ? (d.plazoMin === d.plazoMax
         ? `${d.plazoMin} ${l['weeks']}`
