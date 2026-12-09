@@ -264,11 +264,12 @@ export class MyDocumentsListComponent implements OnInit {
     return 'bi-question-circle';
   }
 
+  /** Mismas unidades que el resto de la app (B, KB, MB), en cualquier idioma. */
   formatTamano(bytes: number): string {
     if (!bytes || bytes <= 0) return '—';
-    if (bytes < 1024)         return `${bytes} o`;
+    if (bytes < 1024)         return `${bytes} B`;
     const kb = bytes / 1024;
-    if (kb < 1024) return `${Math.round(kb)} Ko`;
-    return `${(kb / 1024).toFixed(1)} Mo`;
+    if (kb < 1024) return `${Math.round(kb)} KB`;
+    return `${(kb / 1024).toFixed(1)} MB`;
   }
 }
