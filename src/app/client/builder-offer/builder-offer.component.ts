@@ -315,8 +315,8 @@ export class BuilderOfferComponent implements OnInit {
 
   /**
    * Con la selección vacía, rechaza todas las aceptadas: sus contratos sin
-   * firmar se eliminan y el expediente vuelve a 'estimado' (la base solo lo
-   * hace cuando ya no queda ninguna aceptada).
+   * firmar se eliminan y el expediente vuelve a 'en_oferta' (la base solo lo
+   * hace cuando ya no queda ninguna aceptada), así que se puede volver a elegir.
    */
   async rechazarAceptadas() {
     const aceptadas = [...this.aceptadasIds()];
@@ -331,7 +331,7 @@ export class BuilderOfferComponent implements OnInit {
         await this.contratoService.rechazarOferta(this.expedienteId, ofertaId);
       }
 
-      this.expediente.update(e => e ? { ...e, estado: 'estimado' } : e);
+      this.expediente.update(e => e ? { ...e, estado: 'en_oferta' } : e);
       this.ofertas.update(list =>
         list.map(o => aceptadas.includes(o.id) ? { ...o, estado: 'rechazada' } : o));
       this.seleccion.set(new Set());
