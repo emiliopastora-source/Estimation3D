@@ -5,7 +5,7 @@ import {
 import { DOCUMENT, ViewportScroller } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PROVINCIAS_CANADA, SERVICIOS_FALLBACK, Servicio } from '../models';
@@ -13,10 +13,10 @@ import { AuthSupabaseService } from '../services/auth-supabase.service';
 import { EdgeErrorService } from '../services/edge-error.service';
 import { Lang, LangService } from '../services/lang.service';
 import { SolicitudLandingService } from '../services/solicitud-landing.service';
-import { startAtTop } from '../public-site/start-at-top';
+import { scrollOnArrival } from '../public-site/scroll-on-arrival';
 import { CAMPOS_FALTANTES } from '../shared/ui/campos-faltantes/campos-faltantes.component';
 import {
-  BENEFITS, EMAIL, FAQ, HERO_CHIPS, LANDING_SERVICES, LANG_NAMES, LEGAL_BLOCKS, MEASURES, MEDIA,
+  BENEFITS, EMAIL, FAQ, HERO_CHIPS, LANDING_SERVICES, LANG_NAMES, MEASURES, MEDIA,
   PHONE, PROPERTY_TYPES, PRO_FEATURES, STEPS,
 } from './landing.data';
 
@@ -25,6 +25,9 @@ const CA_POSTAL_RE = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 
 /** Fragmento con el que Le Journal y Entrepreneurs abren el formulario de la landing. */
 const FORM_FRAGMENT = 'dossier';
+
+/** Antigua sección de la landing; hoy es la página /mentions-legales. */
+const LEGAL_FRAGMENT = 'mentions-legales';
 
 @Component({
   selector: 'app-landing-page',
@@ -44,6 +47,7 @@ export class LandingPageComponent implements OnInit {
   private document = inject(DOCUMENT);
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private viewportScroller = inject(ViewportScroller);
   private fb = inject(FormBuilder);
   private auth = inject(AuthSupabaseService);
@@ -65,7 +69,6 @@ export class LandingPageComponent implements OnInit {
   readonly proFeatures = PRO_FEATURES;
   readonly faq = FAQ;
   readonly measures = MEASURES;
-  readonly legalBlocks = LEGAL_BLOCKS;
   readonly propertyTypes = PROPERTY_TYPES;
   readonly provincesCanada = PROVINCIAS_CANADA;
 
@@ -140,7 +143,7 @@ export class LandingPageComponent implements OnInit {
     // el comienzo de la sección. Se restablece al salir de la landing.
     this.viewportScroller.setOffset(() => [0, this.headerHeight()]);
     this.destroyRef.onDestroy(() => this.viewportScroller.setOffset([0, 0]));
-    startAtTop();
+    scrollOnArrival();
 
     afterNextRender(() => {
       this.startScan();
@@ -148,7 +151,11 @@ export class LandingPageComponent implements OnInit {
       // Le Journal y Entrepreneurs enlazan a `/#dossier` para abrir el formulario.
       this.route.fragment
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(f => { if (f === FORM_FRAGMENT) this.openVisit(); });
+        .subscribe(f => {
+          if (f === FORM_FRAGMENT) this.openVisit();
+          // Los enlaces viejos a la sección llevan ahora a su página.
+          else if (f === LEGAL_FRAGMENT) void this.router.navigate(['/mentions-legales'], { replaceUrl: true });
+        });
     });
 
     this.destroyRef.onDestroy(() => {

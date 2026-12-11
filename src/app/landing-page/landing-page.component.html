@@ -17,11 +17,16 @@
         <a href="#processus" (click)="goTo('processus', $event)">{{ 'home.nav.how' | translate }}</a>
         <a href="#services" (click)="goTo('services', $event)">{{ 'home.nav.services' | translate }}</a>
         <a href="#entrepreneurs" (click)="goTo('entrepreneurs', $event)">{{ 'home.nav.contractors' | translate }}</a>
+        <a routerLink="/mentions-legales">{{ 'home.legal.title' | translate }}</a>
       </div>
       <a class="hdr-tel" [href]="phone.href" [attr.aria-label]="'landing.nav.phone_aria' | translate">{{ phone.label }}</a>
       <button type="button" class="cta cta-sm hdr-cta" (click)="openVisit()">{{ 'home.nav.cta' | translate }}</button>
 
       <div class="hdr-tools">
+        <a class="pill hdr-tel-ic" [href]="phone.href"
+           [attr.aria-label]="'landing.nav.phone_aria' | translate" [title]="phone.label">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        </a>
         <a routerLink="/login" class="pill pill-icon"
            [attr.aria-label]="'landing.nav.login' | translate" [title]="'landing.nav.login' | translate">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
@@ -424,44 +429,6 @@
     </p>
   </section>
 
-  <!-- ─────────── MENTIONS LÉGALES ─────────── -->
-  <section id="mentions-legales" class="legal">
-    <h2 class="lp-h2">{{ 'home.legal.title' | translate }}</h2>
-
-    <dl class="facts">
-      <div class="fact">
-        <dt>{{ 'home.legal.operator' | translate }}</dt>
-        <dd>Hygienaction inc.</dd>
-      </div>
-      <div class="fact">
-        <dt>{{ 'home.legal.rbq' | translate }}</dt>
-        <dd>5646-6089-01</dd>
-      </div>
-      <div class="fact">
-        <dt>{{ 'home.legal.phone' | translate }}</dt>
-        <dd><a class="tel-plain" [href]="phone.href">{{ phone.label }}</a></dd>
-      </div>
-      <div class="fact">
-        <dt>{{ 'home.legal.address' | translate }}</dt>
-        <dd>{{ 'home.legal.address_v' | translate }}</dd>
-      </div>
-    </dl>
-
-    @for (block of legalBlocks; track block.key) {
-      <section class="legal-block">
-        <h3>{{ 'home.legal.' + block.key + '_t' | translate }}</h3>
-        @for (p of block.paragraphs; track p) {
-          <p>
-            {{ 'home.legal.' + block.key + '_p' + p | translate }}
-            @if (block.phoneAfter === p) {
-              <a class="tel-plain" [href]="phone.href">{{ phone.label }}</a>.
-            }
-          </p>
-        }
-      </section>
-    }
-  </section>
-
 </main>
 
 <!-- ─────────── PIED DE PAGE ─────────── -->
@@ -481,7 +448,7 @@
       <a class="tap" routerLink="/journal">{{ 'landing.nav.journal' | translate }}</a>
       <a class="tap" routerLink="/entrepreneurs">{{ 'landing.nav.contractors' | translate }}</a>
       <a class="tap" routerLink="/login">{{ 'landing.nav.login' | translate }}</a>
-      <a class="tap" href="#mentions-legales" (click)="goTo('mentions-legales', $event)">{{ 'home.legal.title' | translate }}</a>
+      <a class="tap" routerLink="/mentions-legales">{{ 'home.legal.title' | translate }}</a>
       @for (l of langs; track l) {
         @if (l !== lang.current()) {
           <button type="button" class="ftr-lang tap" [attr.lang]="l" (click)="setLang(l)">{{ langNames[l] }}</button>

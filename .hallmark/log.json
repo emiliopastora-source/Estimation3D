@@ -2,6 +2,15 @@
   {
     "date": "2026-12-10",
     "scope": "public-site",
+    "macrostructure": "Ficha registral + documento con índice (título y datos de la empresa en tinta · índice fijo a la izquierda + bloques de lectura en papel · sin llamada final)",
+    "theme": "studied-DNA (source: diseño del usuario «Estimation3D - Accueil (2autonome)») · paper #F4EFE6 · ink #2B2219 · gold #EDB21C · Bricolage Grotesque + Source Serif 4",
+    "theme_axes": "light / grotesk-sans display / warm-gold",
+    "enrichment": "none (typography only)",
+    "brief": "/mentions-legales: la sección de la landing pasa a página propia con opción en el menú superior de las cuatro páginas; /#mentions-legales redirige. Con el menú visible (≥1360 px) el teléfono de la cabecera pasa a botón redondo. Los fragmentos en carga completa caen bajo la cabecera (scroll-on-arrival)."
+  },
+  {
+    "date": "2026-12-10",
+    "scope": "public-site",
     "macrostructure": "Bandas del sistema Accueil en clave de revista (portadilla oscura con título y entradilla · filtro + fichas en papel · ficha destacada oscura · llamada dorada)",
     "theme": "studied-DNA (source: diseño del usuario «Estimation3D - Accueil (2autonome)») · paper #F4EFE6 · ink #2B2219 · gold #EDB21C · Bricolage Grotesque + Source Serif 4",
     "theme_axes": "light / grotesk-sans display / warm-gold",

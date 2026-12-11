@@ -1,7 +1,8 @@
 /* Hallmark · port: diseño entregado por el usuario («Estimation3D - Accueil») · tone: utilitarian-warm · anchor hue: amber
  *
  * Piezas propias de la landing (hero con escaneo, ejemplo, servicios,
- * entrepreneurs, mentions légales, diálogo del formulario). Tokens,
+ * entrepreneurs, diálogo del formulario). Las mentions légales tienen página
+ * propia (/mentions-legales). Tokens,
  * tipografías, cabecera, pie, botones y campos llegan de
  * ../public-site/styles/accueil-base.css, que se carga antes que este archivo.
  */
@@ -515,57 +516,6 @@
 }
 
 
-/* ── Mentions légales ─────────────────────────────────────────────────────── */
-.legal {
-  max-width: 900px;
-  margin: 0 auto;
-  padding: 96px 40px;
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
-}
-.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.fact {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 18px 20px;
-  background: var(--lp-card);
-  border-radius: 10px;
-}
-.fact dt {
-  font-family: var(--lp-font-display);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--lp-brown);
-}
-.fact dd {
-  font-family: var(--lp-font-display);
-  font-size: 19px;
-  line-height: 1.3;
-  font-weight: 700;
-  color: var(--lp-ink);
-}
-.legal-block {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding-top: 28px;
-  border-top: 1px solid var(--lp-rule);
-}
-.legal-block h3 {
-  font-family: var(--lp-font-display);
-  font-size: 26px;
-  line-height: 1.15;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--lp-ink);
-}
-.legal-block p { font-size: 18px; line-height: 1.6; color: var(--lp-text-2); text-wrap: pretty; }
-
-
 /* ── Diálogo del formulario ───────────────────────────────────────────────── */
 .vd {
   width: min(540px, calc(100% - 40px));
@@ -665,8 +615,6 @@
   .svcstrip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .legal { padding-left: 20px; padding-right: 20px; }
-
   .hero { padding-top: 20px; padding-bottom: 32px; gap: 24px; }
   .hero-fig { order: -1; flex-basis: 100%; }
   .hero-photo { aspect-ratio: 3 / 2; object-position: center; }
@@ -690,13 +638,8 @@
   .svc { flex-direction: column; gap: 16px; }
   .exbox-foot .cta { flex: 1 1 100%; }
 
-  .legal { padding-top: 56px; padding-bottom: 56px; }
-
   .vd-card { padding: 24px 20px; }
   .vd-title { font-size: 26px; }
-}
-@media (max-width: 520px) {
-  .facts { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 400px) {
   .hero-h1 { font-size: 34px; }

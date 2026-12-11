@@ -16,9 +16,6 @@
 a.cta-dark { text-decoration: none; }
 a.cta-dark:hover { color: var(--lp-paper); }
 
-/* Pestaña de la página actual en la cabecera. */
-.navlinks a[aria-current='page'] { color: var(--lp-gold); }
-
 /* ── Hero ─────────────────────────────────────────────────────────────────── */
 .e-hero-sec { background: var(--lp-ink); color: var(--lp-paper); }
 .e-hero {

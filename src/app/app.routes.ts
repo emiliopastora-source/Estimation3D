@@ -22,7 +22,7 @@ export const routes: Routes = [
   },
 
   // Páginas públicas del sitio. Sin guard a propósito: `guestGuard` echaría de
-  // aquí a quien ya tenga sesión, y estas dos páginas tienen que poder verse
+  // aquí a quien ya tenga sesión, y estas páginas tienen que poder verse
   // esté uno logueado o no. `publicSite` le dice a AppComponent que no monte el
   // armazón de la aplicación (menú lateral, barra superior, pie interno).
   {
@@ -33,6 +33,11 @@ export const routes: Routes = [
   {
     path: 'entrepreneurs',
     loadComponent: () => import('./public-site/entrepreneurs/entrepreneurs.component').then(m => m.EntrepreneursComponent),
+    data: { publicSite: true },
+  },
+  {
+    path: 'mentions-legales',
+    loadComponent: () => import('./public-site/legal/legal.component').then(m => m.LegalComponent),
     data: { publicSite: true },
   },
 

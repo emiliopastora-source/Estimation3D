@@ -15,7 +15,7 @@ import { AuthSupabaseService } from '../../services/auth-supabase.service';
 import { EdgeErrorService } from '../../services/edge-error.service';
 import { Lang, LangService } from '../../services/lang.service';
 import { SolicitudConstructorService } from '../../services/solicitud-constructor.service';
-import { startAtTop } from '../start-at-top';
+import { scrollOnArrival } from '../scroll-on-arrival';
 import {
   BENEFITS, EMAIL, FAQ_IDS, LANG_NAMES, MEDIA, PHONE, PLAN_IMAGE, PROBLEM_CELLS, REQUIREMENTS,
   SPECIALTY_SLOTS, STEPS,
@@ -84,7 +84,7 @@ export class EntrepreneursComponent implements OnInit {
     // landing), el router deja la sección justo debajo y no tapada por ella.
     this.viewportScroller.setOffset(() => [0, this.headerHeight()]);
     this.destroyRef.onDestroy(() => this.viewportScroller.setOffset([0, 0]));
-    startAtTop();
+    scrollOnArrival();
   }
 
   /** Envíos con campos sin completar: cada uno trae el resumen de lo que falta. */

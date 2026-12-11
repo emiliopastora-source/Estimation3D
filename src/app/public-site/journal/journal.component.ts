@@ -5,7 +5,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Lang, LangService } from '../../services/lang.service';
-import { startAtTop } from '../start-at-top';
+import { scrollOnArrival } from '../scroll-on-arrival';
 import {
   EMAIL, FEATURED_IMAGE, JOURNAL_CARDS, JOURNAL_CATS, JournalCat, LANG_NAMES, MEDIA, PHONE,
 } from './journal.data';
@@ -51,7 +51,7 @@ export class JournalComponent {
   });
 
   constructor() {
-    startAtTop();
+    scrollOnArrival();
   }
 
   setCat(cat: JournalCat): void { this.activeCat.set(cat); }

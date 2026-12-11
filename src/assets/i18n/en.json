@@ -1789,7 +1789,7 @@
       "rbq": "RBQ licence",
       "phone": "Phone",
       "address": "Address",
-      "address_v": "3225 Pitfield Blvd., Montréal, Quebec H4S 1H3",
+      "address_v": "3225 Pitfield Blvd., Montréal, Quebec H4S 1H3",
       "publisher_t": "Site publisher",
       "publisher_p1": "Estimation3D is a service operated by Hygienaction inc., a Montréal-based company holding RBQ licence 5646-6089-01.",
       "publisher_p2": "For any question about the site or the service, call us at",
@@ -3500,5 +3500,12 @@
     "por_cerrar": "At 100 %, to close",
     "completada": "Completed",
     "cancelada": "Cancelled"
+  },
+  "legal": {
+    "crumbs": {
+      "aria": "Breadcrumb",
+      "home": "Home"
+    },
+    "toc": "On this page"
   }
 }

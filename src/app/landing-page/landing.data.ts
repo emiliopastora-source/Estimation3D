@@ -51,16 +51,6 @@ export const MEASURES: readonly { key: string; d: string; note: boolean }[] = [
   { key: 'volume', d: 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5', note: true },
 ] as const;
 
-/** Bloques de «Mentions légales» con su número de párrafos (home.legal.<key>_t / _p<n>). */
-export const LEGAL_BLOCKS: readonly { key: string; paragraphs: readonly string[]; phoneAfter?: string }[] = [
-  { key: 'publisher', paragraphs: ['1', '2'], phoneAfter: '2' },
-  { key: 'nature', paragraphs: ['1', '2'] },
-  { key: 'price', paragraphs: ['1'] },
-  { key: 'media', paragraphs: ['1', '2'] },
-  { key: 'privacy', paragraphs: ['1', '2'], phoneAfter: '2' },
-  { key: 'ip', paragraphs: ['1'] },
-] as const;
-
 /** Opciones del selector «type de propriété» (mismas claves que el formulario anterior). */
 export const PROPERTY_TYPES = ['house', 'apartment', 'building', 'commercial', 'other'] as const;
 
