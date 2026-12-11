@@ -1,153 +1,317 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   Entrepreneurs — bloques propios de la página: ficha de dossier, etapas,
-   ventajas, exigencias, dominios, FAQ, formulario y manifiesto final.
-   Portado del bloque ENTREPRENEURS de assets/site.css (líneas 548-614).
-   El armazón (tokens, cabecera, pie, conmutadores) llega desde site-chrome.css.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Hallmark · redesign: Entrepreneurs sobre el sistema de la landing («Estimation3D - Accueil») · tone: utilitarian-warm · anchor hue: amber
+ * pre-emit critique: P4 H4 E4 S4 R4 V3
+ *
+ * Sólo las piezas propias de esta página. Tokens --lp-*, tipografías,
+ * cabecera, pie, botones, pasos, FAQ, llamada final y campos llegan de
+ * ../styles/accueil-base.css, que se carga antes que este archivo.
+ * Ritmo de bandas: hero oscuro · problema y proceso en papel · ventajas en
+ * oscuro · exigencias (caja) y dominios en papel · FAQ · candidatura en oscuro
+ * · llamada final dorada · pie oscuro.
+ */
 
-/* El original llevaba estos ajustes como `style="…"` inline; aquí son clases
-   para que la plantilla quede libre de estilos sueltos. */
-.alt{ background:var(--void-2); }
-.pt-30{ padding-top:30px; }
-.mt-18{ margin-top:18px; }
+/* Columna de piezas con aire entre cabecera de sección, contenido y CTA. */
+.stack { display: flex; flex-direction: column; gap: 56px; }
 
-/* ─────────── SUB-HERO : DEUX COLONNES ─────────── */
-.scan-feature{ display:grid; grid-template-columns:1fr 1fr; gap:64px; align-items:center; }
-@media(max-width:900px){ .scan-feature{ grid-template-columns:1fr; gap:36px; } }
-.hero-cta{ display:flex; gap:16px; flex-wrap:wrap; align-items:center; margin-top:32px; }
+/* El `cta-dark` de la landing es un <button>; aquí es un enlace. */
+a.cta-dark { text-decoration: none; }
+a.cta-dark:hover { color: var(--lp-paper); }
 
-/* ─────────── FICHE DOSSIER ─────────── */
-.dossier-card{
-  position:relative; border:1px solid var(--line); background:rgba(var(--scrim),.5);
-  backdrop-filter:blur(10px); padding:14px;
-  box-shadow:0 40px 90px -40px rgba(var(--shadow-rgb),var(--shadow-a));
+/* Pestaña de la página actual en la cabecera. */
+.navlinks a[aria-current='page'] { color: var(--lp-gold); }
+
+/* ── Hero ─────────────────────────────────────────────────────────────────── */
+.e-hero-sec { background: var(--lp-ink); color: var(--lp-paper); }
+.e-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px 56px;
+  padding-top: 40px;
+  padding-bottom: 72px;
 }
-.dossier-card .corner{ position:absolute; width:14px; height:14px; border:1px solid var(--gold); }
-.dossier-card .corner.tl{ top:-1px; left:-1px; border-right:0; border-bottom:0; }
-.dossier-card .corner.tr{ top:-1px; right:-1px; border-left:0; border-bottom:0; }
-.dossier-card .corner.bl{ bottom:-1px; left:-1px; border-right:0; border-top:0; }
-.dossier-card .corner.br{ bottom:-1px; right:-1px; border-left:0; border-top:0; }
-.dossier-card .imgwrap{ position:relative; overflow:hidden; aspect-ratio:4/3; background:var(--void); }
-.dossier-card .imgwrap img{ width:100%; height:100%; object-fit:cover; filter:var(--img-filter-doc); }
-/* El barrido vive dentro de .imgwrap, pero la clase `in-view` la pone e3Sweep
-   sobre la tarjeta entera; de ahí el descendiente en vez del hijo directo. */
-.dossier-card.in-view .sweep{ animation:sweep 3.6s var(--ease) infinite; }
-.dossier-card .bar{ display:flex; align-items:center; justify-content:space-between; padding:12px 6px 4px; }
-.dossier-card .live{ display:inline-flex; align-items:center; gap:7px; }
-.dossier-card .live .dot{
-  width:7px; height:7px; border-radius:50%; background:var(--gold);
-  box-shadow:0 0 0 0 rgba(var(--gold-rgb),var(--pulse-a)); animation:pulse 2s infinite;
+.e-hero-text {
+  flex: 1.25 1 420px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
-@keyframes pulse{
-  0%{ box-shadow:0 0 0 0 rgba(var(--gold-rgb),var(--pulse-a)); }
-  70%{ box-shadow:0 0 0 8px rgba(var(--gold-rgb),0); }
-  100%{ box-shadow:0 0 0 0 rgba(var(--gold-rgb),0); }
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--lp-font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lp-on-dark-muted);
 }
+.crumbs a { color: var(--lp-paper); text-underline-offset: 3px; }
+.e-hero-head { display: flex; flex-direction: column; }
+.e-hero-h1 {
+  min-width: 0;
+  font-family: var(--lp-font-display);
+  font-size: clamp(42px, 5vw, 72px);
+  line-height: 0.98;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--lp-paper);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.e-hero-text .cta-row { margin-top: 8px; }
 
-/* ─────────── [01] PROBLÈME ─────────── */
-.prob-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--line-2); border:1px solid var(--line-2); }
-.prob-grid .cell{ background:var(--void); padding:46px 40px; }
-.prob-grid .n{ font-family:var(--mono); font-size:.74rem; color:var(--gold-text); letter-spacing:.16em; }
-.prob-grid h3{ margin:24px 0 12px; }
-.prob-grid p{ margin:0; font-size:.96rem; }
-@media(max-width:720px){ .prob-grid{ grid-template-columns:1fr; } }
-/* Sobre `.alt` el fondo de la sección ya es --void-2; las celdas se repintan
-   con --void para que la retícula de 1 px siga siendo visible. */
+.e-hero-fig { flex: 1 1 320px; min-width: 0; }
+.plan { position: relative; max-width: 560px; margin-left: auto; }
+/* El render 3D trae su propio fondo gris oscuro: `lighten` lo cambia por la
+   tinta del hero y los bordes se funden igual que la foto de la landing. */
+.plan-img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: lighten;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  mask-composite: intersect;
+}
+.plan-tag {
+  position: absolute;
+  left: 8%;
+  bottom: 9%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: 84%;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--lp-card-veil);
+  font-family: var(--lp-font-display);
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--lp-ink);
+}
+.plan-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lp-gold); box-shadow: 0 0 0 3px var(--lp-ink); }
+.plan-tag-sep { color: var(--lp-muted); }
 
-/* ─────────── [02] ÉTAPES ─────────── */
-.steps{ list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line-2); border:1px solid var(--line-2); }
-@media(max-width:880px){ .steps{ grid-template-columns:repeat(2,1fr); } }
-@media(max-width:520px){ .steps{ grid-template-columns:1fr; } }
-.steps .step{ background:var(--void); padding:38px 30px; }
-.steps .step .num{ font-family:var(--mono); font-size:.78rem; color:var(--gold-text); letter-spacing:.16em; }
-.steps .step h4{ font-family:var(--disp); font-weight:700; font-size:1.2rem; letter-spacing:-.02em; margin:18px 0 10px; color:var(--white); }
-.steps .step p{ margin:0; font-size:.92rem; }
+/* ── Problème ─────────────────────────────────────────────────────────────── */
+.prob-grid { grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
 
-/* ─────────── [03] BÉNÉFICES ─────────── */
-.benefits{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-2); border:1px solid var(--line-2); }
-@media(max-width:860px){ .benefits{ grid-template-columns:repeat(2,1fr); } }
-@media(max-width:520px){ .benefits{ grid-template-columns:1fr; } }
-.benefits .b{ background:var(--void); padding:36px 30px; }
-.benefits .b .num{ font-family:var(--mono); font-size:.74rem; color:var(--gold-text); letter-spacing:.16em; }
-.benefits .b h4{ font-family:var(--disp); font-weight:700; font-size:1.18rem; letter-spacing:-.02em; margin:16px 0 8px; color:var(--white); }
-.benefits .b p{ margin:0; font-size:.9rem; }
+/* ── Processus ────────────────────────────────────────────────────────────── */
+.how-sec { padding-top: 24px; }
 
-/* ─────────── [04] EXIGENCES ─────────── */
-.req-list{ list-style:none; padding:0; margin:0 auto; max-width:840px; border-top:1px solid var(--line-2); }
-.req-list li{ padding:24px 0; border-bottom:1px solid var(--line-2); display:flex; gap:18px; align-items:flex-start; }
-.req-list .ic{ flex-shrink:0; width:18px; height:18px; margin-top:5px; color:var(--gold-text); }
-.req-list strong{ font-family:var(--disp); font-weight:700; color:var(--white); }
-.req-list span{ color:var(--white-dim); }
+/* ── Ce que vous obtenez ──────────────────────────────────────────────────── */
+.gains-sec { background: var(--lp-ink-2); color: var(--lp-paper); }
+.gains {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+}
+.gain {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 24px;
+  background: var(--lp-on-dark-tint);
+  border-radius: 10px;
+}
+.gain-txt { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.gain-t {
+  font-family: var(--lp-font-display);
+  font-size: 20px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--lp-paper);
+}
+.gain-d { font-size: 17px; line-height: 1.55; color: var(--lp-on-dark-muted); }
 
-/* ─────────── [05] DOMAINES ─────────── */
-.spec-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-2); border:1px solid var(--line-2); }
-@media(max-width:860px){ .spec-grid{ grid-template-columns:repeat(2,1fr); } }
-@media(max-width:520px){ .spec-grid{ grid-template-columns:1fr; } }
-.spec{ background:var(--void); padding:34px 30px; }
-.spec .num{ font-family:var(--mono); font-size:.74rem; color:var(--gold-text); letter-spacing:.16em; }
-.spec h4{ font-family:var(--disp); font-weight:700; font-size:1.3rem; letter-spacing:-.02em; margin:14px 0 8px; color:var(--white); }
-.spec p{ margin:0 0 18px; font-size:.9rem; }
-.spec .avail{ font-family:var(--mono); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold-text); border:1px solid var(--gold); padding:5px 10px; display:inline-block; border-radius:100px; }
-.spec .avail.full{ color:var(--white-faint); border-color:var(--line); }
+/* ── Exigences ────────────────────────────────────────────────────────────── */
+.req-box {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding: 48px;
+  background: var(--lp-card);
+  border: 1px solid var(--lp-line);
+  border-radius: 14px;
+}
+.req-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: 0 48px;
+}
+.req-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 0;
+  border-top: 1px solid var(--lp-line);
+}
+.req-t { font-size: 18px; line-height: 1.5; color: var(--lp-muted); padding-top: 6px; }
+.req-t strong { font-family: var(--lp-font-display); font-weight: 700; color: var(--lp-ink); }
 
-/* ─────────── [06] FAQ ─────────── */
-.faq-list{ max-width:880px; margin:0 auto; border-top:1px solid var(--line-2); }
-.faq-item{ border-bottom:1px solid var(--line-2); }
-.faq-q{ width:100%; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:20px; padding:26px 0; font-family:var(--disp); font-weight:700; font-size:1.15rem; letter-spacing:-.01em; color:var(--white); }
-.faq-q .plus{ font-family:var(--mono); color:var(--gold-text); font-size:1.4rem; transition:transform .3s; flex-shrink:0; }
-.faq-item.open .faq-q .plus{ transform:rotate(45deg); }
-/* Acordeón sin medir el DOM: la fila pasa de 0fr a 1fr y el navegador
-   interpola la altura real. Sustituye al `maxHeight = scrollHeight` del
-   script original, que había que recalcular al cambiar de idioma. */
-.faq-a{ display:grid; grid-template-rows:0fr; transition:grid-template-rows .4s var(--ease); }
-.faq-item.open .faq-a{ grid-template-rows:1fr; }
-.faq-a .inner-wrap{ overflow:hidden; }
-.faq-a .inner{ padding:0 0 26px; margin:0; color:var(--white-dim); font-size:.98rem; max-width:64ch; }
+/* ── Domaines ─────────────────────────────────────────────────────────────── */
+.specs-sec { padding-top: 0; }
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.spec {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 28px;
+  background: var(--lp-card);
+  border-radius: 10px;
+}
+.avail {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 7px 14px;
+  border: 1.5px solid var(--lp-brown);
+  border-radius: 999px;
+  font-family: var(--lp-font-display);
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--lp-brown);
+}
+.avail.full { border-style: dashed; border-color: var(--lp-field); color: var(--lp-muted); }
 
-/* ─────────── [07] FORMULAIRE ─────────── */
-.form-wrap{ max-width:880px; margin:0 auto; border:1px solid var(--line); padding:44px; background:var(--void); }
-.form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:22px; }
-.field{ display:flex; flex-direction:column; gap:8px; }
-.field.full{ grid-column:1 / -1; }
-@media(max-width:620px){ .form-grid{ grid-template-columns:1fr; } .field.full{ grid-column:auto; } .form-wrap{ padding:28px 22px; } }
-.field label, .field legend{ font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--white-faint); }
-.field legend{ margin-bottom:8px; }
-.field input, .field textarea{ font-family:var(--disp); font-size:1rem; color:var(--white); background:var(--void-2); border:1px solid var(--line); border-radius:0; padding:13px 15px; transition:border-color .25s; }
-.field input:focus, .field textarea:focus{ outline:none; border-color:var(--gold); }
-.field textarea{ min-height:110px; resize:vertical; }
-.field .is-invalid{ border-color:var(--burgundy-bright); }
-.field .req{ color:var(--gold-text); margin-left:.3em; }
-.field-err{ font-family:var(--mono); font-size:.68rem; letter-spacing:.06em; color:var(--danger-text); margin:0; }
-.checks{ display:flex; flex-wrap:wrap; gap:12px; }
-.checks-note{ font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--white-faint); margin:0; }
-.check{ font-family:var(--mono); font-size:.74rem; letter-spacing:.06em; color:var(--white-dim); display:inline-flex; gap:8px; align-items:center; border:1px solid var(--line); padding:9px 14px; border-radius:100px; cursor:pointer; transition:border-color .25s, color .25s, opacity .25s; }
-.check input{ accent-color:var(--gold-text); }
-.check:hover{ border-color:var(--white-faint); color:var(--white); }
-/* El anillo de foco se pinta en la píldora, no en la casilla: la casilla nativa
-   mide 13 px y su contorno se pierde contra el borde redondeado. */
-.check:has(input:focus-visible){ outline:2px solid var(--gold-text); outline-offset:2px; }
-.check:has(input:checked){ border-color:var(--gold); color:var(--gold-text); }
-.check--all:has(input:checked){ background:rgba(var(--gold-rgb),.10); }
+/* ── Candidature ──────────────────────────────────────────────────────────── */
+.apply-sec { background: var(--lp-ink-2); color: var(--lp-paper); }
+.apply { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 72px; }
+.apply-head {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  /* El formulario es largo: el encabezado acompaña mientras se rellena. */
+  position: sticky;
+  top: calc(var(--lp-header-h) + 32px);
+}
+.apply-note {
+  padding-top: 18px;
+  border-top: 1px solid var(--lp-on-dark-line);
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--lp-on-dark-muted);
+}
+.apply-card {
+  flex: 1.7 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 36px;
+  background: var(--lp-card);
+  border-radius: 10px;
+  box-shadow: var(--lp-shadow-dialog);
+  color: var(--lp-ink);
+}
+/* La sección es oscura, la tarjeta no: el anillo vuelve a la tinta. */
+.apply-card :focus-visible { outline-color: var(--lp-ink); }
+.apply-card a:hover { color: var(--lp-brown-hover); }
+
+.checks { display: flex; flex-wrap: wrap; gap: 10px; }
+.checks-note { font-size: 16px; color: var(--lp-muted); }
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--lp-field);
+  border-radius: 999px;
+  background: var(--lp-white);
+  font-family: var(--lp-font-display);
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: var(--lp-ink);
+  cursor: pointer;
+  transition: border-color 0.15s var(--lp-ease), background-color 0.15s var(--lp-ease);
+}
+.check input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--lp-ink); cursor: inherit; }
+.check:hover { border-color: var(--lp-muted); }
+/* El anillo va en la píldora: el contorno de la casilla nativa se pierde dentro. */
+.check:has(input:focus-visible) { outline: 3px solid var(--lp-ink); outline-offset: 2px; }
+.check input:focus-visible { outline: none; }
+.check:has(input:checked) { border-color: var(--lp-ink); background: var(--lp-sand); }
 /* Inertes, no ausentes: con «todos los servicios» marcado se sigue viendo qué
    cubre esa respuesta. */
-.check:has(input:disabled){ opacity:.34; cursor:not-allowed; }
-.check:has(input:disabled):hover{ border-color:var(--line); color:var(--white-dim); }
-.form-foot{ display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; margin-top:30px; padding-top:26px; border-top:1px solid var(--line-2); }
-.form-note{ font-family:var(--mono); font-size:.72rem; letter-spacing:.06em; color:var(--white-faint); margin:0; max-width:40ch; }
-.form-success{ font-family:var(--mono); font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--gold-text); margin:0; max-width:42ch; }
-/* El acuse va en dos alturas: el titular en versalitas y, debajo, la frase que
-   dice qué se ha hecho —sin versalitas, que a esa longitud se leen mal—. */
-.form-success-detail{ display:block; margin-top:8px; text-transform:none; letter-spacing:.04em; font-size:.74rem; line-height:1.6; color:var(--white-dim); }
-.form-error{ font-family:var(--mono); font-size:.74rem; letter-spacing:.05em; line-height:1.6; color:var(--danger-text); margin:0; max-width:46ch; }
-.e3-btn:disabled{ opacity:.5; cursor:not-allowed; }
+.check:has(input:disabled) { opacity: 0.45; cursor: not-allowed; }
+.check:has(input:disabled):hover { border-color: var(--lp-field); }
 
-/* ─────────── MANIFESTE FINAL ─────────── */
-.cta{ overflow:hidden; }
-.cta .inner{ text-align:center; position:relative; z-index:1; }
-.manifesto{ font-family:var(--disp); font-weight:900; font-size:clamp(2rem,4.6vw,3.6rem); line-height:1.05; letter-spacing:-.03em; color:var(--white); max-width:20ch; margin:0 auto; text-align:center; }
-.cta-lede{ margin:30px auto 36px; text-align:center; max-width:48ch; }
+.apply-submit { align-self: flex-start; margin-top: 6px; }
+.apply-submit:disabled { cursor: progress; opacity: 0.7; transform: none; }
+.apply-error { font-size: 16px; line-height: 1.5; color: var(--lp-error); }
+.apply-sent {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: var(--lp-sand);
+}
+.apply-sent p { display: flex; flex-direction: column; gap: 4px; font-size: 17px; line-height: 1.5; color: var(--lp-ink); }
+.apply-sent strong { font-family: var(--lp-font-display); font-size: 19px; font-weight: 800; }
 
-@media(prefers-reduced-motion: reduce){
-  .dossier-card .live .dot{ animation:none; }
-  .faq-a{ transition:none; }
+/* ── Appel final ──────────────────────────────────────────────────────────── */
+.e-final-h { max-width: 22ch; font-size: clamp(36px, 5vw, 64px); }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 980px) {
+  .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Por debajo, la tarjeta del formulario baja bajo el encabezado. */
+@media (max-width: 1000px) {
+  .apply-head { position: static; }
+}
+@media (max-width: 760px) {
+  .stack { gap: 36px; }
+  .e-hero { padding-top: 24px; padding-bottom: 48px; gap: 32px; }
+  .e-hero-text { gap: 20px; }
+  .e-hero-h1 { font-size: 38px; line-height: 1.02; }
+  .e-hero-text .cta-row .cta { width: 100%; }
+  .plan { margin-right: auto; }
+  .plan-tag { font-size: 14px; padding: 8px 14px; }
+
+  .how-sec { padding-top: 8px; }
+  .spec-grid { grid-template-columns: minmax(0, 1fr); }
+  .req-box { padding: 24px; gap: 28px; }
+  .apply-card { padding: 24px 20px; }
+  .apply-submit { align-self: stretch; }
+}
+/* Con nombres de servicio largos, las píldoras pasan a lista: una casilla por
+   fila y esquinas suaves, que un texto de dos líneas no cabe en una píldora. */
+@media (max-width: 520px) {
+  .checks { flex-direction: column; align-items: stretch; }
+  .check { border-radius: 8px; }
+}
+/* «Postuler comme partenaire» es largo: en pantallas estrechas el botón baja de
+   cuerpo antes que partir la etiqueta en dos líneas. */
+@media (max-width: 420px) {
+  .cta-xl, .cta-md, .cta-dark { gap: 8px; padding-left: 16px; padding-right: 16px; font-size: 16px; }
+  .apply-card { padding: 20px 16px; }
+}
+@media (max-width: 400px) {
+  .e-hero-h1 { font-size: 34px; }
+}
+/* A 320 px ni así cabe: fuera la flecha, que es decorativa. */
+@media (max-width: 360px) {
+  .cta-xl, .cta-md, .cta-dark { padding-left: 12px; padding-right: 12px; font-size: 15px; }
+  .cta-xl > [aria-hidden='true'], .cta-md > [aria-hidden='true'], .cta-dark > [aria-hidden='true'] { display: none; }
+  .apply-card { padding: 20px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .check { transition: none; }
 }

@@ -3,33 +3,32 @@
 
 <head>
   <meta charset="utf-8">
-  <title>Estimation3D — Une seule visite, trois estimations comparables | Montréal</title>
+  <title>Estimation3D | Visite 3D et soumissions à Montréal</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#F5F3EE">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 
   <meta name="description"
-    content="Estimation3D documente votre propriété en un seul scan 3D et vous remet jusqu'à trois soumissions strictement comparables d'entrepreneurs qualifiés. Moisissures, dégâts d'eau, amiante, fondations — Montréal.">
-  <meta name="author" content="Hygienaction">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+    content="Estimation3D documente vos travaux en 3D à Montréal : une visite et un dossier 3D pour 399 $, remis à un maximum de trois entrepreneurs spécialisés pour obtenir des soumissions comparables. Téléphone : 514 510-8819.">
+  <meta name="author" content="Hygienaction inc.">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
   <link rel="canonical" href="https://estimation3d.com/">
+  <meta name="geo.region" content="CA-QC">
+  <meta name="geo.placename" content="Montréal">
 
   <!-- Open Graph / réseaux sociaux -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Estimation3D">
   <meta property="og:locale" content="fr_CA">
   <meta property="og:locale:alternate" content="en_CA">
-  <meta property="og:title" content="Estimation3D — Une seule visite, trois estimations comparables.">
+  <meta property="og:title" content="Estimation3D | Visite 3D et soumissions à Montréal">
   <meta property="og:description"
-    content="Un seul scan 3D documente votre propriété. Vous recevez jusqu'à trois soumissions strictement comparables d'entrepreneurs qualifiés. Montréal.">
+    content="Estimation3D documente vos travaux en 3D à Montréal : une visite et un dossier 3D pour 399 $, remis à un maximum de trois entrepreneurs spécialisés pour obtenir des soumissions comparables. Téléphone : 514 510-8819.">
   <meta property="og:url" content="https://estimation3d.com/">
-  <meta property="og:image" content="https://estimation3d.com/assets/landing/scan-render-1.jpg">
+  <meta property="og:image" content="https://estimation3d.com/assets/landing/accueil/technicien-matterport.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Estimation3D — Une seule visite, trois estimations comparables.">
-  <meta name="twitter:description"
-    content="Un seul scan 3D documente votre propriété. Jusqu'à trois soumissions comparables d'entrepreneurs qualifiés. Montréal.">
-  <meta name="twitter:image" content="https://estimation3d.com/assets/landing/scan-render-1.jpg">
+  <meta name="twitter:image" content="https://estimation3d.com/assets/landing/accueil/technicien-matterport.jpg">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,57 +53,249 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": ["Organization","HomeAndConstructionBusiness","LocalBusiness"],
-        "@id": "https://estimation3d.com/#org",
+        "@type": "Organization",
+        "@id": "https://estimation3d.com/#hygienaction",
+        "name": "Hygienaction inc.",
+        "telephone": "+1-514-510-8819",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3225, boulevard Pitfield",
+          "addressLocality": "Montréal",
+          "addressRegion": "QC",
+          "postalCode": "H4S 1H3",
+          "addressCountry": "CA"
+        },
+        "identifier": {
+          "@type": "PropertyValue",
+          "name": "Licence RBQ",
+          "value": "5646-6089-01"
+        }
+      },
+      {
+        "@type": [
+          "ProfessionalService",
+          "LocalBusiness"
+        ],
+        "@id": "https://estimation3d.com/#estimation3d",
         "name": "Estimation3D",
-        "alternateName": "Estimation3D par Hygienaction",
-        "description": "Plateforme montréalaise qui documente une propriété en un seul scan 3D et remet au propriétaire jusqu'à trois soumissions strictement comparables d'entrepreneurs qualifiés.",
         "url": "https://estimation3d.com/",
-        "logo": "https://estimation3d.com/assets/landing/scan-render-1.jpg",
-        "parentOrganization": { "@type": "Organization", "name": "Hygienaction" },
-        "areaServed": { "@type": "City", "name": "Montréal", "containedInPlace": { "@type": "AdministrativeArea", "name": "Québec, Canada" } },
-        "address": { "@type": "PostalAddress", "addressLocality": "Montréal", "addressRegion": "QC", "addressCountry": "CA" },
+        "description": "Service montréalais de visite et de capture 3D pour travaux résidentiels. Un technicien documente les lieux (modèle 3D, photos, mesures), puis le même dossier est remis à un maximum de trois entrepreneurs spécialisés afin que le client compare des soumissions sur une base commune. Exploité par Hygienaction inc., licence RBQ 5646-6089-01.",
+        "telephone": "+1-514-510-8819",
         "email": "info@estimation3d.com",
-        "priceRange": "399 CAD",
-        "knowsLanguage": ["fr-CA","en-CA","es"],
-        "makesOffer": [
-          { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Documentation par scan 3D", "serviceType": "Relevé et documentation 3D de propriété résidentielle" }, "price": "399", "priceCurrency": "CAD" }
-        ]
-      },
-      {
-        "@type": "WebSite",
-        "@id": "https://estimation3d.com/#website",
-        "url": "https://estimation3d.com/",
-        "name": "Estimation3D",
-        "inLanguage": ["fr-CA","en-CA","es"],
-        "publisher": { "@id": "https://estimation3d.com/#org" }
-      },
-      {
-        "@type": "Service",
-        "name": "Scan 3D et soumissions comparables",
-        "provider": { "@id": "https://estimation3d.com/#org" },
-        "areaServed": "Montréal, QC",
-        "description": "Une seule visite documente toute la propriété en 3D. Le dossier structuré est envoyé à un maximum de trois entrepreneurs qualifiés qui soumissionnent sur des données identiques.",
-        "offers": { "@type": "Offer", "price": "399", "priceCurrency": "CAD" },
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3225, boulevard Pitfield",
+          "addressLocality": "Montréal",
+          "addressRegion": "QC",
+          "postalCode": "H4S 1H3",
+          "addressCountry": "CA"
+        },
+        "logo": "https://estimation3d.com/assets/landing/accueil/logo-estimation3d.png",
+        "image": "https://estimation3d.com/assets/landing/accueil/technicien-matterport.jpg",
+        "priceRange": "$$",
+        "currenciesAccepted": "CAD",
+        "areaServed": {
+          "@type": "City",
+          "name": "Montréal",
+          "containedInPlace": {
+            "@type": "AdministrativeArea",
+            "name": "Québec"
+          }
+        },
+        "knowsLanguage": [
+          "fr-CA",
+          "en-CA"
+        ],
+        "parentOrganization": {
+          "@id": "https://estimation3d.com/#hygienaction"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+1-514-510-8819",
+          "contactType": "customer service",
+          "availableLanguage": [
+            "French",
+            "English"
+          ],
+          "areaServed": "CA-QC"
+        },
+        "makesOffer": {
+          "@type": "Offer",
+          "name": "Visite et dossier 3D",
+          "description": "Visite sur place et préparation du dossier 3D (modèle 3D, photos, mesures utiles, description des travaux). Les travaux sont chiffrés séparément par chaque entrepreneur.",
+          "price": "399",
+          "priceCurrency": "CAD",
+          "areaServed": "Montréal",
+          "url": "https://estimation3d.com/"
+        },
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
-          "name": "Spécialités documentées",
+          "name": "Types de travaux documentés",
           "itemListElement": [
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Moisissures — décontamination" } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Dégâts d'eau — assèchement et reconstruction" } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Amiante et vermiculite — retrait conforme CNESST" } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Démolition sélective" } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Isolation — combles, murs, sous-sol" } },
-            { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Fondations et drain français" } }
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Décontamination de moisissures",
+                "description": "Comparaison des travaux de retrait, de nettoyage et de remise en état.",
+                "provider": {
+                  "@id": "https://estimation3d.com/#estimation3d"
+                },
+                "areaServed": "Montréal"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Décontamination d’amiante et de vermiculite",
+                "description": "Documentation du chantier, avec le rapport d’analyse du client s’il existe.",
+                "provider": {
+                  "@id": "https://estimation3d.com/#estimation3d"
+                },
+                "areaServed": "Montréal"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Travaux après un dégât d’eau",
+                "description": "Retrait des matériaux, séchage et remise en état.",
+                "provider": {
+                  "@id": "https://estimation3d.com/#estimation3d"
+                },
+                "areaServed": "Montréal"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Démolition intérieure",
+                "description": "Éléments à retirer, à conserver et accès au chantier.",
+                "provider": {
+                  "@id": "https://estimation3d.com/#estimation3d"
+                },
+                "areaServed": "Montréal"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Isolation",
+                "description": "Matériaux, performance visée et prix.",
+                "provider": {
+                  "@id": "https://estimation3d.com/#estimation3d"
+                },
+                "areaServed": "Montréal"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Rénovation générale",
+                "description": "Chiffrage d’un même projet à partir des pièces et mesures relevées.",
+                "provider": {
+                  "@id": "https://estimation3d.com/#estimation3d"
+                },
+                "areaServed": "Montréal"
+              }
+            }
           ]
         }
       },
       {
+        "@type": "WebSite",
+        "@id": "https://estimation3d.com/#website",
+        "name": "Estimation3D",
+        "url": "https://estimation3d.com/",
+        "inLanguage": [
+          "fr-CA",
+          "en-CA",
+          "es"
+        ],
+        "publisher": {
+          "@id": "https://estimation3d.com/#hygienaction"
+        }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://estimation3d.com/#page",
+        "url": "https://estimation3d.com/",
+        "name": "Estimation3D | Visite 3D et soumissions à Montréal",
+        "description": "Estimation3D documente vos travaux en 3D à Montréal : une visite et un dossier 3D pour 399 $, remis à un maximum de trois entrepreneurs spécialisés pour obtenir des soumissions comparables. Téléphone : 514 510-8819.",
+        "inLanguage": "fr-CA",
+        "isPartOf": {
+          "@id": "https://estimation3d.com/#website"
+        },
+        "about": {
+          "@id": "https://estimation3d.com/#estimation3d"
+        }
+      },
+      {
         "@type": "FAQPage",
+        "@id": "https://estimation3d.com/#faq",
+        "inLanguage": "fr-CA",
         "mainEntity": [
-          { "@type": "Question", "name": "Comment fonctionne Estimation3D ?", "acceptedAnswer": { "@type": "Answer", "text": "Un technicien documente votre propriété en une seule visite : scan 3D, photos, mesures et classification du problème. Le dossier est ensuite envoyé à un maximum de trois entrepreneurs qualifiés qui soumissionnent sur des données identiques, sans avoir à se déplacer." } },
-          { "@type": "Question", "name": "Combien coûte une visite ?", "acceptedAnswer": { "@type": "Answer", "text": "La visite de documentation est à tarif fixe de 399 $. Le dossier reste réactivable pendant 12 mois." } },
-          { "@type": "Question", "name": "Quels problèmes Estimation3D documente-t-il ?", "acceptedAnswer": { "@type": "Answer", "text": "Moisissures, dégâts d'eau, amiante et vermiculite, démolition sélective, isolation, fondations et drain français." } }
+          {
+            "@type": "Question",
+            "name": "Que couvrent les 399 $?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Le prix couvre la visite sur place et la préparation du dossier 3D. Chaque entrepreneur chiffre les travaux dans sa propre soumission."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Vais-je recevoir trois soumissions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Nous sollicitons jusqu’à trois entrepreneurs spécialisés. Le nombre de soumissions reçues dépend de leurs disponibilités et des réponses à votre projet."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Comment prendre rendez-vous?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Indiquez votre numéro de cellulaire dans le formulaire. Nous vous appelons pour confirmer les détails et convenir d’une date."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "@id": "https://estimation3d.com/#etapes",
+        "name": "Comment obtenir jusqu’à trois soumissions comparables avec Estimation3D",
+        "inLanguage": "fr-CA",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "position": 1,
+            "name": "Demandez une visite",
+            "text": "Indiquez le type de travaux, l’adresse du projet et vos coordonnées. Nous vous appelons pour confirmer le projet et fixer le rendez-vous."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 2,
+            "name": "Nous captons les lieux",
+            "text": "Sur place, le technicien relève les zones concernées, les accès et les dimensions utiles pour préparer le dossier 3D."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 3,
+            "name": "Les spécialistes soumissionnent",
+            "text": "Nous sollicitons jusqu’à trois entrepreneurs de la spécialité concernée. Ils préparent leur offre à partir du même dossier."
+          },
+          {
+            "@type": "HowToStep",
+            "position": 4,
+            "name": "Vous comparez et choisissez",
+            "text": "Comparez les travaux inclus, les exclusions, le prix et les délais. Vous décidez avec quel entrepreneur poursuivre."
+          }
         ]
       }
     ]

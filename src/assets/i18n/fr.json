@@ -1627,6 +1627,206 @@
       "light": "Clair"
     }
   },
+  "home": {
+    "price": "399 $",
+    "nav": {
+      "how": "Comment ça marche",
+      "services": "Services",
+      "contractors": "Pour les entrepreneurs",
+      "cta": "Demander une visite",
+      "home_aria": "Estimation3D — accueil",
+      "logo_alt": "Estimation3D — Mesures, soumissions, projets",
+      "primary_aria": "Principal",
+      "lang_aria": "Langue"
+    },
+    "hero": {
+      "tag": "Un seul scan 3D",
+      "h1_a": "Jusqu’à",
+      "h1_hl": "trois soumissions",
+      "h1_b": "comparables.",
+      "c1_t": "Une seule visite",
+      "c1_d": "à votre propriété",
+      "c2_t": "Mesures précises",
+      "c2_d": "et modèle 3D de vos lieux",
+      "c3_t": "Jusqu’à trois soumissions",
+      "c3_d": "claires et comparables",
+      "c4_t": "Le même dossier",
+      "c4_d": "pour chaque entrepreneur",
+      "cta": "Obtenez vos soumissions",
+      "price_l": "Visite et dossier 3D",
+      "call": "Ou appelez-nous :",
+      "example": "Voir un exemple de capture 3D",
+      "photo_alt": "Technicien Estimation3D avec une caméra Matterport Pro3 sur un chantier",
+      "video_aria": "Vidéo d’exemple : parcours d’une cuisine, puis vue d’ensemble du modèle 3D de la maison",
+      "caption_photo": "Capture sur chantier avec une caméra Matterport Pro3 · Image illustrative",
+      "caption_3d": "Ce que la caméra capte devient un modèle 3D · Exemple d’une autre propriété",
+      "pause": "Mettre l’animation en pause",
+      "resume": "Reprendre l’animation",
+      "strip_aria": "Types de travaux"
+    },
+    "svc": {
+      "choose": "Choisir",
+      "mold_s": "Moisissures",
+      "mold_t": "Décontamination de moisissures",
+      "mold_d": "Comparez les travaux de retrait, de nettoyage et de remise en état proposés.",
+      "asbestos_s": "Amiante",
+      "asbestos_t": "Décontamination d’amiante et de vermiculite",
+      "asbestos_d": "Nous documentons le chantier et joignons votre rapport d’analyse si vous en avez un.",
+      "water_s": "Dégât d’eau",
+      "water_t": "Travaux après un dégât d’eau",
+      "water_d": "Comparez le retrait des matériaux, le séchage et la remise en état.",
+      "demolition_s": "Démolition intérieure",
+      "demolition_t": "Démolition intérieure",
+      "demolition_d": "Définissez les éléments à retirer, ceux à conserver et les accès au chantier.",
+      "insulation_s": "Isolation",
+      "insulation_t": "Isolation",
+      "insulation_d": "Comparez les matériaux, la performance visée et les prix.",
+      "renovation_s": "Rénovation",
+      "renovation_t": "Rénovation générale",
+      "renovation_d": "Faites chiffrer le même projet de rénovation à partir des pièces et mesures relevées."
+    },
+    "how": {
+      "eyebrow": "Comment ça marche",
+      "title_a": "De la demande au",
+      "title_hl": "choix de l’entrepreneur",
+      "sub": "Une visite pour documenter le projet. Un dossier commun pour que chaque entrepreneur puisse chiffrer les mêmes travaux.",
+      "s1_t": "Demandez une visite",
+      "s1_d": "Indiquez le type de travaux, l’adresse du projet et vos coordonnées. Nous vous appelons pour confirmer le projet et fixer le rendez-vous.",
+      "s2_t": "Nous captons les lieux",
+      "s2_d": "Sur place, le technicien relève les zones concernées, les accès et les dimensions utiles pour préparer le dossier 3D.",
+      "s3_t": "Les spécialistes soumissionnent",
+      "s3_d": "Nous sollicitons jusqu’à trois entrepreneurs de la spécialité concernée. Ils préparent leur offre à partir du même dossier.",
+      "s4_t": "Vous comparez et choisissez",
+      "s4_d": "Comparez les travaux inclus, les exclusions, le prix et les délais. Vous décidez avec quel entrepreneur poursuivre.",
+      "cta": "Demander une visite 3D",
+      "note": "399 $ · visite et dossier 3D compris"
+    },
+    "example": {
+      "eyebrow": "Exemple",
+      "title_a": "À quoi ressemble une",
+      "title_hl": "capture 3D?",
+      "p1": "Voyez comment le parcours donne une vue d’ensemble du chantier, des accès et des zones de travaux.",
+      "p2": "Le dossier rassemble le modèle 3D, les photos, les mesures utiles et la description des travaux demandés.",
+      "video_aria": "Vidéo : exemple de capture 3D d’un intérieur en démolition",
+      "caption": "Exemple de capture 3D"
+    },
+    "benefits": {
+      "eyebrow": "Avantages",
+      "title_a": "Ce que la 3D change pour",
+      "title_hl": "vos soumissions",
+      "b1_t": "Revoyez les lieux",
+      "b1_d": "Visualisez les pièces, les accès et les zones concernées dans le modèle 3D, même après la visite.",
+      "b2_t": "Des mesures concrètes",
+      "b2_d": "Les mesures utiles au projet peuvent inclure les longueurs et les hauteurs en mètres et centimètres, ainsi que les surfaces en mètres carrés.",
+      "b3_t": "Comparez sur la même base",
+      "b3_d": "Chaque entrepreneur reçoit les mêmes mesures et la même description des travaux. Vous pouvez comparer ce qui est inclus, les quantités et les prix."
+    },
+    "concrete": {
+      "badge": "Exemple concret",
+      "title": "Démolition partielle : une cloison à retirer",
+      "ill_alt": "Vue 3D d’un logement de 8,40 m sur 5,20 m. La cloison à démolir, de 9,6 m², est mise en évidence.",
+      "ill_caption": "La cloison à retirer, repérée dans le modèle 3D · Image illustrative",
+      "table": "Détails de la zone",
+      "area": "Surface à démolir",
+      "area_v": "9,6 m²",
+      "length": "Longueur",
+      "length_v": "4,00 m",
+      "height": "Hauteur",
+      "height_v": "2,40 m",
+      "thickness": "Épaisseur",
+      "thickness_note": "(estimée)",
+      "thickness_v": "0,10 m",
+      "volume": "Volume",
+      "volume_note": "(débris estimé)",
+      "volume_v": "0,96 m³",
+      "diagram_aria": "Schéma d’une cloison de 4,00 m de long sur 2,40 m de haut, soit 9,6 m² pour une face",
+      "note_b": "Exemple :",
+      "note": "une cloison de 4,00 m sur 2,40 m, soit 9,6 m² pour une face, ouvertures non déduites. Chaque soumission précise le retrait, la protection des lieux et l’évacuation des débris.",
+      "cta_t": "Faites documenter votre projet de la même façon.",
+      "cta_d": "Une visite, un dossier 3D, jusqu’à trois soumissions."
+    },
+    "services": {
+      "eyebrow": "Services",
+      "title_a": "Quels",
+      "title_hl": "travaux",
+      "title_b": "prévoyez-vous?",
+      "sub": "Choisissez votre spécialité de travaux. Le dossier 3D documente les éléments dont les entrepreneurs ont besoin pour préparer leur soumission.",
+      "unsure": "Pas certain du type de travaux?",
+      "call": "Appelez-nous :"
+    },
+    "pros": {
+      "eyebrow": "Partenaires",
+      "title_a": "Pour les",
+      "title_hl": "entrepreneurs",
+      "p1": "Recevez des projets qui correspondent à votre spécialité et à votre zone de service. Consultez les photos, les mesures et les travaux demandés, puis choisissez les projets sur lesquels vous souhaitez soumissionner.",
+      "p2": "Le dossier vous permet de préparer une offre détaillée et de repérer les points à clarifier avec le client.",
+      "f1": "Projets dans votre spécialité",
+      "f2": "Photos et mesures fournies",
+      "f3": "Vous choisissez vos projets",
+      "cta": "Devenir entrepreneur partenaire",
+      "example": "Voir un exemple de capture"
+    },
+    "faq": {
+      "eyebrow": "Questions fréquentes",
+      "title_a": "Avant de demander",
+      "title_hl": "une visite",
+      "q1": "Que couvrent les 399 $?",
+      "a1": "Le prix couvre la visite sur place et la préparation du dossier 3D. Chaque entrepreneur chiffre les travaux dans sa propre soumission.",
+      "q2": "Vais-je recevoir trois soumissions?",
+      "a2": "Nous sollicitons jusqu’à trois entrepreneurs spécialisés. Le nombre de soumissions reçues dépend de leurs disponibilités et des réponses à votre projet.",
+      "q3": "Comment prendre rendez-vous?",
+      "a3": "Indiquez votre numéro de cellulaire dans le formulaire. Nous vous appelons pour confirmer les détails et convenir d’une date.",
+      "more": "Une autre question?",
+      "call": "Appelez-nous au"
+    },
+    "final": {
+      "title": "Parlez-nous de vos travaux",
+      "or": "ou appelez le"
+    },
+    "legal": {
+      "title": "Mentions légales",
+      "operator": "Exploitant",
+      "rbq": "Licence RBQ",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "address_v": "3225, boul. Pitfield, Montréal (Québec) H4S 1H3",
+      "publisher_t": "Éditeur du site",
+      "publisher_p1": "Estimation3D est un service exploité par Hygienaction inc., entreprise établie à Montréal et titulaire de la licence RBQ 5646-6089-01.",
+      "publisher_p2": "Pour toute question concernant le site ou le service, appelez-nous au",
+      "nature_t": "Nature du service",
+      "nature_p1": "Estimation3D réalise une visite sur place et prépare un dossier 3D de votre projet : modèle 3D, photos, mesures utiles et description des travaux demandés.",
+      "nature_p2": "Ce dossier est remis à un maximum de trois entrepreneurs spécialisés. Chaque entrepreneur prépare sa soumission de façon indépendante et demeure seul responsable de son prix, de ses délais et de l’exécution de ses travaux. Le nombre de soumissions reçues dépend de la disponibilité des entrepreneurs.",
+      "price_t": "Prix",
+      "price_p1": "Le prix de 399 $ couvre la visite sur place et la préparation du dossier 3D. Il ne comprend pas les travaux, qui sont chiffrés séparément par chaque entrepreneur.",
+      "media_t": "Mesures et images",
+      "media_p1": "Les mesures du dossier servent à préparer et à comparer des soumissions. L’entrepreneur retenu doit les valider avant le début des travaux.",
+      "media_p2": "Les photos, vidéos et modèles 3D présentés sur ce site sont fournis à titre illustratif.",
+      "privacy_t": "Renseignements personnels",
+      "privacy_p1": "Les renseignements transmis par le formulaire (type de travaux, adresse du projet, prénom, nom, numéro de cellulaire, courriel, type de propriété et description) servent uniquement à vous rappeler, à planifier la visite, et à ouvrir votre dossier et votre accès client.",
+      "privacy_p2": "Le dossier de votre projet est communiqué aux entrepreneurs sollicités pour soumissionner. Pour consulter, corriger ou faire supprimer vos renseignements, appelez-nous au",
+      "ip_t": "Propriété intellectuelle",
+      "ip_p1": "Les textes, images, vidéos, le nom et le logo Estimation3D appartiennent à Hygienaction inc. ou sont utilisés avec autorisation. Toute reproduction sans accord écrit est interdite."
+    },
+    "footer": {
+      "service": "Un service de Hygienaction inc. · Montréal",
+      "rbq": "Licence RBQ : 5646-6089-01",
+      "nav_aria": "Pied de page"
+    },
+    "mobile": {
+      "call": "Appeler"
+    },
+    "form": {
+      "title": "Demander une visite 3D",
+      "sub": "Visite et dossier 3D",
+      "close": "Fermer",
+      "service": "Type de travaux",
+      "service_choose": "Choisir un service",
+      "cell": "Numéro de cellulaire",
+      "submit": "Me faire rappeler",
+      "sent_title": "Demande reçue",
+      "sent_text": "Merci. Notre équipe vous appellera pour confirmer les détails et fixer la date de la visite."
+    }
+  },
   "auth": {
     "login": "Connexion",
     "logout": "Se déconnecter",
@@ -2601,7 +2801,8 @@
   "journal": {
     "crumbs": {
       "home": "Accueil",
-      "current": "Le Journal"
+      "current": "Le Journal",
+      "aria": "Fil d’Ariane"
     },
     "hero": {
       "title_gold": "Comprendre",
@@ -2623,31 +2824,31 @@
     "cards": {
       "moisissure-danger": {
         "title": "Comment savoir si la moisissure dans votre maison est dangereuse",
-        "sum": "Tâches, odeurs, espèces : ce qu'il faut regarder, ce qu'il faut faire, et ce qu'il ne faut jamais faire.",
+        "sum": "Tâches, odeurs, espèces : ce qu'il faut regarder, ce qu'il faut faire, et ce qu'il ne faut jamais faire.",
         "meta": "12 février 2026 · 6 min"
       },
       "degat-eau-48h": {
-        "title": "Dégât d'eau : les 48 premières heures qui changent tout",
+        "title": "Dégât d'eau : les 48 premières heures qui changent tout",
         "sum": "Pourquoi les deux premiers jours déterminent l'ampleur des dégâts — et la facture finale.",
         "meta": "5 février 2026 · 5 min"
       },
       "comparer-soum": {
-        "title": "Comparer trois soumissions : ce qui compte vraiment au-delà du prix",
+        "title": "Comparer trois soumissions : ce qui compte vraiment au-delà du prix",
         "sum": "Une grille de lecture simple pour ne pas se laisser piéger par le plus bas prix.",
         "meta": "29 janvier 2026 · 7 min"
       },
       "avant-1980": {
-        "title": "Maisons construites avant 1980 : ce que tout propriétaire doit savoir",
+        "title": "Maisons construites avant 1980 : ce que tout propriétaire doit savoir",
         "sum": "Où se cache l'amiante, comment le repérer, et pourquoi il ne faut jamais y toucher soi-même.",
         "meta": "22 janvier 2026 · 8 min"
       },
       "cave-rosemont": {
-        "title": "Une cave humide à Rosemont : du diagnostic à la solution",
+        "title": "Une cave humide à Rosemont : du diagnostic à la solution",
         "sum": "Le cas d'une propriétaire qui pensait avoir un simple problème d'humidité.",
         "meta": "15 janvier 2026 · 6 min"
       },
       "fissures-fond": {
-        "title": "Fissures dans la fondation : structurelles ou cosmétiques ?",
+        "title": "Fissures dans la fondation : structurelles ou cosmétiques ?",
         "sum": "Les signes qui changent tout, et ceux qui peuvent attendre.",
         "meta": "8 janvier 2026 · 6 min"
       },
@@ -2657,12 +2858,12 @@
         "meta": "18 décembre 2025 · 5 min"
       },
       "vermiculite": {
-        "title": "Vermiculite dans l'entretoit : pourquoi c'est si délicat",
+        "title": "Vermiculite dans l'entretoit : pourquoi c'est si délicat",
         "sum": "Un isolant fréquent dans les vieilles maisons québécoises — et un piège à manier avec soin.",
         "meta": "11 décembre 2025 · 7 min"
       },
       "assechement": {
-        "title": "L'assèchement après dégât d'eau : combien de temps, et pourquoi",
+        "title": "L'assèchement après dégât d'eau : combien de temps, et pourquoi",
         "sum": "Pourquoi un mur a l'air sec en surface mais ne l'est pas vraiment.",
         "meta": "4 décembre 2025 · 5 min"
       }
@@ -2670,8 +2871,8 @@
     "featured": {
       "label": "En vedette",
       "sub": "lecture du mois",
-      "title": "Comprendre votre dossier : ce que chaque section vous dit vraiment.",
-      "text": "Mesures, classifications, plans, garanties : un dossier Estimation3D ressemble à un livre de bord. Voici comment le lire — et ce qu'il faut regarder en premier.",
+      "title": "Comprendre votre dossier : ce que chaque section vous dit vraiment.",
+      "text": "Mesures, classifications, plans, garanties : un dossier Estimation3D ressemble à un livre de bord. Voici comment le lire — et ce qu'il faut regarder en premier.",
       "meta": "19 mars 2026 · 9 min",
       "img_alt": "Plan 3D documenté d'une propriété"
     },
@@ -2682,7 +2883,8 @@
   "entrepreneurs": {
     "crumbs": {
       "home": "Accueil",
-      "current": "Entrepreneurs"
+      "current": "Entrepreneurs",
+      "aria": "Fil d’Ariane"
     },
     "hero": {
       "kicker": "Phase pilote — 15 entrepreneurs partenaires sélectionnés en 2026",

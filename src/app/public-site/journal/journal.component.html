@@ -1,195 +1,167 @@
 <!-- ═══════════════════════════════════════════════════════════════════════════
      Estimation3D — Le Journal (página pública)
-     Portado de "Estimation3D - Journal.html". El texto vive en i18n bajo
-     `journal.*`; la cabecera y el pie comparten las claves `landing.*`.
+     Mismo diseño que la landing («Estimation3D - Accueil»): cabecera, pie,
+     botones y llamada final vienen de ../styles/accueil-base.css.
+     El texto vive en i18n bajo `journal.*`; la cabecera y el pie reutilizan
+     `home.*` y `landing.*`.
      ═══════════════════════════════════════════════════════════════════════════ -->
 
-<!-- ─────────── HEADER ─────────── -->
-<header class="hdr" [class.scrolled]="scrolled()">
-  <div class="in">
-    <a routerLink="/" class="brand" [attr.aria-label]="'landing.nav.home_aria' | translate">
-      <span class="reticle"><i></i></span>
-      <span class="e3">Estimation<b>3D</b></span>
+<!-- ─────────── CABECERA ─────────── -->
+<header class="hdr dark">
+  <div class="wrap hdr-in">
+    <a routerLink="/" class="hdr-logo" [attr.aria-label]="'home.nav.home_aria' | translate">
+      <img class="logo" [src]="media.logo" [alt]="'home.nav.logo_alt' | translate" width="640" height="175" />
     </a>
 
-    <nav class="nav-links">
-      <a routerLink="/" fragment="processus">{{ 'landing.nav.process' | translate }}</a>
-      <a routerLink="/" fragment="services">{{ 'landing.nav.specialties' | translate }}</a>
-      <a routerLink="/journal" class="gold-txt" aria-current="page">{{ 'landing.nav.journal' | translate }}</a>
-      <a routerLink="/entrepreneurs">{{ 'landing.nav.contractors' | translate }}</a>
-      <a class="tel" href="tel:+15145108819" [attr.aria-label]="'landing.nav.phone_aria' | translate">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 2.2 6.6 5 5.3 6.4a8.6 8.6 0 0 0 4.3 4.3L11 9.4l2.8 1.4v2.4a1 1 0 0 1-1.1 1A11.5 11.5 0 0 1 2.2 3.3a1 1 0 0 1 1-1.1h2Z"/></svg>
-        514&nbsp;510-8819
-      </a>
+    <nav class="hdr-nav" [attr.aria-label]="'home.nav.primary_aria' | translate">
+      <div class="navlinks">
+        <a routerLink="/" fragment="processus">{{ 'home.nav.how' | translate }}</a>
+        <a routerLink="/" fragment="services">{{ 'home.nav.services' | translate }}</a>
+        <a routerLink="/entrepreneurs">{{ 'home.nav.contractors' | translate }}</a>
+      </div>
+      <a class="hdr-tel" [href]="phone.href" [attr.aria-label]="'landing.nav.phone_aria' | translate">{{ phone.label }}</a>
+      <!-- `/#dossier` abre el formulario de visita de la landing. -->
+      <a routerLink="/" fragment="dossier" class="cta cta-sm hdr-cta">{{ 'home.nav.cta' | translate }}</a>
+
+      <div class="hdr-tools">
+        <a routerLink="/login" class="pill"
+           [attr.aria-label]="'landing.nav.login' | translate" [title]="'landing.nav.login' | translate">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        </a>
+        <span class="lang-wrap">
+          <select class="pill lang" (change)="onLangChange($event)"
+                  [attr.aria-label]="'home.nav.lang_aria' | translate">
+            @for (l of langs; track l) {
+              <option [value]="l" [selected]="lang.current() === l" [attr.lang]="l">{{ l.toUpperCase() }}</option>
+            }
+          </select>
+          <svg class="lang-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg>
+        </span>
+      </div>
     </nav>
-
-    <div class="hdr-actions">
-      <a routerLink="/" fragment="dossier" class="e3-btn cta">
-        {{ 'landing.nav.cta' | translate }}
-        <svg class="ar" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 6h13M10 1l5 5-5 5"/></svg>
-      </a>
-      <a routerLink="/login" class="login">{{ 'landing.nav.login' | translate }}</a>
-    </div>
-
-    <button class="burger" type="button" (click)="toggleMenu()"
-            [attr.aria-label]="'landing.nav.menu' | translate"
-            [attr.aria-expanded]="menuOpen()">
-      <span></span><span></span><span></span>
-    </button>
   </div>
 </header>
 
-<nav class="mobile-nav" [class.open]="menuOpen()">
-  <a routerLink="/" fragment="processus" (click)="closeMenu()"><span class="num">01</span><span>{{ 'landing.nav.process' | translate }}</span></a>
-  <a routerLink="/" fragment="services" (click)="closeMenu()"><span class="num">02</span><span>{{ 'landing.nav.specialties' | translate }}</span></a>
-  <a routerLink="/journal" (click)="closeMenu()"><span class="num">03</span><span>{{ 'landing.nav.journal' | translate }}</span></a>
-  <a routerLink="/entrepreneurs" (click)="closeMenu()"><span class="num">04</span><span>{{ 'landing.nav.contractors' | translate }}</span></a>
-  <a href="tel:+15145108819" (click)="closeMenu()" [attr.aria-label]="'landing.nav.phone_aria' | translate"><span class="num">05</span><span>514&nbsp;510-8819</span></a>
-  <a routerLink="/" fragment="dossier" (click)="closeMenu()"><span class="num">06</span><span>{{ 'landing.nav.cta' | translate }}</span></a>
-  <a routerLink="/login" (click)="closeMenu()"><span class="num">07</span><span>{{ 'landing.nav.login' | translate }}</span></a>
-</nav>
-
 <main>
 
-  <!-- ─────────── SUB-HERO ─────────── -->
-  <section class="subhero">
-    <div class="glow" aria-hidden="true"></div>
-    <div class="e3-container">
-      <div class="crumbs" e3Reveal>
+  <!-- ─────────── CABECERA DEL JOURNAL ─────────── -->
+  <section class="j-hero-sec dark">
+    <div class="wrap j-hero">
+      <nav class="crumbs" [attr.aria-label]="'journal.crumbs.aria' | translate">
         <a routerLink="/">{{ 'journal.crumbs.home' | translate }}</a>
-        <span class="sep">/</span>
-        <span>{{ 'journal.crumbs.current' | translate }}</span>
-      </div>
-      <h1 e3Reveal="1">
-        <span class="gold-txt">{{ 'journal.hero.title_gold' | translate }}</span>{{ 'journal.hero.title_rest' | translate }}
-      </h1>
-      <p class="lede" e3Reveal="2">{{ 'journal.hero.lede' | translate }}</p>
-    </div>
-  </section>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{{ 'journal.crumbs.current' | translate }}</span>
+      </nav>
 
-  <!-- ─────────── FILTRES ─────────── -->
-  <section class="pt-0">
-    <div class="e3-container">
-      <div class="cat-row" e3Reveal role="group" [attr.aria-label]="'journal.filter.aria' | translate">
-        @for (c of cats; track c) {
-          <button class="chip" type="button" [class.active]="activeCat() === c"
-                  [attr.aria-pressed]="activeCat() === c" (click)="setCat(c)">
-            {{ 'journal.cats.' + c | translate }}
-          </button>
-        }
+      <div class="j-hero-row">
+        <h1 class="j-hero-h1">
+          <span class="hl-d">{{ 'journal.hero.title_gold' | translate }}</span>{{ 'journal.hero.title_rest' | translate }}
+        </h1>
+        <p class="lp-lead j-hero-lede">{{ 'journal.hero.lede' | translate }}</p>
       </div>
     </div>
   </section>
 
-  <!-- ─────────── GRILLE ─────────── -->
-  <section class="pt-0">
-    <div class="e3-container">
-      <!-- TODO(article): las fichas son <article> y no <a> porque la página de
-           artículo ("Estimation3D - Article.html") todavía no se ha convertido a
-           Angular. En cuanto exista la ruta, basta con volverlas
-           <a class="jcard" [routerLink]="['/journal', c.id]">. -->
-      <div class="jgrid" e3Reveal>
-        @for (c of cards(); track c.id) {
+  <!-- ─────────── FILTRO + REJILLA ─────────── -->
+  <section class="wrap sec j-list">
+    <div class="cat-row" role="group" [attr.aria-label]="'journal.filter.aria' | translate">
+      @for (c of cats; track c) {
+        <button class="chip" type="button" [attr.aria-pressed]="activeCat() === c" (click)="setCat(c)">
+          {{ 'journal.cats.' + c | translate }}
+        </button>
+      }
+    </div>
+
+    <!-- TODO(article): las fichas son <article> y no <a> porque la página de
+         artículo ("Estimation3D - Article.html") todavía no se ha convertido a
+         Angular. En cuanto exista la ruta, basta con envolver el contenido en
+         <a class="jcard-link" [routerLink]="['/journal', c.id]"> y darle hover. -->
+    <ul class="jgrid">
+      @for (c of cards(); track c.id) {
+        <li>
           <article class="jcard">
-            <span class="jc-cat">{{ 'journal.cats.' + c.cat | translate }}</span>
-            <h3>{{ 'journal.cards.' + c.id + '.title' | translate }}</h3>
+            <p class="jc-cat">{{ 'journal.cats.' + c.cat | translate }}</p>
+            <h2 class="jc-h">{{ 'journal.cards.' + c.id + '.title' | translate }}</h2>
             <p class="jc-sum">{{ 'journal.cards.' + c.id + '.sum' | translate }}</p>
-            <span class="jc-meta">
-              <span>{{ 'journal.cards.' + c.id + '.meta' | translate }}</span>
-              <span class="arrow" aria-hidden="true">→</span>
-            </span>
+            <p class="jc-meta">{{ 'journal.cards.' + c.id + '.meta' | translate }}</p>
           </article>
-        }
-      </div>
-    </div>
+        </li>
+      }
+    </ul>
   </section>
-
-  <div class="dimline">
-    <span class="seg"></span>
-    <span class="lbl"><b>{{ 'journal.featured.label' | translate }}</b> &nbsp;·&nbsp; {{ 'journal.featured.sub' | translate }}</span>
-    <span class="seg"></span>
-  </div>
 
   <!-- ─────────── EN VEDETTE ─────────── -->
-  <section class="pt-30">
-    <div class="e3-container">
-      <article class="featured-wrap" e3Reveal>
-        <div class="featured-img" e3Sweep>
-          <span class="ftag data"><span class="v">SCAN</span> · Outremont</span>
-          <img src="assets/landing/scan-plan-outremont.jpg"
-               [alt]="'journal.featured.img_alt' | translate" loading="lazy" />
-          <div class="sweep" aria-hidden="true"></div>
-        </div>
-        <div class="featured-body">
-          <span class="kicker">{{ 'journal.cats.decider' | translate }}</span>
-          <h3>{{ 'journal.featured.title' | translate }}</h3>
-          <p>{{ 'journal.featured.text' | translate }}</p>
+  <section class="feat-sec dark" aria-labelledby="feat-h">
+    <div class="wrap sec">
+      <article class="feat">
+        <figure class="feat-fig">
+          <img class="feat-img" [src]="featuredImage" [alt]="'journal.featured.img_alt' | translate"
+               width="1600" height="904" loading="lazy" />
+          <p class="feat-tag">
+            <span class="feat-dot" aria-hidden="true"></span>
+            <span>Scan · Outremont</span>
+          </p>
+        </figure>
+
+        <div class="feat-body">
+          <p class="lp-eyebrow feat-label">
+            {{ 'journal.featured.label' | translate }} · {{ 'journal.featured.sub' | translate }}
+          </p>
+          <h2 id="feat-h" class="feat-h">{{ 'journal.featured.title' | translate }}</h2>
+          <p class="lp-lead">{{ 'journal.featured.text' | translate }}</p>
           <!-- TODO(article): mismo motivo que la rejilla. -->
-          <span class="read">{{ 'journal.featured.meta' | translate }}</span>
+          <p class="feat-meta">
+            <span class="feat-cat">{{ 'journal.cats.decider' | translate }}</span>
+            <span>{{ 'journal.featured.meta' | translate }}</span>
+          </p>
         </div>
       </article>
     </div>
   </section>
+
+  <!-- ─────────── LLAMADA FINAL ─────────── -->
+  <section class="final">
+    <h2 class="final-h">{{ 'home.final.title' | translate }}</h2>
+    <p class="final-sub">{{ 'home.hero.price_l' | translate }} · {{ 'home.price' | translate }}</p>
+    <a routerLink="/" fragment="dossier" class="cta-dark">
+      <span>{{ 'home.nav.cta' | translate }}</span><span aria-hidden="true">→</span>
+    </a>
+    <p class="final-call">
+      <span>{{ 'home.final.or' | translate }}</span>
+      <a class="tel-ink tap" [href]="phone.href">{{ phone.label }}</a>
+    </p>
+  </section>
 </main>
 
-<!-- ─────────── FOOTER ─────────── -->
-<footer class="ftr">
-  <div class="e3-container">
-    <div class="ftr-top">
-      <div>
-        <a routerLink="/" class="brand"><span class="reticle"><i></i></span><span class="e3">Estimation<b>3D</b></span></a>
-        <p>{{ 'landing.footer.tagline' | translate }}</p>
-      </div>
-
-      <div>
-        <h5>{{ 'landing.footer.platform' | translate }}</h5>
-        <ul>
-          <li><a routerLink="/" fragment="processus">{{ 'landing.nav.process' | translate }}</a></li>
-          <li><a routerLink="/" fragment="services">{{ 'landing.nav.specialties' | translate }}</a></li>
-          <li><a routerLink="/" fragment="dossier">{{ 'landing.nav.cta' | translate }}</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h5>{{ 'landing.footer.explore' | translate }}</h5>
-        <ul>
-          <li><a routerLink="/journal">{{ 'landing.nav.journal' | translate }}</a></li>
-          <li><a routerLink="/entrepreneurs">{{ 'landing.nav.contractors' | translate }}</a></li>
-          <li><a routerLink="/entrepreneurs" fragment="form">{{ 'landing.footer.apply' | translate }}</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h5>{{ 'landing.footer.contact' | translate }}</h5>
-        <ul>
-          <li><span>{{ 'landing.footer.city' | translate }}</span></li>
-          <li><a href="tel:+15145108819">514 510-8819</a></li>
-          <li><a href="mailto:info@estimation3d.com">info&#64;estimation3d.com</a></li>
-          <li><span>{{ 'landing.footer.pilot' | translate }}</span></li>
-        </ul>
-      </div>
+<!-- ─────────── PIE ─────────── -->
+<footer class="ftr dark">
+  <div class="wrap ftr-in">
+    <div class="ftr-brand">
+      <img class="ftr-logo" [src]="media.logo" alt="Estimation3D" width="640" height="175" loading="lazy" />
+      <p class="ftr-meta">
+        <span>{{ 'home.footer.service' | translate }}</span>
+        <span>{{ 'home.footer.rbq' | translate }}</span>
+      </p>
     </div>
 
-    <div class="ftr-bot">
-      <span>© {{ year }} HYGIENACTION · MONTRÉAL</span>
-      <span>EST3D — {{ 'journal.footer.sign' | translate }}</span>
-    </div>
+    <nav class="ftr-nav" [attr.aria-label]="'home.footer.nav_aria' | translate">
+      <a class="ftr-tel tap" [href]="phone.href">{{ phone.label }}</a>
+      <a class="tap" [href]="'mailto:' + email">{{ email }}</a>
+      <a class="tap" routerLink="/">{{ 'journal.crumbs.home' | translate }}</a>
+      <a class="tap" routerLink="/entrepreneurs">{{ 'landing.nav.contractors' | translate }}</a>
+      <a class="tap" routerLink="/login">{{ 'landing.nav.login' | translate }}</a>
+      <a class="tap" routerLink="/" fragment="mentions-legales">{{ 'home.legal.title' | translate }}</a>
+      @for (l of langs; track l) {
+        @if (l !== lang.current()) {
+          <button type="button" class="ftr-lang tap" [attr.lang]="l" (click)="setLang(l)">{{ langNames[l] }}</button>
+        }
+      }
+    </nav>
   </div>
 </footer>
 
-<!-- ─────────── CONTRÔLES : LANGUE + THÈME ─────────── -->
-<div class="lang-toggle" role="group" [attr.aria-label]="'landing.controls.language' | translate">
-  @for (l of langs; track l) {
-    <!-- El CSS ya aplica text-transform:uppercase. -->
-    <button type="button" (click)="setLang(l)" [attr.aria-pressed]="lang.current() === l">{{ l }}</button>
-  }
-</div>
-
-<div class="theme-toggle" role="group" [attr.aria-label]="'landing.controls.theme' | translate">
-  <button type="button" (click)="setTheme('dark')" [attr.aria-pressed]="theme() === 'dark'">
-    <span class="d"></span><span>{{ 'landing.controls.dark' | translate }}</span>
-  </button>
-  <button type="button" (click)="setTheme('light')" [attr.aria-pressed]="theme() === 'light'">
-    <span class="d"></span><span>{{ 'landing.controls.light' | translate }}</span>
-  </button>
+<!-- ─────────── BARRA MÓVIL ─────────── -->
+<div class="mcta">
+  <a class="mcta-call" [href]="phone.href" [attr.aria-label]="'landing.nav.phone_aria' | translate">{{ 'home.mobile.call' | translate }}</a>
+  <a routerLink="/" fragment="dossier" class="cta mcta-cta">{{ 'home.nav.cta' | translate }}</a>
 </div>

@@ -1,596 +1,665 @@
 <!-- ═══════════════════════════════════════════════════════════════════════════
-     Estimation3D — landing (dirección v3 / CINÉMA)
-     Calcada de "Estimation3D (hors-ligne).html". El texto vive en i18n bajo `landing.*`.
-     Clases `.e3-btn` / `.e3-container` renombradas para no chocar con Bootstrap.
+     Estimation3D — landing «Accueil»
+     Portada de "Estimation3D - Accueil (2autonome).html". El texto vive en i18n
+     bajo `home.*`; las etiquetas del formulario reutilizan `landing.form.*`.
      ═══════════════════════════════════════════════════════════════════════════ -->
 
-<!-- ─────────── HEADER ─────────── -->
-<header class="hdr" [class.scrolled]="scrolled()">
-  <div class="in">
-    <a routerLink="/" class="brand" (click)="goTop($event)"
-       [attr.aria-label]="'landing.nav.home_aria' | translate">
-      <span class="reticle"><i></i></span>
-      <span class="e3">Estimation<b>3D</b></span>
+<!-- ─────────── CABECERA ─────────── -->
+<header class="hdr dark">
+  <div class="wrap hdr-in">
+    <a routerLink="/" class="hdr-logo" (click)="goTop($event)"
+       [attr.aria-label]="'home.nav.home_aria' | translate">
+      <img class="logo" [src]="media.logo" [alt]="'home.nav.logo_alt' | translate" width="640" height="175" />
     </a>
 
-    <nav class="nav-links">
-      <a href="#processus" (click)="goTo('processus', $event)">{{ 'landing.nav.process' | translate }}</a>
-      <a href="#services" (click)="goTo('services', $event)">{{ 'landing.nav.specialties' | translate }}</a>
-      <a routerLink="/journal">{{ 'landing.nav.journal' | translate }}</a>
-      <a routerLink="/entrepreneurs">{{ 'landing.nav.contractors' | translate }}</a>
-      <a class="tel" href="tel:+15145108819" [attr.aria-label]="'landing.nav.phone_aria' | translate">
-        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 2.2 6.6 5 5.3 6.4a8.6 8.6 0 0 0 4.3 4.3L11 9.4l2.8 1.4v2.4a1 1 0 0 1-1.1 1A11.5 11.5 0 0 1 2.2 3.3a1 1 0 0 1 1-1.1h2Z"/></svg>
-        514&nbsp;510-8819
-      </a>
+    <nav class="hdr-nav" [attr.aria-label]="'home.nav.primary_aria' | translate">
+      <div class="navlinks">
+        <a href="#processus" (click)="goTo('processus', $event)">{{ 'home.nav.how' | translate }}</a>
+        <a href="#services" (click)="goTo('services', $event)">{{ 'home.nav.services' | translate }}</a>
+        <a href="#entrepreneurs" (click)="goTo('entrepreneurs', $event)">{{ 'home.nav.contractors' | translate }}</a>
+      </div>
+      <a class="hdr-tel" [href]="phone.href" [attr.aria-label]="'landing.nav.phone_aria' | translate">{{ phone.label }}</a>
+      <button type="button" class="cta cta-sm hdr-cta" (click)="openVisit()">{{ 'home.nav.cta' | translate }}</button>
+
+      <div class="hdr-tools">
+        <a routerLink="/login" class="pill pill-icon"
+           [attr.aria-label]="'landing.nav.login' | translate" [title]="'landing.nav.login' | translate">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+        </a>
+        <span class="lang-wrap">
+          <select class="pill lang" (change)="onLangChange($event)"
+                  [attr.aria-label]="'home.nav.lang_aria' | translate">
+            @for (l of langs; track l) {
+              <option [value]="l" [selected]="lang.current() === l" [attr.lang]="l">{{ l.toUpperCase() }}</option>
+            }
+          </select>
+          <svg class="lang-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg>
+        </span>
+      </div>
     </nav>
-
-    <div class="hdr-actions">
-      <a href="#dossier" class="e3-btn cta" (click)="goTo('dossier', $event)">
-        {{ 'landing.nav.cta' | translate }}
-        <svg class="ar" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 6h13M10 1l5 5-5 5"/></svg>
-      </a>
-      <a routerLink="/login" class="login">{{ 'landing.nav.login' | translate }}</a>
-    </div>
-
-    <button class="burger" type="button" (click)="toggleMenu()"
-            [attr.aria-label]="'landing.nav.menu' | translate"
-            [attr.aria-expanded]="menuOpen()">
-      <span></span><span></span><span></span>
-    </button>
   </div>
 </header>
 
-<nav class="mobile-nav" [class.open]="menuOpen()">
-  <a href="#processus" (click)="goTo('processus', $event)"><span class="num">01</span><span>{{ 'landing.nav.process' | translate }}</span></a>
-  <a href="#services" (click)="goTo('services', $event)"><span class="num">02</span><span>{{ 'landing.nav.specialties' | translate }}</span></a>
-  <a routerLink="/journal" (click)="closeMenu()"><span class="num">03</span><span>{{ 'landing.nav.journal' | translate }}</span></a>
-  <a routerLink="/entrepreneurs" (click)="closeMenu()"><span class="num">04</span><span>{{ 'landing.nav.contractors' | translate }}</span></a>
-  <a href="tel:+15145108819" (click)="closeMenu()" [attr.aria-label]="'landing.nav.phone_aria' | translate"><span class="num">05</span><span>514&nbsp;510-8819</span></a>
-  <a href="#dossier" (click)="goTo('dossier', $event)"><span class="num">06</span><span>{{ 'landing.nav.cta' | translate }}</span></a>
-  <a routerLink="/login" (click)="closeMenu()"><span class="num">07</span><span>{{ 'landing.nav.login' | translate }}</span></a>
-</nav>
-
-<main id="top">
+<main>
 
   <!-- ─────────── HERO ─────────── -->
-  <section class="hero" id="hero">
-    <div class="hero-bg">
-      <video autoplay muted loop playsinline preload="metadata"
-             [poster]="media.heroPoster" [src]="media.heroVideo" aria-hidden="true"></video>
-      <div class="grade"></div>
-    </div>
+  <section id="top" class="hero-sec dark">
+    <div class="wrap hero">
+      <div class="hero-text">
+        <p class="hero-tag">{{ 'home.hero.tag' | translate }}</p>
 
-    <div class="e3-container">
-      <div class="hero-copy">
-        <span class="kicker">{{ 'landing.hero.kicker' | translate }}</span>
-
-        <h1>
-          <span class="line"><span>{{ 'landing.hero.l1' | translate }}</span></span>
-          <span class="line"><span>{{ 'landing.hero.l2' | translate }}</span></span>
-          <span class="line"><span class="gold-txt">{{ 'landing.hero.l3' | translate }}</span></span>
+        <h1 class="hero-h1">
+          {{ 'home.hero.h1_a' | translate }}
+          <span class="hl-d">{{ 'home.hero.h1_hl' | translate }}</span>
+          {{ 'home.hero.h1_b' | translate }}
         </h1>
 
-        <p class="lede">{{ 'landing.hero.lede' | translate }}</p>
+        <ul class="hero-chips">
+          @for (c of heroChips; track c) {
+            <li>
+              <svg class="chip-check" width="26" height="26" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5L13.5 4.5"/></svg>
+              <span class="chip-txt">
+                <span class="chip-t">{{ 'home.hero.c' + c + '_t' | translate }}</span>
+                <span class="chip-d">{{ 'home.hero.c' + c + '_d' | translate }}</span>
+              </span>
+            </li>
+          }
+        </ul>
 
-        <div class="hero-cta">
-          <a href="#dossier" class="e3-btn" (click)="goTo('dossier', $event)">
-            {{ 'landing.nav.cta' | translate }}
-            <svg class="ar" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 6h13M10 1l5 5-5 5"/></svg>
-          </a>
-          <a href="#processus" class="e3-btn ghost" (click)="goTo('processus', $event)">{{ 'landing.hero.cta_secondary' | translate }}</a>
+        <div class="hero-ctas">
+          <button type="button" class="cta cta-xl" (click)="openVisit()">
+            <span>{{ 'home.hero.cta' | translate }}</span><span aria-hidden="true">→</span>
+          </button>
+          <p class="hero-price">
+            <span class="price-big">{{ 'home.price' | translate }}</span>
+            <span class="price-l">{{ 'home.hero.price_l' | translate }}</span>
+          </p>
+        </div>
+
+        <div class="hero-ex">
+          <p class="hero-call">
+            <span>{{ 'home.hero.call' | translate }}</span>
+            <a class="tel-gold tap" [href]="phone.href">{{ phone.label }}</a>
+          </p>
+          <a href="#exemple" class="ul-link tap" (click)="goTo('exemple', $event)">{{ 'home.hero.example' | translate }}</a>
         </div>
       </div>
 
-      <div class="scan-card">
-        <span class="corner tl"></span><span class="corner tr"></span>
-        <span class="corner bl"></span><span class="corner br"></span>
-
-        <div class="imgwrap">
-          <img [src]="media.scanCard" [alt]="'landing.hero.scan_alt' | translate" />
-          <div class="sweep"></div>
-          <div class="hud">
-            @for (pin of heroPins; track pin.value) {
-              <span class="pin" [style]="pin.style">{{ pin.value }} <span class="v">ft²</span></span>
-            }
+      <figure class="hero-fig">
+        <div class="scan"
+             [class.is-3d]="scanPhase() === '3d'"
+             [class.was-3d]="scanPhase() === 'photo' && scanRevealed()"
+             [class.is-photo]="scanPhase() === 'photo' && !scanPaused()"
+             [class.is-still]="scanPhase() === 'photo' && scanPaused()">
+          <div class="scan-media">
+            <img class="hero-photo" [src]="media.heroPhoto" [alt]="'home.hero.photo_alt' | translate"
+                 width="1536" height="1024" fetchpriority="high" />
+            <video #scanVideo class="scan-3d" [src]="media.scanVideo" muted playsinline preload="auto"
+                   (ended)="onScanEnded()" [attr.aria-label]="'home.hero.video_aria' | translate"></video>
+            <span class="scan-lens" aria-hidden="true"></span>
           </div>
+          <button type="button" class="scan-toggle" (click)="toggleScan()"
+                  [attr.aria-label]="(scanPaused() ? 'home.hero.resume' : 'home.hero.pause') | translate">
+            @if (scanPaused()) {
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg>
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3" height="11" rx="0.5"/><rect x="9.5" y="2.5" width="3" height="11" rx="0.5"/></svg>
+            }
+          </button>
         </div>
-
-        <div class="bar">
-          <span class="data live"><span class="dot"></span>{{ 'landing.hero.scan_label' | translate }}&nbsp;<span class="v">{{ 'landing.hero.scan_status' | translate }}</span></span>
-          <span class="data">786 ft² · <span class="v">{{ 'landing.hero.scan_floor' | translate }}</span></span>
-        </div>
-      </div>
+        <figcaption>
+          {{ (scanPhase() === '3d' ? 'home.hero.caption_3d' : 'home.hero.caption_photo') | translate }}
+        </figcaption>
+      </figure>
     </div>
 
-    <div class="hero-meta">
-      <div class="data"><span class="big">1</span><span>{{ 'landing.hero.meta_visit' | translate }}</span></div>
-      <div class="data"><span class="big">3</span><span>{{ 'landing.hero.meta_bids' | translate }}</span></div>
-      <div class="data"><span class="big">399&nbsp;$</span><span>{{ 'landing.hero.meta_rate' | translate }}</span></div>
-    </div>
-
-    <div class="scroll-cue"><span>{{ 'landing.hero.scroll' | translate }}</span><span class="ln"></span></div>
+    <ul class="wrap svcstrip" [attr.aria-label]="'home.hero.strip_aria' | translate">
+      @for (s of landingServices; track s.key) {
+        <li>
+          <button type="button" class="svc2" (click)="openVisit(s.codigo)">
+            <svg class="svc2-ic" width="56" height="56" viewBox="0 0 48 48" aria-hidden="true">
+              @switch (s.key) {
+                @case ('mold') {
+                  <path class="ic-line" d="M8 42V12a4 4 0 0 1 4-4h30"/>
+                  <circle class="ic-dot" cx="20" cy="20" r="5.5"/><circle class="ic-dot" cx="32" cy="18" r="3"/>
+                  <circle class="ic-dot" cx="19" cy="32" r="3"/><circle class="ic-dot" cx="29" cy="28" r="2"/>
+                  <circle class="ic-dot" cx="38" cy="26" r="1.5"/><circle class="ic-dot" cx="26" cy="38" r="1.5"/>
+                }
+                @case ('asbestos') {
+                  <path class="ic-line" d="M24 7L43 40H5z"/>
+                  <path class="ic-accent" d="M24 19v10"/><circle class="ic-dot" cx="24" cy="34.5" r="1.9"/>
+                }
+                @case ('water') {
+                  <path class="ic-line" d="M24 6S11 20 11 30a13 13 0 0 0 26 0C37 20 24 6 24 6z"/>
+                  <path class="ic-accent" d="M17 30a7 7 0 0 0 7 7"/>
+                }
+                @case ('demolition') {
+                  <rect class="ic-line" x="6" y="10" width="36" height="28"/>
+                  <path class="ic-line" d="M6 19.3h36M6 28.7h36M14 10v9.3M36 10v9.3M11 19.3v9.4M35 19.3v9.4M14 28.7V38M33 28.7V38"/>
+                  <path class="ic-accent" d="M27 10l-5 9.3 6 5-5 13.7"/>
+                }
+                @case ('insulation') {
+                  <path class="ic-line" d="M6 23L24 8l18 15"/><path class="ic-line" d="M10 20v20h28V20"/>
+                  <path class="ic-accent" d="M15 33l4-6 4 6 4-6 4 6 3-5"/>
+                }
+                @case ('renovation') {
+                  <rect class="ic-line" x="7" y="9" width="34" height="30"/>
+                  <path class="ic-line" d="M24 9v12M24 29v10"/>
+                  <path class="ic-accent" d="M24 29h8M32 29a8 8 0 0 0-8-8"/>
+                }
+              }
+            </svg>
+            <span>{{ 'home.svc.' + s.key + '_s' | translate }}</span>
+          </button>
+        </li>
+      }
+    </ul>
   </section>
 
-  <!-- ─────────── TICKER ─────────── -->
-  <div class="ticker" aria-hidden="true">
-    <div class="ticker-track">
-      @for (copy of [1, 2]; track copy) {
-        <span class="ticker-item">
-          @for (k of tickerKeys; track k) {
-            {{ 'landing.ticker.' + k | translate }}<span class="sep">/</span>
-          }
-        </span>
+  <!-- ─────────── COMMENT ÇA MARCHE ─────────── -->
+  <!-- id `processus`: Le Journal y Entrepreneurs enlazan a `/#processus`. -->
+  <section id="processus" class="wrap sec how">
+    <div class="sec-head">
+      <hgroup>
+        <p class="lp-eyebrow">{{ 'home.how.eyebrow' | translate }}</p>
+        <h2 class="lp-h2">
+          {{ 'home.how.title_a' | translate }}
+          <span class="hl">{{ 'home.how.title_hl' | translate }}</span>
+        </h2>
+      </hgroup>
+      <p class="lp-lead">{{ 'home.how.sub' | translate }}</p>
+    </div>
+
+    <ol class="steps">
+      @for (s of steps; track s) {
+        <li class="step">
+          <span class="step-n" aria-hidden="true">0{{ s }}</span>
+          <h3 class="lp-h3">{{ 'home.how.s' + s + '_t' | translate }}</h3>
+          <p class="body">{{ 'home.how.s' + s + '_d' | translate }}</p>
+        </li>
+      }
+    </ol>
+
+    <div class="cta-row">
+      <button type="button" class="cta cta-md" (click)="openVisit()">
+        <span>{{ 'home.how.cta' | translate }}</span><span aria-hidden="true">→</span>
+      </button>
+      <span class="cta-note">{{ 'home.how.note' | translate }}</span>
+    </div>
+  </section>
+
+  <!-- ─────────── EXEMPLE ─────────── -->
+  <section id="exemple" class="ex-sec dark">
+    <div class="wrap sec ex">
+      <div class="ex-copy">
+        <hgroup>
+          <p class="lp-eyebrow">{{ 'home.example.eyebrow' | translate }}</p>
+          <h2 class="lp-h2">
+            {{ 'home.example.title_a' | translate }}
+            <span class="hl-d">{{ 'home.example.title_hl' | translate }}</span>
+          </h2>
+        </hgroup>
+        <p class="lp-lead">{{ 'home.example.p1' | translate }}</p>
+        <p class="lp-lead">{{ 'home.example.p2' | translate }}</p>
+        <button type="button" class="cta cta-md ex-cta" (click)="openVisit()">
+          <span>{{ 'home.how.cta' | translate }}</span><span aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <figure class="ex-fig">
+        <video #exampleVideo [src]="media.exampleVideo" [poster]="media.examplePoster"
+               controls muted loop playsinline preload="none"
+               [attr.aria-label]="'home.example.video_aria' | translate"></video>
+        <figcaption>{{ 'home.example.caption' | translate }}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ─────────── AVANTAGES + EXEMPLE CONCRET ─────────── -->
+  <section class="wrap sec benefits">
+    <hgroup class="benefits-head">
+      <p class="lp-eyebrow">{{ 'home.benefits.eyebrow' | translate }}</p>
+      <h2 class="lp-h2">
+        {{ 'home.benefits.title_a' | translate }}
+        <span class="hl">{{ 'home.benefits.title_hl' | translate }}</span>
+      </h2>
+    </hgroup>
+
+    <div class="ben-grid">
+      @for (b of benefits; track b) {
+        <div class="ben">
+          <span class="ben-ic" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+          </span>
+          <h3 class="lp-h3">{{ 'home.benefits.b' + b + '_t' | translate }}</h3>
+          <p class="body">{{ 'home.benefits.b' + b + '_d' | translate }}</p>
+        </div>
       }
     </div>
-  </div>
 
-  <!-- ─────────── [01] PROBLÈME ─────────── -->
-  <section id="probleme">
-    <div class="e3-container">
-      <div class="sec-head">
-        <span class="idx" e3Reveal>[ 01 ]</span>
-        <h2 e3Reveal>
-          {{ 'landing.problem.title_a' | translate }}
-          <span class="display-dim">{{ 'landing.problem.title_b' | translate }}</span>
-        </h2>
-        <p class="sub" [e3Reveal]="1">{{ 'landing.problem.sub' | translate }}</p>
+    <div class="exbox">
+      <div class="exbox-head">
+        <span class="lp-badge">{{ 'home.concrete.badge' | translate }}</span>
+        <h3 class="exbox-title">{{ 'home.concrete.title' | translate }}</h3>
       </div>
 
-      <div class="prob-grid">
-        @for (cell of problemCells; track cell.key; let i = $index) {
-          <div class="cell" [e3Reveal]="i">
-            <span class="n">{{ cell.n }}</span>
-            <h3>{{ 'landing.problem.' + cell.key + '_t' | translate }}</h3>
-            <p>{{ 'landing.problem.' + cell.key + '_d' | translate }}</p>
-          </div>
-        }
-      </div>
-    </div>
-  </section>
+      <div class="exgrid">
+        <figure class="exill">
+          <img class="exill-img" [src]="media.partitionIllustration" [alt]="'home.concrete.ill_alt' | translate"
+               width="740" height="492" loading="lazy" />
+          <figcaption>{{ 'home.concrete.ill_caption' | translate }}</figcaption>
+        </figure>
 
-  <!-- ─────────── [02] PROCESSUS ─────────── -->
-  <section id="processus" class="alt-bg">
-    <div class="e3-container">
-      <div class="sec-head">
-        <span class="idx" e3Reveal>[ 02 ]</span>
-        <h2 e3Reveal>
-          {{ 'landing.process.title_a' | translate }}
-          <span class="gold-txt">{{ 'landing.process.title_b' | translate }}</span>
-          {{ 'landing.process.title_c' | translate }}
-        </h2>
-        <p class="sub" [e3Reveal]="1">{{ 'landing.process.sub' | translate }}</p>
-      </div>
-
-      <div class="scan-feature">
-        <div class="reveal-scan" e3Reveal e3ScanSlider
-             [attr.aria-label]="'landing.process.rs_hint' | translate">
-          <img class="raw" [src]="media.planOutremont" [alt]="'landing.process.rs_left' | translate" />
-          <div class="doc-layer">
-            <img [src]="media.planOutremont" [alt]="'landing.process.rs_right' | translate" />
-            @for (pin of planPins; track pin.key) {
-              <span class="pin" [style]="pin.style">
-                {{ 'landing.process.pin_' + pin.key | translate }} · {{ pin.value }} <span class="v">ft²</span>
-              </span>
-            }
-          </div>
-          <span class="rs-label left">{{ 'landing.process.rs_left' | translate }}</span>
-          <span class="rs-label right">{{ 'landing.process.rs_right' | translate }}</span>
-          <div class="rs-handle">
-            <span class="grip"><svg viewBox="0 0 22 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 2 1 7l5 5M16 2l5 5-5 5"/></svg></span>
-          </div>
-          <span class="hint">{{ 'landing.process.rs_hint' | translate }}</span>
-        </div>
-
-        <div [e3Reveal]="1">
-          <span class="step-n">01</span>
-          <h3>{{ 'landing.process.s1_t' | translate }}</h3>
-          <p>{{ 'landing.process.s1_d' | translate }}</p>
-          <div class="feat-meta">
-            <span class="data"><span class="big">{{ 'landing.process.s1_m1_v' | translate }}</span><span>{{ 'landing.process.s1_m1_l' | translate }}</span></span>
-            <span class="data"><span class="big">2–3 h</span><span>{{ 'landing.process.s1_m2_l' | translate }}</span></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="scan-feature rev">
-        <div class="scan-frame" e3Reveal e3Sweep>
-          <span class="scan-tag data"><span class="v">DATA</span> · {{ 'landing.process.s2_tag' | translate }}</span>
-          <img [src]="media.planJolicoeur" [alt]="'landing.process.s2_alt' | translate" />
-          <div class="sweep"></div>
-        </div>
-
-        <div [e3Reveal]="1">
-          <span class="step-n">02</span>
-          <h3>{{ 'landing.process.s2_t' | translate }}</h3>
-          <p>{{ 'landing.process.s2_d' | translate }}</p>
-          <div class="feat-meta">
-            <span class="data"><span class="big">786 ft²</span><span>{{ 'landing.process.s2_m1_l' | translate }}</span></span>
-            <span class="data"><span class="big">{{ 'landing.process.s2_m2_v' | translate }}</span><span>{{ 'landing.process.s2_m2_l' | translate }}</span></span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="dimline"><span class="seg"></span><span class="lbl"><b>02</b> &nbsp;↔&nbsp; 03 · <span>{{ 'landing.dimline.specialties' | translate }}</span></span><span class="seg"></span></div>
-
-  <!-- ─────────── [03] SPÉCIALITÉS ─────────── -->
-  <section id="services">
-    <div class="e3-container">
-      <div class="sec-head">
-        <span class="idx" e3Reveal>[ 03 ]</span>
-        <h2 e3Reveal>
-          {{ 'landing.services.title_a' | translate }}
-          <span class="display-dim">{{ 'landing.services.title_b' | translate }}</span>
-        </h2>
-        <p class="sub" [e3Reveal]="1">{{ 'landing.services.sub' | translate }}</p>
-      </div>
-
-      <div class="svc-grid">
-        @for (s of specialties; track s.key; let i = $index) {
-          <article class="svc" [e3Reveal]="i % 3">
-            <div class="ph"><img [src]="s.img" alt="" /></div>
-            <div class="body">
-              <span class="n">{{ 'landing.services.' + s.key + '_n' | translate }}</span>
-              <h3>{{ 'landing.services.' + s.key + '_t' | translate }}</h3>
-              <p>{{ 'landing.services.' + s.key + '_d' | translate }}</p>
-            </div>
-          </article>
-        }
-      </div>
-    </div>
-  </section>
-
-  <div class="dimline"><span class="seg"></span><span class="lbl"><b>786 ft²</b> &nbsp;·&nbsp; <span>{{ 'landing.dimline.render' | translate }}</span></span><span class="seg"></span></div>
-
-  <!-- ─────────── [04] IMMERSION ─────────── -->
-  <section id="immersion" class="alt-bg">
-    <div class="e3-container immersion">
-      <span class="kicker center" e3Reveal>{{ 'landing.immersion.kicker' | translate }}</span>
-      <h2 [e3Reveal]="1">
-        {{ 'landing.immersion.title_a' | translate }}
-        <span class="gold-txt">{{ 'landing.immersion.title_b' | translate }}</span>
-      </h2>
-
-      <div class="render" [e3Reveal]="2" e3Sweep>
-        <span class="hud-corner hc-tl">{{ 'landing.immersion.hud_project' | translate }}</span>
-        <span class="hud-corner hc-tr">● {{ 'landing.immersion.hud_capture' | translate }}</span>
-        <span class="hud-corner hc-bl">{{ 'landing.immersion.hud_render' | translate }}</span>
-        <span class="hud-corner hc-br">EST3D — {{ year }}</span>
-
-        <img [src]="media.immersionRender" [alt]="'landing.immersion.render_alt' | translate" />
-        <div class="sweep"></div>
-      </div>
-
-      <div class="words" [e3Reveal]="2">
-        @for (w of immersionWords; track w) {
-          <span><b>0{{ w }}</b> &nbsp;<span>{{ 'landing.immersion.w' + w | translate }}</span></span>
-        }
-      </div>
-    </div>
-  </section>
-
-  <!-- ─────────── [05] COMPARAISON ─────────── -->
-  <section>
-    <div class="e3-container">
-      <div class="sec-head">
-        <span class="idx" e3Reveal>[ 05 ]</span>
-        <h2 e3Reveal>
-          {{ 'landing.compare.title_a' | translate }}
-          <span class="display-dim">{{ 'landing.compare.title_b' | translate }}</span>
-        </h2>
-      </div>
-
-      <div class="cmp" [e3Reveal]="1">
-        <div>
-          <span class="lbl">{{ 'landing.compare.without_lbl' | translate }}</span>
-          <h3>{{ 'landing.compare.without_t' | translate }}</h3>
-          <ul>
-            @for (r of compareRows; track r) {
-              <li>
-                <svg class="ic bad" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
-                <span>{{ 'landing.compare.w' + r | translate }}</span>
-              </li>
-            }
-          </ul>
-        </div>
-
-        <div class="us">
-          <span class="lbl">{{ 'landing.compare.with_lbl' | translate }}</span>
-          <h3>{{ 'landing.compare.with_t' | translate }}</h3>
-          <ul>
-            @for (r of compareRows; track r) {
-              <li>
-                <svg class="ic good" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8l3.5 3.5L13 5"/></svg>
-                <span>{{ 'landing.compare.u' + r | translate }}</span>
-              </li>
-            }
-          </ul>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─────────── CITATION ─────────── -->
-  <section class="quote-sec alt-bg">
-    <div class="e3-container">
-      <span class="kicker center" e3Reveal>{{ 'landing.quote.kicker' | translate }}</span>
-      <!-- `c` empieza por la coma: sin espacio antes, para no romper la puntuación. -->
-      <blockquote [e3Reveal]="1">{{ 'landing.quote.a' | translate
-        }} <span class="gold-txt">{{ 'landing.quote.b' | translate }}</span>{{ 'landing.quote.c' | translate }}</blockquote>
-      <p class="who" [e3Reveal]="2">{{ 'landing.quote.who' | translate }}</p>
-    </div>
-  </section>
-
-  <!-- ─────────── CTA ─────────── -->
-  <section class="cta" id="cta">
-    <div class="bg">
-      <video autoplay muted loop playsinline preload="none"
-             [poster]="media.ctaPoster" [src]="media.ctaVideo" aria-hidden="true"></video>
-      <div class="grade"></div>
-    </div>
-
-    <div class="e3-container inner">
-      <span class="kicker center" e3Reveal>{{ 'landing.cta.kicker' | translate }}</span>
-      <h2 [e3Reveal]="1">
-        {{ 'landing.cta.title_a' | translate }}<br />
-        <span class="gold-txt">{{ 'landing.cta.title_b' | translate }}</span>
-      </h2>
-      <p class="lede" [e3Reveal]="2">{{ 'landing.cta.lede' | translate }}</p>
-
-      <div [e3Reveal]="2">
-        <a href="#dossier" class="e3-btn" (click)="goTo('dossier', $event)">
-          {{ 'landing.nav.cta' | translate }}
-          <svg class="ar" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 6h13M10 1l5 5-5 5"/></svg>
-        </a>
-      </div>
-
-      <div class="price-row" [e3Reveal]="3">
-        <span>{{ 'landing.cta.price_a' | translate }}</span> ·
-        <b>{{ 'landing.cta.price_b' | translate }}</b> ·
-        <span>{{ 'landing.cta.price_c' | translate }}</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ─────────── [06] FORMULAIRE ─────────── -->
-  <section id="dossier">
-    <div class="e3-container">
-      <div class="sec-head">
-        <span class="idx" e3Reveal>[ 06 ]</span>
-        <h2 e3Reveal>
-          {{ 'landing.form.title_a' | translate }}
-          <span class="display-dim">{{ 'landing.form.title_b' | translate }}</span>
-        </h2>
-        <p class="sub" [e3Reveal]="1">{{ 'landing.form.sub' | translate }}</p>
-      </div>
-
-      <form class="form-wrap" e3Reveal [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <div class="form-grid">
-          <div class="field">
-            <label for="f-prenom">{{ 'landing.form.firstname' | translate }}</label>
-            <input id="f-prenom" type="text" formControlName="prenom" autocomplete="given-name"
-                   [class.is-invalid]="invalid('prenom')"
-                   [placeholder]="'landing.form.firstname_ph' | translate" />
-          </div>
-
-          <div class="field">
-            <label for="f-nom">{{ 'landing.form.lastname' | translate }}</label>
-            <input id="f-nom" type="text" formControlName="nom" autocomplete="family-name"
-                   [class.is-invalid]="invalid('nom')"
-                   [placeholder]="'landing.form.lastname_ph' | translate" />
-          </div>
-
-          <div class="field">
-            <label for="f-tel">{{ 'landing.form.phone' | translate }}</label>
-            <input id="f-tel" type="tel" formControlName="telephone"
-                   [class.is-invalid]="invalid('telephone')"
-                   [placeholder]="'landing.form.phone_ph' | translate" />
-          </div>
-
-          <div class="field">
-            <label for="f-mail">{{ 'landing.form.email' | translate }}</label>
-            <input id="f-mail" type="email" formControlName="courriel"
-                   [class.is-invalid]="invalid('courriel')"
-                   [placeholder]="'landing.form.email_ph' | translate" />
-          </div>
-
-          <div class="field">
-            <label for="f-type">{{ 'landing.form.type' | translate }}</label>
-            <select id="f-type" formControlName="typePropriete" [class.is-invalid]="invalid('typePropriete')">
-              <option value="">{{ 'landing.form.type_choose' | translate }}</option>
-              @for (t of propertyTypes; track t) {
-                <option [value]="t">{{ 'landing.form.type_' + t | translate }}</option>
-              }
-            </select>
-          </div>
-
-          <fieldset class="field full" formGroupName="adresse">
-            <legend>{{ 'landing.form.address' | translate }}</legend>
-
-            <div class="addr-grid">
-              <div class="addr-unit">
-                <label for="f-adr-unit">
-                  {{ 'landing.form.addr_unit' | translate }}
-                  <span class="opt">({{ 'landing.form.optional' | translate }})</span>
-                </label>
-                <input id="f-adr-unit" type="text" formControlName="numero_unidad"
-                       [placeholder]="'landing.form.addr_unit_ph' | translate" />
-              </div>
-
-              <div class="addr-street">
-                <label for="f-adr-rue">{{ 'landing.form.addr_street' | translate }}</label>
-                <input id="f-adr-rue" type="text" formControlName="calle"
-                       autocomplete="street-address"
-                       [class.is-invalid]="invalidAddr('calle')"
-                       [placeholder]="'landing.form.addr_street_ph' | translate" />
-                @if (invalidAddr('calle')) {
-                  <p class="addr-error" role="alert">{{ 'landing.form.required' | translate }}</p>
-                }
-              </div>
-
-              <div class="addr-city">
-                <label for="f-adr-ville">{{ 'landing.form.addr_city' | translate }}</label>
-                <input id="f-adr-ville" type="text" formControlName="ciudad"
-                       autocomplete="address-level2"
-                       [class.is-invalid]="invalidAddr('ciudad')"
-                       [placeholder]="'landing.form.addr_city_ph' | translate" />
-                @if (invalidAddr('ciudad')) {
-                  <p class="addr-error" role="alert">{{ 'landing.form.required' | translate }}</p>
-                }
-              </div>
-
-              <div class="addr-prov">
-                <label for="f-adr-prov">{{ 'landing.form.addr_prov' | translate }}</label>
-                <select id="f-adr-prov" formControlName="provincia_ca" autocomplete="address-level1"
-                        [class.is-invalid]="invalidAddr('provincia_ca')">
-                  <option value="">{{ 'landing.form.addr_prov_choose' | translate }}</option>
-                  @for (p of provincesCanada; track p.code) {
-                    <option [value]="p.code">{{ p.code }} — {{ p.nombre }}</option>
+        <div class="mtable">
+          <p class="mtable-t">{{ 'home.concrete.table' | translate }}</p>
+          <dl>
+            @for (m of measures; track m.key) {
+              <div class="mrow">
+                <dt class="mrow-l">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="m.d"/></svg>
+                  <span class="mrow-name">{{ 'home.concrete.' + m.key | translate }}</span>
+                  @if (m.note) {
+                    <span class="mrow-note">{{ 'home.concrete.' + m.key + '_note' | translate }}</span>
                   }
-                </select>
-                @if (invalidAddr('provincia_ca')) {
-                  <p class="addr-error" role="alert">{{ 'landing.form.required' | translate }}</p>
-                }
+                </dt>
+                <dd class="mrow-v">{{ 'home.concrete.' + m.key + '_v' | translate }}</dd>
               </div>
-
-              <div class="addr-postal">
-                <label for="f-adr-cp">{{ 'landing.form.addr_postal' | translate }}</label>
-                <input id="f-adr-cp" type="text" class="up" formControlName="codigo_postal"
-                       autocomplete="postal-code" maxlength="7"
-                       [class.is-invalid]="invalidAddr('codigo_postal')"
-                       [placeholder]="'landing.form.addr_postal_ph' | translate" />
-                @if (invalidAddr('codigo_postal')) {
-                  <p class="addr-error" role="alert">
-                    @if (form.controls.adresse.controls.codigo_postal.hasError('required')) {
-                      {{ 'landing.form.required' | translate }}
-                    } @else {
-                      {{ 'landing.form.addr_postal_invalid' | translate }}
-                    }
-                  </p>
-                }
-              </div>
-            </div>
-          </fieldset>
-
-          <fieldset class="field full">
-            <legend>{{ 'landing.form.service_type' | translate }}</legend>
-            @if (loadingServices()) {
-              <p class="checks-note">{{ 'landing.form.services_loading' | translate }}</p>
-            } @else {
-              <div class="checks" role="radiogroup"
-                   [class.checks--err]="invalid('servicioId')"
-                   [attr.aria-label]="'landing.form.service_type' | translate">
-                @for (s of services(); track s.id) {
-                  <label class="check" [class.check--on]="form.controls.servicioId.value === s.id">
-                    <input type="radio" formControlName="servicioId" [value]="s.id" />
-                    <span>{{ s.nombre }}</span>
-                  </label>
-                }
-              </div>
-              @if (invalid('servicioId')) {
-                <p class="checks-error" role="alert">{{ 'landing.form.required' | translate }}</p>
-              }
             }
-          </fieldset>
-
-          <div class="field full">
-            <label for="f-desc">{{ 'landing.form.desc' | translate }}</label>
-            <textarea id="f-desc" formControlName="description"
-                      [placeholder]="'landing.form.desc_ph' | translate"></textarea>
-          </div>
+          </dl>
         </div>
 
-        <div class="form-foot">
-          <p class="form-note">{{ 'landing.form.note' | translate }}</p>
-
-          @if (sent()) {
-            <p class="form-success" role="status">✓ {{ 'landing.form.success' | translate }}</p>
-          } @else {
-            <button type="submit" class="e3-btn" [disabled]="sending()">
-              {{ (sending() ? 'landing.form.sending' : 'landing.nav.cta') | translate }}
-              <svg class="ar" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M1 6h13M10 1l5 5-5 5"/></svg>
-            </button>
-          }
+        <div class="exdia">
+          <svg class="exdia-svg" viewBox="0 0 420 280" role="img" [attr.aria-label]="'home.concrete.diagram_aria' | translate">
+            <defs>
+              <pattern id="lp-hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line class="dia-hatch" x1="0" y1="0" x2="0" y2="10"/>
+              </pattern>
+            </defs>
+            <rect class="dia-wall" x="40" y="24" width="300" height="180"/>
+            <line class="dia-dim" x1="40" y1="238" x2="340" y2="238"/>
+            <line class="dia-dim" x1="40" y1="228" x2="40" y2="248"/>
+            <line class="dia-dim" x1="340" y1="228" x2="340" y2="248"/>
+            <line class="dia-dim" x1="34" y1="244" x2="46" y2="232"/>
+            <line class="dia-dim" x1="334" y1="244" x2="346" y2="232"/>
+            <rect class="dia-mask" x="150" y="226" width="80" height="24"/>
+            <text class="dia-txt" x="190" y="243" text-anchor="middle">{{ 'home.concrete.length_v' | translate }}</text>
+            <line class="dia-dim" x1="374" y1="24" x2="374" y2="204"/>
+            <line class="dia-dim" x1="364" y1="24" x2="384" y2="24"/>
+            <line class="dia-dim" x1="364" y1="204" x2="384" y2="204"/>
+            <line class="dia-dim" x1="368" y1="30" x2="380" y2="18"/>
+            <line class="dia-dim" x1="368" y1="210" x2="380" y2="198"/>
+            <rect class="dia-mask" x="362" y="80" width="24" height="68"/>
+            <text class="dia-txt" x="374" y="114" text-anchor="middle" transform="rotate(-90 374 114)" dominant-baseline="middle">{{ 'home.concrete.height_v' | translate }}</text>
+            <rect class="dia-label" x="118" y="88" width="144" height="52"/>
+            <text class="dia-txt dia-txt-big" x="190" y="123" text-anchor="middle">{{ 'home.concrete.area_v' | translate }}</text>
+          </svg>
+          <p class="exnote"><strong>{{ 'home.concrete.note_b' | translate }}</strong> {{ 'home.concrete.note' | translate }}</p>
         </div>
-        <app-campos-faltantes class="mt-3" [formulario]="form" [intento]="intentos()" />
+      </div>
 
-        @if (sendError()) {
-          <p class="form-error" role="alert">{{ sendError() | translate }}</p>
-        }
-      </form>
+      <div class="exbox-foot">
+        <div class="exbox-foot-txt">
+          <p class="exbox-foot-t">{{ 'home.concrete.cta_t' | translate }}</p>
+          <p class="body">{{ 'home.concrete.cta_d' | translate }}</p>
+        </div>
+        <button type="button" class="cta cta-md" (click)="openVisit()">
+          <span>{{ 'home.how.cta' | translate }}</span><span aria-hidden="true">→</span>
+        </button>
+      </div>
     </div>
+  </section>
+
+  <!-- ─────────── SERVICES ─────────── -->
+  <section id="services" class="wrap sec svc-sec">
+    <div class="svc-intro">
+      <hgroup>
+        <p class="lp-eyebrow">{{ 'home.services.eyebrow' | translate }}</p>
+        <h2 class="lp-h2">
+          {{ 'home.services.title_a' | translate }}
+          <span class="hl">{{ 'home.services.title_hl' | translate }}</span>
+          {{ 'home.services.title_b' | translate }}
+        </h2>
+      </hgroup>
+      <p class="lp-lead">{{ 'home.services.sub' | translate }}</p>
+      <p class="unsure">
+        <span>{{ 'home.services.unsure' | translate }}</span>
+        <span class="unsure-row">
+          <span class="unsure-call">{{ 'home.services.call' | translate }}</span>
+          <a class="tel-ink tap" [href]="phone.href">{{ phone.label }}</a>
+        </span>
+      </p>
+    </div>
+
+    <ul class="svc-list">
+      @for (s of landingServices; track s.key) {
+        <li>
+          <button type="button" class="svc" (click)="openVisit(s.codigo)">
+            <span class="svc-txt">
+              <span class="svc-t">{{ 'home.svc.' + s.key + '_t' | translate }}</span>
+              <span class="svc-d">{{ 'home.svc.' + s.key + '_d' | translate }}</span>
+            </span>
+            <span class="svc-choose">
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M9 3v12M3 9h12"/></svg>
+              {{ 'home.svc.choose' | translate }}
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- ─────────── POUR LES ENTREPRENEURS ─────────── -->
+  <section id="entrepreneurs" class="pros-sec dark">
+    <div class="wrap sec pros">
+      <div class="pros-copy">
+        <hgroup>
+          <p class="lp-eyebrow">{{ 'home.pros.eyebrow' | translate }}</p>
+          <h2 class="lp-h2">
+            {{ 'home.pros.title_a' | translate }}
+            <span class="hl-d">{{ 'home.pros.title_hl' | translate }}</span>
+          </h2>
+        </hgroup>
+        <p class="lp-lead">{{ 'home.pros.p1' | translate }}</p>
+        <p class="lp-lead">{{ 'home.pros.p2' | translate }}</p>
+        <ul class="pros-feats">
+          @for (f of proFeatures; track f) {
+            <li>
+              <span class="feat-ic" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 4.8"/></svg>
+              </span>
+              <span class="feat-t">{{ 'home.pros.f' + f | translate }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="pros-cta">
+        <!-- La candidatura real vive en /entrepreneurs (formulario #form). -->
+        <a routerLink="/entrepreneurs" fragment="form" class="cta cta-md">{{ 'home.pros.cta' | translate }}</a>
+        <a href="#exemple" class="ul-link tap" (click)="goTo('exemple', $event)">{{ 'home.pros.example' | translate }}</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────── FAQ ─────────── -->
+  <section class="wrap sec faq">
+    <hgroup class="faq-head">
+      <p class="lp-eyebrow">{{ 'home.faq.eyebrow' | translate }}</p>
+      <h2 class="lp-h2">
+        {{ 'home.faq.title_a' | translate }}
+        <span class="hl">{{ 'home.faq.title_hl' | translate }}</span>
+      </h2>
+    </hgroup>
+
+    <div class="faq-list">
+      @for (q of faq; track q) {
+        <details>
+          <summary>{{ 'home.faq.q' + q | translate }}</summary>
+          <p>{{ 'home.faq.a' + q | translate }}</p>
+        </details>
+      }
+      <div class="faq-more">
+        <p class="faq-more-t">
+          <span>{{ 'home.faq.more' | translate }}</span>
+          <span class="faq-more-call">{{ 'home.faq.call' | translate }}</span>
+          <a class="tel-ink tap" [href]="phone.href">{{ phone.label }}</a>
+        </p>
+        <button type="button" class="cta cta-md" (click)="openVisit()">
+          <span>{{ 'home.how.cta' | translate }}</span><span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────── APPEL FINAL ─────────── -->
+  <section class="final">
+    <h2 class="final-h">{{ 'home.final.title' | translate }}</h2>
+    <p class="final-sub">{{ 'home.hero.price_l' | translate }} · {{ 'home.price' | translate }}</p>
+    <button type="button" class="cta-dark" (click)="openVisit()">
+      <span>{{ 'home.how.cta' | translate }}</span><span aria-hidden="true">→</span>
+    </button>
+    <p class="final-call">
+      <span>{{ 'home.final.or' | translate }}</span>
+      <a class="tel-ink tap" [href]="phone.href">{{ phone.label }}</a>
+    </p>
+  </section>
+
+  <!-- ─────────── MENTIONS LÉGALES ─────────── -->
+  <section id="mentions-legales" class="legal">
+    <h2 class="lp-h2">{{ 'home.legal.title' | translate }}</h2>
+
+    <dl class="facts">
+      <div class="fact">
+        <dt>{{ 'home.legal.operator' | translate }}</dt>
+        <dd>Hygienaction inc.</dd>
+      </div>
+      <div class="fact">
+        <dt>{{ 'home.legal.rbq' | translate }}</dt>
+        <dd>5646-6089-01</dd>
+      </div>
+      <div class="fact">
+        <dt>{{ 'home.legal.phone' | translate }}</dt>
+        <dd><a class="tel-plain" [href]="phone.href">{{ phone.label }}</a></dd>
+      </div>
+      <div class="fact">
+        <dt>{{ 'home.legal.address' | translate }}</dt>
+        <dd>{{ 'home.legal.address_v' | translate }}</dd>
+      </div>
+    </dl>
+
+    @for (block of legalBlocks; track block.key) {
+      <section class="legal-block">
+        <h3>{{ 'home.legal.' + block.key + '_t' | translate }}</h3>
+        @for (p of block.paragraphs; track p) {
+          <p>
+            {{ 'home.legal.' + block.key + '_p' + p | translate }}
+            @if (block.phoneAfter === p) {
+              <a class="tel-plain" [href]="phone.href">{{ phone.label }}</a>.
+            }
+          </p>
+        }
+      </section>
+    }
   </section>
 
 </main>
 
-<!-- ─────────── FOOTER ─────────── -->
-<footer class="ftr">
-  <div class="e3-container">
-    <div class="ftr-top">
-      <div>
-        <a routerLink="/" class="brand"><span class="reticle"><i></i></span><span class="e3">Estimation<b>3D</b></span></a>
-        <p>{{ 'landing.footer.tagline' | translate }}</p>
-      </div>
-
-      <div>
-        <h5>{{ 'landing.footer.platform' | translate }}</h5>
-        <ul>
-          <li><a href="#processus" (click)="goTo('processus', $event)">{{ 'landing.nav.process' | translate }}</a></li>
-          <li><a href="#services" (click)="goTo('services', $event)">{{ 'landing.nav.specialties' | translate }}</a></li>
-          <li><a href="#dossier" (click)="goTo('dossier', $event)">{{ 'landing.nav.cta' | translate }}</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h5>{{ 'landing.footer.explore' | translate }}</h5>
-        <ul>
-          <li><a routerLink="/journal">{{ 'landing.nav.journal' | translate }}</a></li>
-          <li><a routerLink="/entrepreneurs">{{ 'landing.nav.contractors' | translate }}</a></li>
-          <li><a routerLink="/entrepreneurs" fragment="form">{{ 'landing.footer.apply' | translate }}</a></li>
-          <li><a routerLink="/login">{{ 'landing.nav.login' | translate }}</a></li>
-        </ul>
-      </div>
-
-      <div>
-        <h5>{{ 'landing.footer.contact' | translate }}</h5>
-        <ul>
-          <li><span>{{ 'landing.footer.city' | translate }}</span></li>
-          <li><a href="tel:+15145108819">514 510-8819</a></li>
-          <li><a href="mailto:info@estimation3d.com">info&#64;estimation3d.com</a></li>
-          <li><span>{{ 'landing.footer.pilot' | translate }}</span></li>
-        </ul>
-      </div>
+<!-- ─────────── PIED DE PAGE ─────────── -->
+<footer class="ftr dark">
+  <div class="wrap ftr-in">
+    <div class="ftr-brand">
+      <img class="ftr-logo" [src]="media.logo" alt="Estimation3D" width="640" height="175" loading="lazy" />
+      <p class="ftr-meta">
+        <span>{{ 'home.footer.service' | translate }}</span>
+        <span>{{ 'home.footer.rbq' | translate }}</span>
+      </p>
     </div>
 
-    <div class="ftr-bot">
-      <span>© {{ year }} HYGIENACTION · MONTRÉAL</span>
-      <span>EST3D — {{ 'landing.footer.sign' | translate }}</span>
-    </div>
+    <nav class="ftr-nav" [attr.aria-label]="'home.footer.nav_aria' | translate">
+      <a class="ftr-tel tap" [href]="phone.href">{{ phone.label }}</a>
+      <a class="tap" [href]="'mailto:' + email">{{ email }}</a>
+      <a class="tap" routerLink="/journal">{{ 'landing.nav.journal' | translate }}</a>
+      <a class="tap" routerLink="/entrepreneurs">{{ 'landing.nav.contractors' | translate }}</a>
+      <a class="tap" routerLink="/login">{{ 'landing.nav.login' | translate }}</a>
+      <a class="tap" href="#mentions-legales" (click)="goTo('mentions-legales', $event)">{{ 'home.legal.title' | translate }}</a>
+      @for (l of langs; track l) {
+        @if (l !== lang.current()) {
+          <button type="button" class="ftr-lang tap" [attr.lang]="l" (click)="setLang(l)">{{ langNames[l] }}</button>
+        }
+      }
+    </nav>
   </div>
 </footer>
 
-<!-- ─────────── RÈGLE DE MESURE ─────────── -->
-<div class="measure-rail" aria-hidden="true">
-  <span class="ticks"></span><span class="ticks maj"></span>
-  <span class="reticle"></span>
-  <span class="readout" #railReadout>Y 0000 · SECT 01</span>
-  <span class="cap">EST3D · SCAN VIEW</span>
+<!-- ─────────── BARRE MOBILE ─────────── -->
+<div class="mcta">
+  <a class="mcta-call" [href]="phone.href" [attr.aria-label]="'landing.nav.phone_aria' | translate">{{ 'home.mobile.call' | translate }}</a>
+  <button type="button" class="cta mcta-cta" (click)="openVisit()">{{ 'home.nav.cta' | translate }}</button>
 </div>
 
-<!-- ─────────── CONTRÔLES : LANGUE + THÈME ─────────── -->
-<div class="lang-toggle" role="group" [attr.aria-label]="'landing.controls.language' | translate">
-  @for (l of langs; track l) {
-    <!-- El CSS ya aplica text-transform:uppercase. -->
-    <button type="button" (click)="setLang(l)" [attr.aria-pressed]="lang.current() === l">{{ l }}</button>
-  }
-</div>
+<!-- ─────────── FORMULAIRE (dialogue) ─────────── -->
+<dialog #visitDialog class="vd" aria-labelledby="vd-title"
+        (close)="onDialogClosed()" (mousedown)="onDialogPress($event)" (click)="onDialogClick($event)">
+  <div class="vd-card">
+    <div class="vd-head">
+      <div class="vd-head-txt">
+        <h2 id="vd-title" class="vd-title">
+          {{ (sent() ? 'home.form.sent_title' : 'home.form.title') | translate }}
+        </h2>
+        @if (!sent()) {
+          <p class="vd-sub">{{ 'home.form.sub' | translate }} · <strong>{{ 'home.price' | translate }}</strong></p>
+        }
+      </div>
+      <button type="button" class="vd-close" (click)="closeVisit()" [attr.aria-label]="'home.form.close' | translate">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
 
-<div class="theme-toggle" role="group" [attr.aria-label]="'landing.controls.theme' | translate">
-  <button type="button" (click)="setTheme('dark')" [attr.aria-pressed]="theme() === 'dark'">
-    <span class="d"></span><span>{{ 'landing.controls.dark' | translate }}</span>
-  </button>
-  <button type="button" (click)="setTheme('light')" [attr.aria-pressed]="theme() === 'light'">
-    <span class="d"></span><span>{{ 'landing.controls.light' | translate }}</span>
-  </button>
-</div>
+    @if (sent()) {
+      <div class="vd-sent" role="status">
+        <p>{{ 'home.form.sent_text' | translate }}</p>
+        <button type="button" class="btn-outline" (click)="closeVisit()">{{ 'home.form.close' | translate }}</button>
+      </div>
+    } @else {
+      <form class="vd-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+        <div class="field">
+          <label for="f-service">{{ 'home.form.service' | translate }}</label>
+          <select id="f-service" class="input" formControlName="servicioId"
+                  [class.lp-invalid]="invalid('servicioId')">
+            @if (loadingServices()) {
+              <option [ngValue]="null" disabled>{{ 'landing.form.services_loading' | translate }}</option>
+            } @else {
+              <option [ngValue]="null" disabled>{{ 'home.form.service_choose' | translate }}</option>
+              @for (s of services(); track s.id) {
+                <option [ngValue]="s.id">{{ s.nombre }}</option>
+              }
+            }
+          </select>
+          @if (invalid('servicioId')) {
+            <p class="field-err" role="alert">{{ 'landing.form.required' | translate }}</p>
+          }
+        </div>
+
+        <fieldset class="field-set" formGroupName="adresse">
+          <legend>{{ 'landing.form.address' | translate }}</legend>
+
+          <div class="field">
+            <label for="f-adr-rue">{{ 'landing.form.addr_street' | translate }}</label>
+            <input id="f-adr-rue" class="input" type="text" formControlName="calle" autocomplete="street-address"
+                   [class.lp-invalid]="invalidAddr('calle')"
+                   [placeholder]="'landing.form.addr_street_ph' | translate" />
+            @if (invalidAddr('calle')) {
+              <p class="field-err" role="alert">{{ 'landing.form.required' | translate }}</p>
+            }
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="f-adr-unit">
+                {{ 'landing.form.addr_unit' | translate }}
+                <span class="opt">({{ 'landing.form.optional' | translate }})</span>
+              </label>
+              <input id="f-adr-unit" class="input" type="text" formControlName="numero_unidad"
+                     [placeholder]="'landing.form.addr_unit_ph' | translate" />
+            </div>
+            <div class="field">
+              <label for="f-adr-ville">{{ 'landing.form.addr_city' | translate }}</label>
+              <input id="f-adr-ville" class="input" type="text" formControlName="ciudad" autocomplete="address-level2"
+                     [class.lp-invalid]="invalidAddr('ciudad')"
+                     [placeholder]="'landing.form.addr_city_ph' | translate" />
+              @if (invalidAddr('ciudad')) {
+                <p class="field-err" role="alert">{{ 'landing.form.required' | translate }}</p>
+              }
+            </div>
+          </div>
+
+          <div class="grid2">
+            <div class="field">
+              <label for="f-adr-prov">{{ 'landing.form.addr_prov' | translate }}</label>
+              <select id="f-adr-prov" class="input" formControlName="provincia_ca" autocomplete="address-level1"
+                      [class.lp-invalid]="invalidAddr('provincia_ca')">
+                <option value="">{{ 'landing.form.addr_prov_choose' | translate }}</option>
+                @for (p of provincesCanada; track p.code) {
+                  <option [value]="p.code">{{ p.code }} — {{ p.nombre }}</option>
+                }
+              </select>
+              @if (invalidAddr('provincia_ca')) {
+                <p class="field-err" role="alert">{{ 'landing.form.required' | translate }}</p>
+              }
+            </div>
+            <div class="field">
+              <label for="f-adr-cp">{{ 'landing.form.addr_postal' | translate }}</label>
+              <input id="f-adr-cp" class="input up" type="text" formControlName="codigo_postal"
+                     autocomplete="postal-code" maxlength="7"
+                     [class.lp-invalid]="invalidAddr('codigo_postal')"
+                     [placeholder]="'landing.form.addr_postal_ph' | translate" />
+              @if (invalidAddr('codigo_postal')) {
+                <p class="field-err" role="alert">
+                  @if (form.controls.adresse.controls.codigo_postal.hasError('required')) {
+                    {{ 'landing.form.required' | translate }}
+                  } @else {
+                    {{ 'landing.form.addr_postal_invalid' | translate }}
+                  }
+                </p>
+              }
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="grid2">
+          <div class="field">
+            <label for="f-prenom">{{ 'landing.form.firstname' | translate }}</label>
+            <input id="f-prenom" class="input" type="text" formControlName="prenom" autocomplete="given-name"
+                   [class.lp-invalid]="invalid('prenom')" />
+          </div>
+          <div class="field">
+            <label for="f-nom">{{ 'landing.form.lastname' | translate }}</label>
+            <input id="f-nom" class="input" type="text" formControlName="nom" autocomplete="family-name"
+                   [class.lp-invalid]="invalid('nom')" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="f-tel">{{ 'home.form.cell' | translate }}</label>
+          <input id="f-tel" class="input" type="tel" formControlName="telephone" autocomplete="tel"
+                 [class.lp-invalid]="invalid('telephone')"
+                 [placeholder]="'landing.form.phone_ph' | translate" />
+        </div>
+
+        <div class="field">
+          <label for="f-mail">{{ 'landing.form.email' | translate }}</label>
+          <input id="f-mail" class="input" type="email" formControlName="courriel" autocomplete="email"
+                 [class.lp-invalid]="invalid('courriel')"
+                 [placeholder]="'landing.form.email_ph' | translate" />
+        </div>
+
+        <div class="field">
+          <label for="f-type">{{ 'landing.form.type' | translate }}</label>
+          <select id="f-type" class="input" formControlName="typePropriete" [class.lp-invalid]="invalid('typePropriete')">
+            <option value="" disabled>{{ 'landing.form.type_choose' | translate }}</option>
+            @for (t of propertyTypes; track t) {
+              <option [value]="t">{{ 'landing.form.type_' + t | translate }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-desc">{{ 'landing.form.desc' | translate }}</label>
+          <textarea id="f-desc" class="input" rows="3" formControlName="description"
+                    [placeholder]="'landing.form.desc_ph' | translate"></textarea>
+        </div>
+
+        <button type="submit" class="vd-submit" [disabled]="sending()" [attr.aria-busy]="sending()">
+          {{ (sending() ? 'landing.form.sending' : 'home.form.submit') | translate }}
+        </button>
+
+        <app-campos-faltantes [formulario]="form" [intento]="intentos()" />
+
+        @if (sendError()) {
+          <p class="vd-error" role="alert">{{ sendError() | translate }}</p>
+        }
+      </form>
+    }
+  </div>
+</dialog>

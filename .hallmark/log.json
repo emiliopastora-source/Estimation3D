@@ -1,5 +1,32 @@
 [
   {
+    "date": "2026-12-10",
+    "scope": "public-site",
+    "macrostructure": "Bandas del sistema Accueil en clave de revista (portadilla oscura con título y entradilla · filtro + fichas en papel · ficha destacada oscura · llamada dorada)",
+    "theme": "studied-DNA (source: diseño del usuario «Estimation3D - Accueil (2autonome)») · paper #F4EFE6 · ink #2B2219 · gold #EDB21C · Bricolage Grotesque + Source Serif 4",
+    "theme_axes": "light / grotesk-sans display / warm-gold",
+    "enrichment": "plano 3D real (plan-3d-outremont.webp, sin el nombre ni la calle del cliente) con máscara y mix-blend lighten",
+    "brief": "/journal rediseñado sobre accueil-base.css; filtro, fichas, destacado, rutas e i18n conservados. En la base: hover dorado sobre dorado de <a class=\"cta\"> en bandas oscuras y botón de la barra móvil partido a 320 px. Las tres páginas públicas empiezan arriba al llegar sin fragmento."
+  },
+  {
+    "date": "2026-12-10",
+    "scope": "public-site",
+    "macrostructure": "Bandas alternas del sistema Accueil (hero oscuro · papel · ventajas oscuro · caja exigencias · dominios · FAQ 2 col · candidatura oscuro · llamada dorada)",
+    "theme": "studied-DNA (source: diseño del usuario «Estimation3D - Accueil (2autonome)») · paper #F4EFE6 · ink #2B2219 · gold #EDB21C · Bricolage Grotesque + Source Serif 4",
+    "theme_axes": "light / grotesk-sans display / warm-gold",
+    "enrichment": "plano 3D real (plan-3d-jolicoeur.webp) con máscara y mix-blend lighten",
+    "brief": "/entrepreneurs rediseñado con el mismo diseño que la landing; base común extraída a public-site/styles/accueil-base.css (landing verificada sin cambios: 0 diferencias de estilo calculado en 6 anchos). Formulario de candidatura y lógica intactos; FAQ pasa a <details>."
+  },
+  {
+    "date": "2026-12-10",
+    "scope": "public-site",
+    "macrostructure": "port literal del diseño entregado (landing «Accueil»)",
+    "theme": "studied-DNA (source: diseño del usuario «Estimation3D - Accueil (2autonome)») · paper #F4EFE6 · ink #2B2219 · gold #EDB21C · Bricolage Grotesque + Source Serif 4",
+    "theme_axes": "light / grotesk-sans display / warm-gold",
+    "enrichment": "foto técnico + vídeo de escaneo 3D (assets del diseño)",
+    "brief": "Landing (/) sustituida por el diseño del usuario conservando formulario crear-dossier-landing, servicios de BD, i18n fr/en/es y enlaces."
+  },
+  {
     "date": "2026-10-15",
     "scope": "app",
     "macrostructure": "sin cambios (shared/construction-monitoring/obra-card · client/construction-monitoring/list y estimator monitoring)",

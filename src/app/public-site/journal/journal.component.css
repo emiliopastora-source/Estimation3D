@@ -1,51 +1,246 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   Le Journal — rejilla de artículos, filtro por categoría y ficha destacada.
-   Portado del bloque JOURNAL de assets/site.css (líneas 489-517).
-   El armazón (tokens, cabecera, pie, conmutadores) llega desde site-chrome.css.
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Hallmark · redesign: Le Journal sobre el sistema de la landing («Estimation3D - Accueil») · tone: editorial-warm · anchor hue: amber
+ * pre-emit critique: P4 H4 E4 S4 R5 V3
+ *
+ * Sólo las piezas propias de esta página. Tokens --lp-*, tipografías,
+ * cabecera, pie, botones, llamada final y barra móvil llegan de
+ * ../styles/accueil-base.css, que se carga antes que este archivo.
+ * Ritmo de bandas: cabecera de revista en tinta · filtro y fichas en papel ·
+ * ficha destacada en tinta 2 · llamada final dorada · pie oscuro.
+ */
 
-/* Las secciones encadenadas del original llevaban `style="padding-top:0"`
-   inline; aquí son clases para no dejar estilos sueltos en la plantilla. */
-.pt-0{ padding-top:0; }
-.pt-30{ padding-top:30px; }
+/* El `cta-dark` de la landing es un <button>; aquí es un enlace. */
+a.cta-dark { text-decoration: none; }
+a.cta-dark:hover { color: var(--lp-paper); }
 
-/* ─────────── FILTRO POR CATEGORÍA ─────────── */
-.cat-row{ display:flex; flex-wrap:wrap; gap:10px; padding:8px 0 0; }
-.chip{
-  font-family:var(--mono); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase;
-  color:var(--white-dim); padding:10px 18px; border:1px solid var(--line); border-radius:100px;
-  transition:color .25s, border-color .25s, background .25s;
+/* ── Cabecera del journal ─────────────────────────────────────────────────── */
+.j-hero-sec { background: var(--lp-ink); color: var(--lp-paper); }
+.j-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  padding-top: 40px;
+  padding-bottom: 88px;
 }
-.chip:hover{ border-color:var(--gold); color:var(--gold-text); }
-.chip.active{ background:var(--gold); color:var(--on-gold); border-color:var(--gold); }
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--lp-font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--lp-on-dark-muted);
+}
+.crumbs a { color: var(--lp-paper); text-underline-offset: 3px; }
+/* Título a la izquierda y entradilla abajo a la derecha, como una portadilla;
+   en pantallas estrechas el `flex-wrap` las apila. */
+.j-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 28px 64px;
+}
+.j-hero-h1 {
+  flex: 1 1 560px;
+  min-width: 0;
+  font-family: var(--lp-font-display);
+  font-size: clamp(48px, 7vw, 96px);
+  line-height: 0.96;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  color: var(--lp-paper);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.j-hero-lede { flex: 0 1 400px; min-width: 0; padding-bottom: 8px; }
 
-/* ─────────── REJILLA ───────────
-   El `gap:1px` sobre un fondo de línea dibuja los filetes entre fichas: cada
-   ficha repinta `--void` encima, así que la retícula queda de un solo píxel. */
-.jgrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:var(--line-2); border:1px solid var(--line-2); }
-@media(max-width:980px){ .jgrid{ grid-template-columns:repeat(2,1fr); } }
-@media(max-width:620px){ .jgrid{ grid-template-columns:1fr; } }
+/* ── Filtro por categoría ─────────────────────────────────────────────────── */
+.j-list { padding-top: 64px; }
+.cat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 40px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--lp-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lp-ink);
+  font-family: var(--lp-font-display);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.15s var(--lp-ease), color 0.15s var(--lp-ease);
+}
+.chip:hover { background: var(--lp-line); }
+.chip:active { background: var(--lp-sand-2); }
+.chip[aria-pressed='true'] { background: var(--lp-ink); color: var(--lp-paper); }
+.chip[aria-pressed='true']:hover { background: var(--lp-ink-3); }
 
-.jcard{ background:var(--void); padding:34px 30px 28px; display:flex; flex-direction:column; min-height:300px; position:relative; overflow:hidden; transition:background .35s; }
-.jcard::after{ content:""; position:absolute; left:0; top:0; height:2px; width:0; background:linear-gradient(90deg,var(--gold-bright),transparent); transition:width .5s var(--ease); }
-.jcard:hover{ background:var(--void-2); }
-.jcard:hover::after{ width:100%; }
-.jcard .jc-cat{ font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; text-transform:uppercase; color:var(--gold-text); }
-.jcard h3{ font-size:1.34rem; line-height:1.12; margin:16px 0 12px; }
-/* `margin-bottom:auto` empuja la meta al fondo aunque el resumen sea corto:
+/* ── Fichas ───────────────────────────────────────────────────────────────── */
+.jgrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.jgrid > li { display: flex; min-width: 0; }
+.jcard {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 280px;
+  padding: 28px 28px 24px;
+  background: var(--lp-card);
+  border-radius: 10px;
+}
+.jc-cat {
+  font-family: var(--lp-font-display);
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lp-brown);
+}
+.jc-h {
+  min-width: 0;
+  font-family: var(--lp-font-display);
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--lp-ink);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* `margin-bottom: auto` empuja la fecha al fondo aunque el resumen sea corto:
    así todas las fichas de una fila alinean su filete inferior. */
-.jcard .jc-sum{ font-size:.92rem; color:var(--white-dim); margin:0 0 auto; }
-.jcard .jc-meta{ margin-top:24px; padding-top:16px; border-top:1px solid var(--line-2); font-family:var(--mono); font-size:.68rem; letter-spacing:.06em; color:var(--white-faint); display:flex; justify-content:space-between; align-items:center; }
-.jcard .jc-meta .arrow{ color:var(--gold-text); transition:transform .3s; }
-.jcard:hover .jc-meta .arrow{ transform:translateX(4px); }
+.jc-sum { margin-bottom: auto; font-size: 17px; line-height: 1.55; color: var(--lp-muted); text-wrap: pretty; }
+.jc-meta {
+  margin-top: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--lp-line);
+  font-family: var(--lp-font-display);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--lp-muted);
+}
 
-/* ─────────── EN VEDETTE ─────────── */
-.featured-wrap{ display:grid; grid-template-columns:1.05fr .95fr; gap:0; border:1px solid var(--line); }
-@media(max-width:860px){ .featured-wrap{ grid-template-columns:1fr; } }
-.featured-img{ position:relative; min-height:360px; overflow:hidden; background:var(--void-2); }
-.featured-img img{ width:100%; height:100%; object-fit:cover; filter:var(--img-filter); }
-.featured-img .ftag{ position:absolute; top:16px; left:16px; z-index:2; }
-.featured-body{ padding:48px 44px; display:flex; flex-direction:column; justify-content:center; background:var(--void); }
-.featured-body h3{ font-size:clamp(1.6rem,2.6vw,2.4rem); line-height:1.05; margin:18px 0 16px; }
-.featured-body .read{ font-family:var(--mono); font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; color:var(--gold-text); margin-top:24px; display:inline-flex; gap:10px; align-items:center; }
-@media(max-width:620px){ .featured-body{ padding:36px 26px; } }
+/* ── En vedette ───────────────────────────────────────────────────────────── */
+.feat-sec { background: var(--lp-ink-2); color: var(--lp-paper); }
+.feat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px 64px;
+}
+.feat-fig { position: relative; flex: 1.2 1 480px; min-width: 0; }
+/* El render trae su propio fondo gris casi negro: `lighten` lo cambia por la
+   tinta de la banda y la máscara funde los bordes, igual que el plano del hero
+   de Entrepreneurs. */
+.feat-img {
+  width: 100%;
+  height: auto;
+  mix-blend-mode: lighten;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  mask-composite: intersect;
+}
+.feat-tag {
+  position: absolute;
+  top: 6%;
+  left: 5%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--lp-card-veil);
+  font-family: var(--lp-font-display);
+  font-size: 15px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: var(--lp-ink);
+  white-space: nowrap;
+}
+.feat-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lp-gold); box-shadow: 0 0 0 3px var(--lp-ink); }
+.feat-body {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.feat-label { margin-bottom: 0; }
+.dark .feat-label { color: var(--lp-gold); }
+.feat-h {
+  min-width: 0;
+  font-family: var(--lp-font-display);
+  font-size: clamp(30px, 3.4vw, 46px);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--lp-paper);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.feat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-top: 4px;
+  padding-top: 20px;
+  border-top: 1px solid var(--lp-on-dark-line);
+  font-family: var(--lp-font-display);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lp-on-dark-muted);
+}
+.feat-cat {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--lp-gold);
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 1080px) {
+  .jgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Nueve fichas en dos columnas dejan una suelta: ocupa la fila entera. */
+  .jgrid > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .jgrid > li:last-child:nth-child(odd) .jcard { min-height: 0; }
+}
+@media (max-width: 640px) {
+  .jgrid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .j-hero { gap: 28px; padding-top: 24px; padding-bottom: 56px; }
+  .j-list { padding-top: 40px; }
+  .cat-row { gap: 8px; margin-bottom: 28px; }
+  .chip { padding: 0 16px; font-size: 15px; }
+  .jcard { min-height: 0; padding: 24px 20px 20px; }
+  .jc-h { font-size: 22px; }
+  .feat { gap: 28px; }
+  .feat-tag { font-size: 14px; padding: 6px 12px; }
+}
+@media (max-width: 400px) {
+  .j-hero-h1 { font-size: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip { transition: none; }
+}

@@ -4,6 +4,8 @@
  *         · success (lista vacía: el resumen desaparece)
  * contrast: --ds-danger-ink sobre --ds-danger-soft 5.0:1 · --ds-ink-secondary
  *           sobre --ds-danger-soft ≈ 7.4:1 (AA)
+ *           web pública: --lp-error 5.8:1 · --lp-ink 13.6:1 · --lp-muted 6.2:1
+ *           sobre --lp-paper (AA)
  *
  * Misma familia que los avisos del sistema (filete izquierdo + fondo -soft,
  * como aviso-archivado), en borgoña de error. Los campos son enlaces de
@@ -94,33 +96,57 @@
 }
 .cf__reason::before { content: '· '; }
 
-/* ── Web pública (landing, emprendedores) ──────────────────────────────────
- * Ese sitio tiene su propia piel (tema oscuro por defecto, monoespaciada,
- * esquinas vivas) y expone sus variables en el host de la página; en tema
- * claro apuntan a los tokens --ds-*. La caja rosa de la aplicación chocaría
- * sobre el fondo oscuro: aquí el resumen es un panel del sitio con filete y
- * texto de error. --danger-text ≥ 4.5:1 en ambos temas (ver site-chrome.css). */
-:host-context(.e3-landing) .cf,
-:host-context(.e3-public-page) .cf {
-  background: var(--panel);
-  color: var(--danger-text);
-  border-left-color: var(--burgundy-bright);
-  border-radius: 0;
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.03em;
+/* ── Web pública (landing, Entrepreneurs) ──────────────────────────────────
+ * Las páginas con el diseño «Accueil» marcan su host con `.e3-accueil` y
+ * declaran ahí los tokens --lp-* (public-site/styles/accueil-base.css); este
+ * componente los hereda. El resumen va dentro de una tarjeta crema
+ * (--lp-card): panel en papel con filete de error, título en rojo con la
+ * tipografía de las etiquetas del formulario y los campos como enlaces en
+ * tinta, igual que los demás enlaces del sitio. */
+:host-context(.e3-accueil) .cf {
+  padding: 16px 18px;
+  background: var(--lp-paper);
+  color: var(--lp-ink);
+  border-left: 3px solid var(--lp-error);
+  border-radius: 6px;
+  font-family: var(--lp-font-display);
+  font-size: 15px;
+  line-height: 1.45;
 }
-:host-context(.e3-landing) .cf__reason,
-:host-context(.e3-public-page) .cf__reason { color: var(--white-dim); font-size: inherit; }
-:host-context(.e3-landing) .cf__link:hover,
-:host-context(.e3-public-page) .cf__link:hover,
-:host-context(.e3-landing) .cf__link:active,
-:host-context(.e3-public-page) .cf__link:active { color: var(--white); }
-:host-context(.e3-landing) .cf:focus-visible,
-:host-context(.e3-public-page) .cf:focus-visible,
-:host-context(.e3-landing) .cf__link:focus-visible,
-:host-context(.e3-public-page) .cf__link:focus-visible {
+:host-context(.e3-accueil) .cf__title {
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--lp-error);
+}
+:host-context(.e3-accueil) .cf__list { gap: 4px; padding-left: calc(1em + 8px); }
+:host-context(.e3-accueil) .cf__item { gap: 0 8px; }
+:host-context(.e3-accueil) .cf__link,
+:host-context(.e3-accueil) .cf__name { font-weight: 600; }
+/* El relleno vertical da 24 px de alto de pulsación a cada campo. */
+:host-context(.e3-accueil) .cf__link {
+  padding: 2px 0;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  transition: color 0.15s var(--lp-ease);
+}
+:host-context(.e3-accueil) .cf__link:hover { color: var(--lp-error); text-decoration-thickness: 2px; }
+:host-context(.e3-accueil) .cf__link:active { color: var(--lp-error); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+:host-context(.e3-accueil) .cf__reason { font-size: 14px; font-weight: 500; color: var(--lp-muted); }
+:host-context(.e3-accueil) .cf:focus-visible,
+:host-context(.e3-accueil) .cf__link:focus-visible {
   box-shadow: none;
-  outline: 1px solid var(--gold-text);
+  outline: 3px solid var(--lp-ink);
   outline-offset: 3px;
+}
+:host-context(.e3-accueil) .cf__link:focus-visible { outline-offset: 2px; }
+/* En móvil el resumen va dentro de una tarjeta ya estrecha: sin la sangría
+   bajo el icono, los nombres largos caben en una línea. */
+@media (max-width: 420px) {
+  :host-context(.e3-accueil) .cf { padding: 14px 12px; }
+  :host-context(.e3-accueil) .cf__list { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host-context(.e3-accueil) .cf__link { transition: none; }
 }

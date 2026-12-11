@@ -1627,6 +1627,206 @@
       "light": "Light"
     }
   },
+  "home": {
+    "price": "$399",
+    "nav": {
+      "how": "How it works",
+      "services": "Services",
+      "contractors": "For contractors",
+      "cta": "Request a visit",
+      "home_aria": "Estimation3D — home",
+      "logo_alt": "Estimation3D — Measurements, quotes, projects",
+      "primary_aria": "Main",
+      "lang_aria": "Language"
+    },
+    "hero": {
+      "tag": "One 3D scan",
+      "h1_a": "Up to",
+      "h1_hl": "three quotes",
+      "h1_b": "you can compare.",
+      "c1_t": "A single visit",
+      "c1_d": "to your property",
+      "c2_t": "Precise measurements",
+      "c2_d": "and a 3D model of your space",
+      "c3_t": "Up to three quotes",
+      "c3_d": "clear and comparable",
+      "c4_t": "The same file",
+      "c4_d": "for every contractor",
+      "cta": "Get your quotes",
+      "price_l": "Visit and 3D file",
+      "call": "Or call us:",
+      "example": "See a sample 3D capture",
+      "photo_alt": "Estimation3D technician with a Matterport Pro3 camera on a job site",
+      "video_aria": "Sample video: a walk through a kitchen, then an overview of the house’s 3D model",
+      "caption_photo": "On-site capture with a Matterport Pro3 camera · Illustrative image",
+      "caption_3d": "What the camera captures becomes a 3D model · Example from another property",
+      "pause": "Pause the animation",
+      "resume": "Resume the animation",
+      "strip_aria": "Types of work"
+    },
+    "svc": {
+      "choose": "Choose",
+      "mold_s": "Mold",
+      "mold_t": "Mold decontamination",
+      "mold_d": "Compare the proposed removal, cleaning and restoration work.",
+      "asbestos_s": "Asbestos",
+      "asbestos_t": "Asbestos and vermiculite decontamination",
+      "asbestos_d": "We document the site and attach your lab report if you have one.",
+      "water_s": "Water damage",
+      "water_t": "Water damage repairs",
+      "water_d": "Compare material removal, drying and restoration.",
+      "demolition_s": "Interior demolition",
+      "demolition_t": "Interior demolition",
+      "demolition_d": "Define what comes out, what stays and how the site is accessed.",
+      "insulation_s": "Insulation",
+      "insulation_t": "Insulation",
+      "insulation_d": "Compare materials, target performance and prices.",
+      "renovation_s": "Renovation",
+      "renovation_t": "General renovation",
+      "renovation_d": "Have the same renovation project priced from the rooms and measurements on record."
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title_a": "From your request to",
+      "title_hl": "choosing a contractor",
+      "sub": "One visit to document the project. One shared file so every contractor can price the same work.",
+      "s1_t": "Request a visit",
+      "s1_d": "Tell us the type of work, the project address and your contact details. We call you to confirm the project and book the appointment.",
+      "s2_t": "We capture the space",
+      "s2_d": "On site, the technician records the affected areas, the access points and the dimensions needed to prepare the 3D file.",
+      "s3_t": "Specialists submit quotes",
+      "s3_d": "We reach out to up to three contractors in the relevant specialty. They prepare their offer from the same file.",
+      "s4_t": "You compare and choose",
+      "s4_d": "Compare included work, exclusions, price and timelines. You decide which contractor to move forward with.",
+      "cta": "Request a 3D visit",
+      "note": "$399 · visit and 3D file included"
+    },
+    "example": {
+      "eyebrow": "Example",
+      "title_a": "What does a",
+      "title_hl": "3D capture look like?",
+      "p1": "See how the walkthrough gives an overview of the site, its access points and the work areas.",
+      "p2": "The file brings together the 3D model, the photos, the key measurements and a description of the requested work.",
+      "video_aria": "Video: sample 3D capture of an interior under demolition",
+      "caption": "Sample 3D capture"
+    },
+    "benefits": {
+      "eyebrow": "Benefits",
+      "title_a": "What 3D changes for",
+      "title_hl": "your quotes",
+      "b1_t": "Revisit the space",
+      "b1_d": "View the rooms, access points and affected areas in the 3D model, even after the visit.",
+      "b2_t": "Real measurements",
+      "b2_d": "Project measurements can include lengths and heights in metres and centimetres, as well as areas in square metres.",
+      "b3_t": "Compare on the same basis",
+      "b3_d": "Every contractor receives the same measurements and the same description of the work. You can compare what is included, the quantities and the prices."
+    },
+    "concrete": {
+      "badge": "Real example",
+      "title": "Partial demolition: a partition wall to remove",
+      "ill_alt": "3D view of an 8.40 m by 5.20 m unit. The 9.6 m² partition wall to be demolished is highlighted.",
+      "ill_caption": "The partition to remove, located in the 3D model · Illustrative image",
+      "table": "Area details",
+      "area": "Area to demolish",
+      "area_v": "9.6 m²",
+      "length": "Length",
+      "length_v": "4.00 m",
+      "height": "Height",
+      "height_v": "2.40 m",
+      "thickness": "Thickness",
+      "thickness_note": "(estimated)",
+      "thickness_v": "0.10 m",
+      "volume": "Volume",
+      "volume_note": "(estimated debris)",
+      "volume_v": "0.96 m³",
+      "diagram_aria": "Diagram of a partition 4.00 m long by 2.40 m high, or 9.6 m² for one side",
+      "note_b": "Example:",
+      "note": "a 4.00 m by 2.40 m partition, or 9.6 m² for one side, openings not deducted. Each quote specifies removal, site protection and debris disposal.",
+      "cta_t": "Have your project documented the same way.",
+      "cta_d": "One visit, one 3D file, up to three quotes."
+    },
+    "services": {
+      "eyebrow": "Services",
+      "title_a": "What",
+      "title_hl": "work",
+      "title_b": "are you planning?",
+      "sub": "Choose your type of work. The 3D file documents what contractors need to prepare their quote.",
+      "unsure": "Not sure what type of work?",
+      "call": "Call us:"
+    },
+    "pros": {
+      "eyebrow": "Partners",
+      "title_a": "For",
+      "title_hl": "contractors",
+      "p1": "Receive projects that match your specialty and service area. Review the photos, measurements and requested work, then choose the projects you want to bid on.",
+      "p2": "The file lets you prepare a detailed offer and spot the points to clarify with the client.",
+      "f1": "Projects in your specialty",
+      "f2": "Photos and measurements provided",
+      "f3": "You choose your projects",
+      "cta": "Become a partner contractor",
+      "example": "See a sample capture"
+    },
+    "faq": {
+      "eyebrow": "Frequently asked questions",
+      "title_a": "Before you request",
+      "title_hl": "a visit",
+      "q1": "What does the $399 cover?",
+      "a1": "The price covers the on-site visit and the preparation of the 3D file. Each contractor prices the work in their own quote.",
+      "q2": "Will I receive three quotes?",
+      "a2": "We reach out to up to three specialized contractors. The number of quotes you receive depends on their availability and their response to your project.",
+      "q3": "How do I book an appointment?",
+      "a3": "Enter your cell phone number in the form. We call you to confirm the details and agree on a date.",
+      "more": "Another question?",
+      "call": "Call us at"
+    },
+    "final": {
+      "title": "Tell us about your project",
+      "or": "or call"
+    },
+    "legal": {
+      "title": "Legal notice",
+      "operator": "Operator",
+      "rbq": "RBQ licence",
+      "phone": "Phone",
+      "address": "Address",
+      "address_v": "3225 Pitfield Blvd., Montréal, Quebec H4S 1H3",
+      "publisher_t": "Site publisher",
+      "publisher_p1": "Estimation3D is a service operated by Hygienaction inc., a Montréal-based company holding RBQ licence 5646-6089-01.",
+      "publisher_p2": "For any question about the site or the service, call us at",
+      "nature_t": "Nature of the service",
+      "nature_p1": "Estimation3D carries out an on-site visit and prepares a 3D file of your project: 3D model, photos, key measurements and a description of the requested work.",
+      "nature_p2": "This file is shared with up to three specialized contractors. Each contractor prepares their quote independently and remains solely responsible for their price, their timelines and the execution of their work. The number of quotes received depends on contractor availability.",
+      "price_t": "Price",
+      "price_p1": "The $399 price covers the on-site visit and the preparation of the 3D file. It does not include the work itself, which each contractor prices separately.",
+      "media_t": "Measurements and images",
+      "media_p1": "The measurements in the file are used to prepare and compare quotes. The selected contractor must validate them before work begins.",
+      "media_p2": "The photos, videos and 3D models shown on this site are for illustrative purposes.",
+      "privacy_t": "Personal information",
+      "privacy_p1": "The information submitted through the form (type of work, project address, first and last name, cell phone number, email, property type and description) is used only to call you back, schedule the visit, and open your file and your client access.",
+      "privacy_p2": "Your project file is shared with the contractors invited to submit a quote. To access, correct or delete your information, call us at",
+      "ip_t": "Intellectual property",
+      "ip_p1": "The text, images and videos, as well as the Estimation3D name and logo, belong to Hygienaction inc. or are used with permission. Any reproduction without written consent is prohibited."
+    },
+    "footer": {
+      "service": "A Hygienaction inc. service · Montréal",
+      "rbq": "RBQ licence: 5646-6089-01",
+      "nav_aria": "Footer"
+    },
+    "mobile": {
+      "call": "Call"
+    },
+    "form": {
+      "title": "Request a 3D visit",
+      "sub": "Visit and 3D file",
+      "close": "Close",
+      "service": "Type of work",
+      "service_choose": "Choose a service",
+      "cell": "Cell phone number",
+      "submit": "Call me back",
+      "sent_title": "Request received",
+      "sent_text": "Thank you. Our team will call you to confirm the details and set the date of the visit."
+    }
+  },
   "auth": {
     "login": "Sign in",
     "logout": "Log out",
@@ -2601,7 +2801,8 @@
   "journal": {
     "crumbs": {
       "home": "Home",
-      "current": "The Journal"
+      "current": "The Journal",
+      "aria": "Breadcrumb"
     },
     "hero": {
       "title_gold": "Understand",
@@ -2682,7 +2883,8 @@
   "entrepreneurs": {
     "crumbs": {
       "home": "Home",
-      "current": "Contractors"
+      "current": "Contractors",
+      "aria": "Breadcrumb"
     },
     "hero": {
       "kicker": "Pilot phase — 15 partner contractors selected in 2026",

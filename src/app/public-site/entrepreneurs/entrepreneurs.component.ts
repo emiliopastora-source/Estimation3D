@@ -2,21 +2,23 @@ import {
   AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators,
 } from '@angular/forms';
 import {
-  ChangeDetectionStrategy, Component, OnInit, ViewEncapsulation, computed, inject, signal,
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, ViewEncapsulation,
+  computed, inject, signal,
 } from '@angular/core';
+import { ViewportScroller } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { RevealDirective } from '../../landing-page/directives/reveal.directive';
-import { SweepDirective } from '../../landing-page/directives/sweep.directive';
 import { SERVICIOS_FALLBACK, Servicio } from '../../models';
 import { AuthSupabaseService } from '../../services/auth-supabase.service';
 import { EdgeErrorService } from '../../services/edge-error.service';
+import { Lang, LangService } from '../../services/lang.service';
 import { SolicitudConstructorService } from '../../services/solicitud-constructor.service';
-import { SitePageBase } from '../site-page.base';
+import { startAtTop } from '../start-at-top';
 import {
-  BENEFITS, FAQ_IDS, PROBLEM_CELLS, REQUIREMENTS, SPECIALTY_SLOTS, STEPS,
+  BENEFITS, EMAIL, FAQ_IDS, LANG_NAMES, MEDIA, PHONE, PLAN_IMAGE, PROBLEM_CELLS, REQUIREMENTS,
+  SPECIALTY_SLOTS, STEPS,
 } from './entrepreneurs.data';
 import { CAMPOS_FALTANTES } from '../../shared/ui/campos-faltantes/campos-faltantes.component';
 
@@ -36,34 +38,39 @@ function especialidadRequerida(ctrl: AbstractControl): ValidationErrors | null {
 }
 
 /**
- * Entrepreneurs — página pública (sin guard). Puerto de
- * `Estimation3D - Entrepreneurs.html`.
+ * Entrepreneurs — página pública (sin guard). Comparte el diseño de la landing
+ * («Estimation3D - Accueil»): la base visual vive en
+ * `../styles/accueil-base.css` y esta página sólo añade sus piezas.
  *
- * Dos cambios respecto al original, ambos por la misma razón — no medir el DOM
- * desde TypeScript:
- *  · el acordeón de FAQ guarda el id abierto en una signal, y el CSS anima con
- *    `grid-template-rows: 0fr → 1fr` en vez de escribir `maxHeight = scrollHeight`;
- *  · el formulario es reactivo y valida en el cliente antes de enviar.
+ * El formulario es reactivo y valida en el cliente antes de enviar; la FAQ usa
+ * `<details>` nativo, igual que la landing, sin estado en TypeScript.
  */
 @Component({
     selector: 'app-entrepreneurs',
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.Emulated,
-    imports: [RouterLink, TranslatePipe, ReactiveFormsModule, RevealDirective, SweepDirective, ...CAMPOS_FALTANTES],
+    imports: [RouterLink, TranslatePipe, ReactiveFormsModule, ...CAMPOS_FALTANTES],
     templateUrl: './entrepreneurs.component.html',
-    styleUrls: ['../styles/site-chrome.css', './entrepreneurs.component.css'],
-    host: {
-        'class': 'e3-public-page',
-        '[attr.data-theme]': 'theme()',
-    }
+    styleUrls: ['../styles/accueil-base.css', './entrepreneurs.component.css'],
+    host: { class: 'e3-pros e3-accueil' },
 })
-export class EntrepreneursComponent extends SitePageBase implements OnInit {
+export class EntrepreneursComponent implements OnInit {
   private fb = inject(FormBuilder);
   private auth = inject(AuthSupabaseService);
   private candidaturas = inject(SolicitudConstructorService);
   private edgeErrors = inject(EdgeErrorService);
+  private viewportScroller = inject(ViewportScroller);
+  private destroyRef = inject(DestroyRef);
+  private host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
 
-  readonly year = new Date().getFullYear();
+  readonly lang = inject(LangService);
+  readonly langs = this.lang.langs;
+  readonly langNames = LANG_NAMES;
+
+  readonly media = MEDIA;
+  readonly planImage = PLAN_IMAGE;
+  readonly phone = PHONE;
+  readonly email = EMAIL;
 
   readonly problemCells = PROBLEM_CELLS;
   readonly steps = STEPS;
@@ -72,8 +79,14 @@ export class EntrepreneursComponent extends SitePageBase implements OnInit {
   readonly specialtySlots = SPECIALTY_SLOTS;
   readonly faqIds = FAQ_IDS;
 
-  /** Id de la pregunta abierta; `null` cuando todas están cerradas. */
-  readonly openFaq = signal<string | null>(null);
+  constructor() {
+    // La cabecera es fija: al llegar con `/entrepreneurs#form` (enlace de la
+    // landing), el router deja la sección justo debajo y no tapada por ella.
+    this.viewportScroller.setOffset(() => [0, this.headerHeight()]);
+    this.destroyRef.onDestroy(() => this.viewportScroller.setOffset([0, 0]));
+    startAtTop();
+  }
+
   /** Envíos con campos sin completar: cada uno trae el resumen de lo que falta. */
   readonly intentos = signal(0);
 
@@ -148,9 +161,33 @@ export class EntrepreneursComponent extends SitePageBase implements OnInit {
     this.loadingServices.set(false);
   }
 
-  toggleFaq(id: string): void {
-    this.openFaq.update(cur => (cur === id ? null : id));
+  // ── Navegación ────────────────────────────────────────────────────────────
+
+  setLang(l: Lang): void { this.lang.set(l); }
+
+  onLangChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value as Lang;
+    if (this.langs.includes(value)) this.setLang(value);
   }
+
+  /**
+   * Desplazamiento suave a una sección de la propia página. Se busca dentro del
+   * host y no en `document`: la parte autenticada de la app puede tener ids
+   * iguales montados a la vez.
+   */
+  goTo(id: string, event?: Event): void {
+    event?.preventDefault();
+    const el = this.host.querySelector<HTMLElement>('#' + id);
+    if (!el) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  private headerHeight(): number {
+    return this.host.querySelector('.hdr')?.getBoundingClientRect().height ?? 0;
+  }
+
+  // ── Formulario ────────────────────────────────────────────────────────────
 
   /**
    * Va dando forma «0000-0000-00» mientras se escribe: se queda con los dígitos

@@ -1627,6 +1627,206 @@
       "light": "Claro"
     }
   },
+  "home": {
+    "price": "399 $",
+    "nav": {
+      "how": "Cómo funciona",
+      "services": "Servicios",
+      "contractors": "Para contratistas",
+      "cta": "Solicitar una visita",
+      "home_aria": "Estimation3D — inicio",
+      "logo_alt": "Estimation3D — Mediciones, presupuestos, proyectos",
+      "primary_aria": "Principal",
+      "lang_aria": "Idioma"
+    },
+    "hero": {
+      "tag": "Un solo escaneo 3D",
+      "h1_a": "Hasta",
+      "h1_hl": "tres presupuestos",
+      "h1_b": "comparables.",
+      "c1_t": "Una sola visita",
+      "c1_d": "a su propiedad",
+      "c2_t": "Mediciones precisas",
+      "c2_d": "y modelo 3D de su espacio",
+      "c3_t": "Hasta tres presupuestos",
+      "c3_d": "claros y comparables",
+      "c4_t": "El mismo expediente",
+      "c4_d": "para cada contratista",
+      "cta": "Obtenga sus presupuestos",
+      "price_l": "Visita y expediente 3D",
+      "call": "O llámenos:",
+      "example": "Ver un ejemplo de captura 3D",
+      "photo_alt": "Técnico de Estimation3D con una cámara Matterport Pro3 en una obra",
+      "video_aria": "Video de ejemplo: recorrido por una cocina y luego vista general del modelo 3D de la casa",
+      "caption_photo": "Captura en obra con una cámara Matterport Pro3 · Imagen ilustrativa",
+      "caption_3d": "Lo que capta la cámara se convierte en un modelo 3D · Ejemplo de otra propiedad",
+      "pause": "Pausar la animación",
+      "resume": "Reanudar la animación",
+      "strip_aria": "Tipos de trabajos"
+    },
+    "svc": {
+      "choose": "Elegir",
+      "mold_s": "Moho",
+      "mold_t": "Descontaminación de moho",
+      "mold_d": "Compare los trabajos de retiro, limpieza y restauración propuestos.",
+      "asbestos_s": "Amianto",
+      "asbestos_t": "Descontaminación de amianto y vermiculita",
+      "asbestos_d": "Documentamos la obra y adjuntamos su informe de análisis si lo tiene.",
+      "water_s": "Daños por agua",
+      "water_t": "Trabajos tras daños por agua",
+      "water_d": "Compare el retiro de materiales, el secado y la restauración.",
+      "demolition_s": "Demolición interior",
+      "demolition_t": "Demolición interior",
+      "demolition_d": "Defina qué se retira, qué se conserva y cómo se accede a la obra.",
+      "insulation_s": "Aislamiento",
+      "insulation_t": "Aislamiento",
+      "insulation_d": "Compare los materiales, el rendimiento buscado y los precios.",
+      "renovation_s": "Renovación",
+      "renovation_t": "Renovación general",
+      "renovation_d": "Haga presupuestar el mismo proyecto de renovación a partir de las habitaciones y mediciones registradas."
+    },
+    "how": {
+      "eyebrow": "Cómo funciona",
+      "title_a": "De la solicitud a la",
+      "title_hl": "elección del contratista",
+      "sub": "Una visita para documentar el proyecto. Un expediente común para que cada contratista presupueste los mismos trabajos.",
+      "s1_t": "Solicite una visita",
+      "s1_d": "Indíquenos el tipo de trabajos, la dirección del proyecto y sus datos de contacto. Lo llamamos para confirmar el proyecto y fijar la cita.",
+      "s2_t": "Capturamos el lugar",
+      "s2_d": "En el lugar, el técnico registra las zonas afectadas, los accesos y las dimensiones necesarias para preparar el expediente 3D.",
+      "s3_t": "Los especialistas presupuestan",
+      "s3_d": "Contactamos hasta tres contratistas de la especialidad correspondiente. Preparan su oferta a partir del mismo expediente.",
+      "s4_t": "Usted compara y elige",
+      "s4_d": "Compare los trabajos incluidos, las exclusiones, el precio y los plazos. Usted decide con qué contratista continuar.",
+      "cta": "Solicitar una visita 3D",
+      "note": "399 $ · visita y expediente 3D incluidos"
+    },
+    "example": {
+      "eyebrow": "Ejemplo",
+      "title_a": "¿Cómo es una",
+      "title_hl": "captura 3D?",
+      "p1": "Vea cómo el recorrido ofrece una vista general de la obra, los accesos y las zonas de trabajo.",
+      "p2": "El expediente reúne el modelo 3D, las fotos, las mediciones útiles y la descripción de los trabajos solicitados.",
+      "video_aria": "Video: ejemplo de captura 3D de un interior en demolición",
+      "caption": "Ejemplo de captura 3D"
+    },
+    "benefits": {
+      "eyebrow": "Ventajas",
+      "title_a": "Lo que el 3D cambia en",
+      "title_hl": "sus presupuestos",
+      "b1_t": "Vuelva a ver el lugar",
+      "b1_d": "Visualice las habitaciones, los accesos y las zonas afectadas en el modelo 3D, incluso después de la visita.",
+      "b2_t": "Mediciones concretas",
+      "b2_d": "Las mediciones útiles para el proyecto pueden incluir longitudes y alturas en metros y centímetros, así como superficies en metros cuadrados.",
+      "b3_t": "Compare sobre la misma base",
+      "b3_d": "Cada contratista recibe las mismas mediciones y la misma descripción de los trabajos. Puede comparar lo que se incluye, las cantidades y los precios."
+    },
+    "concrete": {
+      "badge": "Ejemplo concreto",
+      "title": "Demolición parcial: un tabique a retirar",
+      "ill_alt": "Vista 3D de una vivienda de 8,40 m por 5,20 m. Se resalta el tabique a demoler, de 9,6 m².",
+      "ill_caption": "El tabique a retirar, ubicado en el modelo 3D · Imagen ilustrativa",
+      "table": "Detalles de la zona",
+      "area": "Superficie a demoler",
+      "area_v": "9,6 m²",
+      "length": "Longitud",
+      "length_v": "4,00 m",
+      "height": "Altura",
+      "height_v": "2,40 m",
+      "thickness": "Espesor",
+      "thickness_note": "(estimado)",
+      "thickness_v": "0,10 m",
+      "volume": "Volumen",
+      "volume_note": "(escombros estimados)",
+      "volume_v": "0,96 m³",
+      "diagram_aria": "Esquema de un tabique de 4,00 m de largo por 2,40 m de alto, es decir 9,6 m² por una cara",
+      "note_b": "Ejemplo:",
+      "note": "un tabique de 4,00 m por 2,40 m, es decir 9,6 m² por una cara, sin descontar aberturas. Cada presupuesto detalla el retiro, la protección del lugar y la evacuación de los escombros.",
+      "cta_t": "Haga documentar su proyecto de la misma manera.",
+      "cta_d": "Una visita, un expediente 3D, hasta tres presupuestos."
+    },
+    "services": {
+      "eyebrow": "Servicios",
+      "title_a": "¿Qué",
+      "title_hl": "trabajos",
+      "title_b": "tiene previstos?",
+      "sub": "Elija su tipo de trabajos. El expediente 3D documenta lo que los contratistas necesitan para preparar su presupuesto.",
+      "unsure": "¿No está seguro del tipo de trabajos?",
+      "call": "Llámenos:"
+    },
+    "pros": {
+      "eyebrow": "Socios",
+      "title_a": "Para",
+      "title_hl": "contratistas",
+      "p1": "Reciba proyectos que corresponden a su especialidad y a su zona de servicio. Consulte las fotos, las mediciones y los trabajos solicitados, y elija los proyectos que desea presupuestar.",
+      "p2": "El expediente le permite preparar una oferta detallada e identificar los puntos que debe aclarar con el cliente.",
+      "f1": "Proyectos de su especialidad",
+      "f2": "Fotos y mediciones incluidas",
+      "f3": "Usted elige sus proyectos",
+      "cta": "Ser contratista asociado",
+      "example": "Ver un ejemplo de captura"
+    },
+    "faq": {
+      "eyebrow": "Preguntas frecuentes",
+      "title_a": "Antes de solicitar",
+      "title_hl": "una visita",
+      "q1": "¿Qué cubren los 399 $?",
+      "a1": "El precio cubre la visita en el lugar y la preparación del expediente 3D. Cada contratista presupuesta los trabajos en su propia oferta.",
+      "q2": "¿Recibiré tres presupuestos?",
+      "a2": "Contactamos hasta tres contratistas especializados. El número de presupuestos recibidos depende de su disponibilidad y de sus respuestas a su proyecto.",
+      "q3": "¿Cómo pido una cita?",
+      "a3": "Indique su número de celular en el formulario. Lo llamamos para confirmar los detalles y acordar una fecha.",
+      "more": "¿Otra pregunta?",
+      "call": "Llámenos al"
+    },
+    "final": {
+      "title": "Cuéntenos sobre sus trabajos",
+      "or": "o llame al"
+    },
+    "legal": {
+      "title": "Aviso legal",
+      "operator": "Operador",
+      "rbq": "Licencia RBQ",
+      "phone": "Teléfono",
+      "address": "Dirección",
+      "address_v": "3225, boul. Pitfield, Montréal (Quebec) H4S 1H3",
+      "publisher_t": "Editor del sitio",
+      "publisher_p1": "Estimation3D es un servicio operado por Hygienaction inc., empresa establecida en Montréal y titular de la licencia RBQ 5646-6089-01.",
+      "publisher_p2": "Para cualquier pregunta sobre el sitio o el servicio, llámenos al",
+      "nature_t": "Naturaleza del servicio",
+      "nature_p1": "Estimation3D realiza una visita en el lugar y prepara un expediente 3D de su proyecto: modelo 3D, fotos, mediciones útiles y descripción de los trabajos solicitados.",
+      "nature_p2": "Este expediente se entrega a un máximo de tres contratistas especializados. Cada contratista prepara su presupuesto de forma independiente y es el único responsable de su precio, sus plazos y la ejecución de sus trabajos. El número de presupuestos recibidos depende de la disponibilidad de los contratistas.",
+      "price_t": "Precio",
+      "price_p1": "El precio de 399 $ cubre la visita en el lugar y la preparación del expediente 3D. No incluye los trabajos, que cada contratista presupuesta por separado.",
+      "media_t": "Mediciones e imágenes",
+      "media_p1": "Las mediciones del expediente sirven para preparar y comparar presupuestos. El contratista elegido debe validarlas antes de comenzar los trabajos.",
+      "media_p2": "Las fotos, videos y modelos 3D presentados en este sitio son ilustrativos.",
+      "privacy_t": "Datos personales",
+      "privacy_p1": "Los datos enviados mediante el formulario (tipo de trabajos, dirección del proyecto, nombre, apellido, número de celular, correo electrónico, tipo de propiedad y descripción) sirven únicamente para llamarlo, planificar la visita y abrir su expediente y su acceso de cliente.",
+      "privacy_p2": "El expediente de su proyecto se comunica a los contratistas invitados a presupuestar. Para consultar, corregir o eliminar sus datos, llámenos al",
+      "ip_t": "Propiedad intelectual",
+      "ip_p1": "Los textos, las imágenes, los videos, así como el nombre y el logotipo de Estimation3D pertenecen a Hygienaction inc. o se utilizan con autorización. Se prohíbe cualquier reproducción sin acuerdo escrito."
+    },
+    "footer": {
+      "service": "Un servicio de Hygienaction inc. · Montréal",
+      "rbq": "Licencia RBQ: 5646-6089-01",
+      "nav_aria": "Pie de página"
+    },
+    "mobile": {
+      "call": "Llamar"
+    },
+    "form": {
+      "title": "Solicitar una visita 3D",
+      "sub": "Visita y expediente 3D",
+      "close": "Cerrar",
+      "service": "Tipo de trabajos",
+      "service_choose": "Elegir un servicio",
+      "cell": "Número de celular",
+      "submit": "Que me llamen",
+      "sent_title": "Solicitud recibida",
+      "sent_text": "Gracias. Nuestro equipo lo llamará para confirmar los detalles y fijar la fecha de la visita."
+    }
+  },
   "auth": {
     "login": "Iniciar sesión",
     "logout": "Cerrar sesión",
@@ -2601,7 +2801,8 @@
   "journal": {
     "crumbs": {
       "home": "Inicio",
-      "current": "El Diario"
+      "current": "El Diario",
+      "aria": "Ruta de navegación"
     },
     "hero": {
       "title_gold": "Entender",
@@ -2682,7 +2883,8 @@
   "entrepreneurs": {
     "crumbs": {
       "home": "Inicio",
-      "current": "Contratistas"
+      "current": "Contratistas",
+      "aria": "Ruta de navegación"
     },
     "hero": {
       "kicker": "Fase piloto — 15 contratistas socios seleccionados en 2026",

@@ -1,53 +1,50 @@
 import {
-  ChangeDetectionStrategy, Component, ElementRef, NgZone, OnDestroy, OnInit,
-  ViewEncapsulation, afterNextRender, computed, inject, signal, viewChild,
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, OnInit, ViewEncapsulation,
+  afterNextRender, computed, inject, signal, viewChild,
 } from '@angular/core';
+import { DOCUMENT, ViewportScroller } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PROVINCIAS_CANADA, SERVICIOS_FALLBACK, Servicio } from '../models';
-import { SiteTheme, SiteThemeService } from '../public-site/site-theme.service';
 import { AuthSupabaseService } from '../services/auth-supabase.service';
 import { EdgeErrorService } from '../services/edge-error.service';
 import { Lang, LangService } from '../services/lang.service';
 import { SolicitudLandingService } from '../services/solicitud-landing.service';
-import { RevealDirective } from './directives/reveal.directive';
-import { ScanSliderDirective } from './directives/scan-slider.directive';
-import { SweepDirective } from './directives/sweep.directive';
-import {
-  COMPARE_ROWS, HERO_PINS, IMMERSION_WORDS, MEDIA, PLAN_PINS, PROBLEM_CELLS,
-  PROPERTY_TYPES, SPECIALTIES, TICKER_KEYS,
-} from './landing.data';
+import { startAtTop } from '../public-site/start-at-top';
 import { CAMPOS_FALTANTES } from '../shared/ui/campos-faltantes/campos-faltantes.component';
+import {
+  BENEFITS, EMAIL, FAQ, HERO_CHIPS, LANDING_SERVICES, LANG_NAMES, LEGAL_BLOCKS, MEASURES, MEDIA,
+  PHONE, PROPERTY_TYPES, PRO_FEATURES, STEPS,
+} from './landing.data';
 
 /** Código postal canadiense: A1A 1A1 (con espacio, guion o nada). */
 const CA_POSTAL_RE = /^[A-Za-z]\d[A-Za-z][ -]?\d[A-Za-z]\d$/;
 
+/** Fragmento con el que Le Journal y Entrepreneurs abren el formulario de la landing. */
+const FORM_FRAGMENT = 'dossier';
+
 @Component({
-    selector: 'app-landing-page',
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    // Encapsulación emulada (la de por defecto): Angular prefija cada selector, lo que
-    // aísla los ~1000 selectores de la landing de Bootstrap y del design system de la app.
-    encapsulation: ViewEncapsulation.Emulated,
-    imports: [
-        RouterLink, TranslatePipe, ReactiveFormsModule,
-        RevealDirective, SweepDirective, ScanSliderDirective, ...CAMPOS_FALTANTES
-    ],
-    templateUrl: './landing-page.component.html',
-    styleUrls: [
-        './styles/landing-base.css',
-        './styles/landing-sections.css',
-        './styles/landing-signature.css',
-    ],
-    host: {
-        'class': 'e3-landing',
-        '[attr.data-theme]': 'theme()',
-    }
+  selector: 'app-landing-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  // Encapsulación emulada: la paleta y las tipografías de la landing no salen
+  // de este componente ni chocan con Bootstrap ni con el design system de la app.
+  encapsulation: ViewEncapsulation.Emulated,
+  imports: [RouterLink, TranslatePipe, ReactiveFormsModule, ...CAMPOS_FALTANTES],
+  templateUrl: './landing-page.component.html',
+  // La base común (tokens, cabecera, pie, botones, campos) va primero: la
+  // landing la completa y, donde hace falta, la sobrescribe.
+  styleUrls: ['../public-site/styles/accueil-base.css', './landing-page.component.css'],
+  host: { class: 'e3-home e3-accueil' },
 })
-export class LandingPageComponent implements OnInit, OnDestroy {
-  private zone = inject(NgZone);
+export class LandingPageComponent implements OnInit {
   private host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
+  private document = inject(DOCUMENT);
+  private destroyRef = inject(DestroyRef);
+  private route = inject(ActivatedRoute);
+  private viewportScroller = inject(ViewportScroller);
   private fb = inject(FormBuilder);
   private auth = inject(AuthSupabaseService);
   private solicitudes = inject(SolicitudLandingService);
@@ -55,40 +52,31 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
   readonly lang = inject(LangService);
   readonly langs = this.lang.langs;
-  readonly year = new Date().getFullYear();
-
-  // El tema vive en un servicio compartido con Le Journal y Entrepreneurs: así
-  // el conmutador se recuerda al navegar entre las tres páginas públicas.
-  private themeSvc = inject(SiteThemeService);
-  readonly theme = this.themeSvc.theme;
+  readonly langNames = LANG_NAMES;
 
   // ── Datos estructurales ───────────────────────────────────────────────────
-  readonly specialties = SPECIALTIES;
-  readonly problemCells = PROBLEM_CELLS;
-  readonly compareRows = COMPARE_ROWS;
-  readonly immersionWords = IMMERSION_WORDS;
-  readonly heroPins = HERO_PINS;
-  readonly planPins = PLAN_PINS;
-  readonly tickerKeys = TICKER_KEYS;
+  readonly media = MEDIA;
+  readonly phone = PHONE;
+  readonly email = EMAIL;
+  readonly landingServices = LANDING_SERVICES;
+  readonly heroChips = HERO_CHIPS;
+  readonly steps = STEPS;
+  readonly benefits = BENEFITS;
+  readonly proFeatures = PRO_FEATURES;
+  readonly faq = FAQ;
+  readonly measures = MEASURES;
+  readonly legalBlocks = LEGAL_BLOCKS;
   readonly propertyTypes = PROPERTY_TYPES;
   readonly provincesCanada = PROVINCIAS_CANADA;
-  readonly media = MEDIA;
 
-  // ── Estado de interfaz ────────────────────────────────────────────────────
-  readonly menuOpen = signal(false);
-  /** Envíos con campos sin completar: cada uno trae el resumen de lo que falta. */
-  readonly intentos = signal(0);
-  readonly scrolled = signal(false);
-  readonly sent = signal(false);
-  readonly sending = signal(false);
-  /** Clave i18n del último fallo del envío; vacía mientras no haya error. */
-  readonly sendError = signal('');
-
-  // ── Servicios activos (bloque "type de problème") ─────────────────────────
-  // La lista sale de la tabla `servicio`, no de una constante: lo que la landing
-  // ofrece tiene que ser exactamente lo que la aplicación sabe estimar.
+  // ── Servicios activos ─────────────────────────────────────────────────────
+  // La lista del formulario sale de la tabla `servicio`, no de una constante:
+  // lo que la landing ofrece tiene que ser exactamente lo que la aplicación
+  // sabe estimar.
   private serviciosRaw = signal<Servicio[]>([]);
   readonly loadingServices = signal(true);
+  /** Servicio pedido desde un botón mientras la lista aún cargaba. */
+  private pendingCodigo: string | null = null;
 
   /** Servicios activos con el nombre ya resuelto al idioma en curso. */
   readonly services = computed(() => {
@@ -102,10 +90,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     }));
   });
 
-  // ── Referencias para escritura directa al DOM (sin detección de cambios) ──
-  private railReadout = viewChild<ElementRef<HTMLElement>>('railReadout');
-
-  // ── Formulario "Créer mon dossier" ────────────────────────────────────────
+  // ── Formulario «Demander une visite 3D» ───────────────────────────────────
   readonly form = this.fb.nonNullable.group({
     prenom: ['', Validators.required],
     nom: ['', Validators.required],
@@ -129,11 +114,47 @@ export class LandingPageComponent implements OnInit, OnDestroy {
 
   /** Marca los campos con error sólo después del primer intento de envío. */
   readonly submitted = signal(false);
+  /** Envíos con campos sin completar: cada uno trae el resumen de lo que falta. */
+  readonly intentos = signal(0);
+  readonly sent = signal(false);
+  readonly sending = signal(false);
+  /** Clave i18n del último fallo del envío; vacía mientras no haya error. */
+  readonly sendError = signal('');
 
-  private removeScroll?: () => void;
+  private visitDialog = viewChild.required<ElementRef<HTMLDialogElement>>('visitDialog');
+  /** El clic que cierra el diálogo tiene que empezar y acabar sobre el fondo. */
+  private pressOnBackdrop = false;
+
+  // ── Hero: la foto del técnico se abre en el modelo 3D ─────────────────────
+  readonly scanPhase = signal<'photo' | '3d'>('photo');
+  readonly scanPaused = signal(false);
+  /** El modelo 3D ya se abrió una vez: volver a la foto lo cierra animado. */
+  readonly scanRevealed = signal(false);
+  private scanVideo = viewChild<ElementRef<HTMLVideoElement>>('scanVideo');
+  private exampleVideo = viewChild<ElementRef<HTMLVideoElement>>('exampleVideo');
+  private scanTimer?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    afterNextRender(() => this.zone.runOutsideAngular(() => this.bindScroll()));
+    // El scroll a un ancla que hace el router (`/#processus` desde Le Journal)
+    // no respeta `scroll-margin-top`: sin este desfase, la cabecera fija tapa
+    // el comienzo de la sección. Se restablece al salir de la landing.
+    this.viewportScroller.setOffset(() => [0, this.headerHeight()]);
+    this.destroyRef.onDestroy(() => this.viewportScroller.setOffset([0, 0]));
+    startAtTop();
+
+    afterNextRender(() => {
+      this.startScan();
+      this.watchExampleVideo();
+      // Le Journal y Entrepreneurs enlazan a `/#dossier` para abrir el formulario.
+      this.route.fragment
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(f => { if (f === FORM_FRAGMENT) this.openVisit(); });
+    });
+
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(this.scanTimer);
+      this.lockScroll(false);
+    });
   }
 
   ngOnInit(): void {
@@ -143,7 +164,7 @@ export class LandingPageComponent implements OnInit, OnDestroy {
   /**
    * Servicios activos ordenados por código. La tabla `servicio` es de lectura
    * abierta, así que la landing puede consultarla sin sesión; si la consulta
-   * falla o vuelve vacía se cae al catálogo local para no dejar el bloque mudo.
+   * falla o vuelve vacía se cae al catálogo local para no dejar el selector mudo.
    */
   private async cargarServicios(): Promise<void> {
     const { data, error } = await this.auth.client
@@ -155,59 +176,28 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     if (error) console.error('servicio table error:', error.message);
     this.serviciosRaw.set(data?.length ? (data as unknown as Servicio[]) : SERVICIOS_FALLBACK);
     this.loadingServices.set(false);
+
+    if (this.pendingCodigo) {
+      this.preselect(this.pendingCodigo);
+      this.pendingCodigo = null;
+    }
   }
 
-  // ── Cabecera, barra de progreso, regla de medición y scan-spy ─────────────
-  /**
-   * Un único listener de scroll. Corre fuera de la zona: la lectura de la regla se
-   * escribe directamente en el DOM, y sólo se vuelve a Angular cuando cambia el
-   * estado discreto de la cabecera.
-   */
-  private bindScroll(): void {
-    const onScroll = () => {
-      const rail = this.railReadout()?.nativeElement;
-      if (rail) {
-        const y = Math.round(window.scrollY);
-        const sections = this.host.querySelectorAll<HTMLElement>('main section');
-        let idx = 1;
-        sections.forEach((s, i) => {
-          if (s.getBoundingClientRect().top < window.innerHeight * 0.5) idx = i + 1;
-        });
-        rail.textContent =
-          'Y ' + String(y).padStart(4, '0') + ' · SECT ' + String(idx).padStart(2, '0');
-      }
-
-      const isScrolled = window.scrollY > 40;
-
-      // Sólo se entra en la zona cuando algo discreto cambió.
-      if (isScrolled !== this.scrolled()) {
-        this.zone.run(() => this.scrolled.set(isScrolled));
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    this.removeScroll = () => window.removeEventListener('scroll', onScroll);
-    onScroll();
-  }
-
-  // ── Acciones ──────────────────────────────────────────────────────────────
+  // ── Navegación ────────────────────────────────────────────────────────────
 
   setLang(l: Lang): void { this.lang.set(l); }
 
-  setTheme(t: SiteTheme): void { this.themeSvc.set(t); }
-
-  toggleMenu(): void { this.menuOpen.update(v => !v); }
-
-  closeMenu(): void { this.menuOpen.set(false); }
+  onLangChange(event: Event): void {
+    const value = (event.target as HTMLSelectElement).value as Lang;
+    if (this.langs.includes(value)) this.setLang(value);
+  }
 
   /** Desplazamiento suave a una sección de la propia landing. */
   goTo(id: string, event?: Event): void {
     event?.preventDefault();
-    this.closeMenu();
     const el = this.host.querySelector<HTMLElement>('#' + id);
     if (!el) return;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    el.scrollIntoView({ behavior: this.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   }
 
   /**
@@ -216,10 +206,53 @@ export class LandingPageComponent implements OnInit, OnDestroy {
    */
   goTop(event?: Event): void {
     event?.preventDefault();
-    this.closeMenu();
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    window.scrollTo({ top: 0, behavior: this.reducedMotion() ? 'auto' : 'smooth' });
   }
+
+  // ── Diálogo del formulario ────────────────────────────────────────────────
+
+  /** Abre el formulario; con `codigo`, deja elegido ese servicio de la tabla `servicio`. */
+  openVisit(codigo?: string): void {
+    if (codigo && !this.sent()) this.preselect(codigo);
+    const dialog = this.visitDialog().nativeElement;
+    if (dialog.open) return;
+    dialog.showModal();
+    this.lockScroll(true);
+  }
+
+  closeVisit(): void {
+    this.visitDialog().nativeElement.close();
+  }
+
+  /** `close` del <dialog>: llega igual con el botón, con Escape o con el fondo. */
+  onDialogClosed(): void {
+    this.lockScroll(false);
+  }
+
+  onDialogPress(event: MouseEvent): void {
+    this.pressOnBackdrop = event.target === event.currentTarget;
+  }
+
+  onDialogClick(event: MouseEvent): void {
+    if (this.pressOnBackdrop && event.target === event.currentTarget) this.closeVisit();
+    this.pressOnBackdrop = false;
+  }
+
+  private preselect(codigo: string): void {
+    if (this.loadingServices()) {
+      this.pendingCodigo = codigo;
+      return;
+    }
+    const servicio = this.serviciosRaw().find(s => s.codigo === codigo);
+    if (servicio) this.form.controls.servicioId.setValue(servicio.id);
+  }
+
+  /** <dialog> no bloquea el scroll del documento por sí solo. */
+  private lockScroll(lock: boolean): void {
+    this.document.documentElement.style.overflow = lock ? 'hidden' : '';
+  }
+
+  // ── Formulario ────────────────────────────────────────────────────────────
 
   /** Igual que `invalid()` pero para los campos del subgrupo de dirección. */
   invalidAddr(name: keyof typeof this.form.controls.adresse.controls): boolean {
@@ -274,7 +307,102 @@ export class LandingPageComponent implements OnInit, OnDestroy {
     }
   }
 
-  ngOnDestroy(): void {
-    this.removeScroll?.();
+  // ── Hero: foto → modelo 3D → foto ─────────────────────────────────────────
+  // La foto queda fija; el vídeo del modelo 3D se descubre con una máscara
+  // radial desde la cámara (CSS, clase `is-3d`), corre una vez y, al terminar,
+  // se vuelve a la foto para empezar de nuevo.
+
+  toggleScan(): void {
+    if (this.scanPaused()) {
+      this.scanPaused.set(false);
+      const video = this.scanVideo()?.nativeElement;
+      if (this.scanPhase() === '3d' && video) {
+        if (video.ended) this.onScanEnded();
+        else this.play(video);
+      } else {
+        this.scheduleReveal(600);
+      }
+    } else {
+      clearTimeout(this.scanTimer);
+      this.scanVideo()?.nativeElement.pause();
+      this.scanPaused.set(true);
+    }
+  }
+
+  onScanEnded(): void {
+    clearTimeout(this.scanTimer);
+    this.scanTimer = setTimeout(() => {
+      if (this.scanPaused()) return;
+      this.scanPhase.set('photo');
+      this.scheduleReveal(1500);
+    }, 1200);
+  }
+
+  private startScan(): void {
+    const video = this.scanVideo()?.nativeElement;
+    if (video) video.muted = true;
+    if (this.reducedMotion()) {
+      this.scanPaused.set(true);
+      return;
+    }
+    this.scheduleReveal(150);
+  }
+
+  private scheduleReveal(ms: number): void {
+    clearTimeout(this.scanTimer);
+    this.scanTimer = setTimeout(() => this.reveal(), ms);
+  }
+
+  private reveal(): void {
+    if (this.scanPaused()) return;
+    const video = this.scanVideo()?.nativeElement;
+    if (!video || video.readyState < 2) {
+      this.scheduleReveal(200);
+      return;
+    }
+    try { video.currentTime = 0; } catch { /* aún sin metadatos */ }
+    this.play(video);
+    this.scanPhase.set('3d');
+    this.scanRevealed.set(true);
+  }
+
+  /**
+   * El vídeo de ejemplo sólo se descarga y corre cuando entra en pantalla, y
+   * se detiene al salir. Si el usuario lo pausa con los controles, no vuelve a
+   * arrancar solo. Con movimiento reducido no arranca nunca solo.
+   */
+  private watchExampleVideo(): void {
+    const video = this.exampleVideo()?.nativeElement;
+    if (!video || this.reducedMotion() || typeof IntersectionObserver === 'undefined') return;
+    video.muted = true;
+    let pausedByUs = false;
+    let pausedByUser = false;
+    video.addEventListener('pause', () => {
+      if (pausedByUs) pausedByUs = false;
+      else pausedByUser = true;
+    });
+    video.addEventListener('play', () => { pausedByUser = false; });
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        if (!pausedByUser) this.play(video);
+      } else if (!video.paused) {
+        pausedByUs = true;
+        video.pause();
+      }
+    }, { threshold: 0.35 });
+    io.observe(video);
+    this.destroyRef.onDestroy(() => io.disconnect());
+  }
+
+  private play(video: HTMLVideoElement): void {
+    video.play().catch(() => { /* autoplay bloqueado: el usuario tiene los controles */ });
+  }
+
+  private headerHeight(): number {
+    return this.host.querySelector('.hdr')?.getBoundingClientRect().height ?? 0;
+  }
+
+  private reducedMotion(): boolean {
+    return matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 }
