@@ -4,7 +4,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { LANG_NAMES, MEDIA, PHONE } from '../../landing-page/landing.data';
+import { INSTAGRAM, LANG_NAMES, MEDIA, PHONE } from '../../landing-page/landing.data';
 import { Lang, LangService } from '../../services/lang.service';
 import { PAGE_CTA, SitePage, scrollToSection } from '../site-page';
 import { mobileMenu } from './mobile-menu';
@@ -28,7 +28,7 @@ const NAV_LINKS: readonly NavLink[] = [
 
 /**
  * Cabecera de las páginas públicas (diseño «Estimation3D - Accueil»): logo,
- * enlaces, botón principal de la página, teléfono, acceso e idioma. Por debajo
+ * enlaces, botón principal de la página, teléfono, Instagram, acceso e idioma. Por debajo
  * de 1360 px los enlaces pasan a un menú desplegable.
  *
  * Los tokens --lp-* llegan heredados de la página, que incluye
@@ -52,6 +52,7 @@ export class SiteHeaderComponent {
   readonly langNames = LANG_NAMES;
   readonly media = MEDIA;
   readonly phone = PHONE;
+  readonly instagram = INSTAGRAM;
   readonly links = NAV_LINKS;
   readonly cta = computed(() => PAGE_CTA[this.page()]);
   readonly menu = mobileMenu();

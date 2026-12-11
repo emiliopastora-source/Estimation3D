@@ -106,12 +106,18 @@
 @keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } }
 
 /* ── Responsive ───────────────────────────────────────────────────────────── */
-/* Cuatro enlaces + CTA + teléfono + acceso + idioma piden ~1260 px en francés:
-   por debajo de 1360 px los enlaces pasan al menú desplegable (mobile-menu.ts).
-   El teléfono va siempre como botón redondo: enlace tel:, número en el título. */
+/* Cuatro enlaces + CTA + teléfono + Instagram + acceso + idioma no caben por
+   debajo de 1360 px: ahí los enlaces pasan al menú desplegable (mobile-menu.ts).
+   Teléfono e Instagram van siempre como botones redondos (el número, en el título). */
 .hdr-menu-btn, .menu-extra { display: none; }
 @media (min-width: 1360px) {
-  .navlinks { gap: 20px; }
+  /* En francés los enlaces, el botón y las cuatro píldoras miden 1307 px con
+     separaciones de 24 / 20 / 8 px. Más ajustadas caben también a 1360 px con
+     barra de scroll clásica (1263 px de caja). */
+  .hdr-in, .hdr-nav { gap: 16px; }
+  .navlinks { gap: 16px; }
+  .hdr-tools { gap: 6px; }
+  .hdr-cta { padding-left: 16px; padding-right: 16px; }
 }
 @media (max-width: 1359px) {
   /* Va antes del panel en el DOM (orden del foco) y se pinta al final. */
@@ -179,6 +185,8 @@
 @media (max-width: 760px) {
   .hdr-cta { display: none; }
   .logo { height: 48px; }
+  /* Separación mínima: con espacio libre, space-between la ensancha. */
+  .hdr-in { gap: 16px; }
 
   /* Con la barra de abajo fija, el panel se queda por encima de ella. */
   .navlinks {
@@ -189,7 +197,15 @@
 }
 @media (max-width: 400px) {
   .logo { height: 40px; }
-  .hdr-in { gap: 12px; }
+  .hdr-in { gap: 10px; }
+}
+/* Logo, teléfono, Instagram y menú no caben por debajo de 360 px: el logo se
+   reduce y las píldoras se acercan. */
+@media (max-width: 359px) {
+  .logo { height: 32px; }
+  .hdr-in { gap: 8px; }
+  .hdr-tools { gap: 4px; }
+  .hdr-menu-btn { margin-left: -20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
