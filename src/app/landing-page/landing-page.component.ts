@@ -13,6 +13,7 @@ import { AuthSupabaseService } from '../services/auth-supabase.service';
 import { EdgeErrorService } from '../services/edge-error.service';
 import { Lang, LangService } from '../services/lang.service';
 import { SolicitudLandingService } from '../services/solicitud-landing.service';
+import { mobileMenu } from '../public-site/mobile-menu';
 import { scrollOnArrival } from '../public-site/scroll-on-arrival';
 import { CAMPOS_FALTANTES } from '../shared/ui/campos-faltantes/campos-faltantes.component';
 import {
@@ -57,6 +58,8 @@ export class LandingPageComponent implements OnInit {
   readonly lang = inject(LangService);
   readonly langs = this.lang.langs;
   readonly langNames = LANG_NAMES;
+  /** Menú de la cabecera por debajo de 1360 px. */
+  readonly menu = mobileMenu();
 
   // ── Datos estructurales ───────────────────────────────────────────────────
   readonly media = MEDIA;

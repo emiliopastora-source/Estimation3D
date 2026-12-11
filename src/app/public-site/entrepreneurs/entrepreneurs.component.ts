@@ -15,6 +15,7 @@ import { AuthSupabaseService } from '../../services/auth-supabase.service';
 import { EdgeErrorService } from '../../services/edge-error.service';
 import { Lang, LangService } from '../../services/lang.service';
 import { SolicitudConstructorService } from '../../services/solicitud-constructor.service';
+import { mobileMenu } from '../mobile-menu';
 import { scrollOnArrival } from '../scroll-on-arrival';
 import {
   BENEFITS, EMAIL, FAQ_IDS, LANG_NAMES, MEDIA, PHONE, PLAN_IMAGE, PROBLEM_CELLS, REQUIREMENTS,
@@ -66,6 +67,8 @@ export class EntrepreneursComponent implements OnInit {
   readonly lang = inject(LangService);
   readonly langs = this.lang.langs;
   readonly langNames = LANG_NAMES;
+  /** Menú de la cabecera por debajo de 1360 px. */
+  readonly menu = mobileMenu();
 
   readonly media = MEDIA;
   readonly planImage = PLAN_IMAGE;

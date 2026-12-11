@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Lang, LangService } from '../../services/lang.service';
+import { mobileMenu } from '../mobile-menu';
 import { scrollOnArrival } from '../scroll-on-arrival';
 import { EMAIL, LANG_NAMES, LEGAL_BLOCKS, MEDIA, PHONE } from './legal.data';
 
@@ -32,6 +33,8 @@ export class LegalComponent {
   readonly lang = inject(LangService);
   readonly langs = this.lang.langs;
   readonly langNames = LANG_NAMES;
+  /** Menú de la cabecera por debajo de 1360 px. */
+  readonly menu = mobileMenu();
 
   readonly media = MEDIA;
   readonly phone = PHONE;

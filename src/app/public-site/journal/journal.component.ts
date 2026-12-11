@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { Lang, LangService } from '../../services/lang.service';
+import { mobileMenu } from '../mobile-menu';
 import { scrollOnArrival } from '../scroll-on-arrival';
 import {
   EMAIL, FEATURED_IMAGE, JOURNAL_CARDS, JOURNAL_CATS, JournalCat, LANG_NAMES, MEDIA, PHONE,
@@ -36,6 +37,8 @@ export class JournalComponent {
   readonly lang = inject(LangService);
   readonly langs = this.lang.langs;
   readonly langNames = LANG_NAMES;
+  /** Menú de la cabecera por debajo de 1360 px. */
+  readonly menu = mobileMenu();
 
   readonly media = MEDIA;
   readonly featuredImage = FEATURED_IMAGE;
