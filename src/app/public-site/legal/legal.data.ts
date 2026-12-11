@@ -5,7 +5,7 @@
  * `landing.*`.
  */
 
-export { EMAIL, LANG_NAMES, MEDIA, PHONE } from '../../landing-page/landing.data';
+export { PHONE } from '../../landing-page/landing.data';
 
 /** Bloques con su número de párrafos (home.legal.<key>_t / _p<n>). */
 export const LEGAL_BLOCKS: readonly { key: string; paragraphs: readonly string[]; phoneAfter?: string }[] = [

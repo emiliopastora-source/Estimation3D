@@ -5,24 +5,24 @@ import { ViewportScroller } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { Lang, LangService } from '../../services/lang.service';
-import { mobileMenu } from '../mobile-menu';
 import { scrollOnArrival } from '../scroll-on-arrival';
-import { EMAIL, LANG_NAMES, LEGAL_BLOCKS, MEDIA, PHONE } from './legal.data';
+import { SiteFooterComponent } from '../site-footer/site-footer.component';
+import { SiteHeaderComponent } from '../site-header/site-header.component';
+import { LEGAL_BLOCKS, PHONE } from './legal.data';
 
 /**
  * Mentions légales — página pública (sin guard) con el diseño de la landing
- * («Estimation3D - Accueil»): cabecera, pie y barra móvil vienen de
- * `../styles/accueil-base.css`. Antes era la última sección de la landing;
+ * («Estimation3D - Accueil»): cabecera, pie y barra móvil son `app-site-header`
+ * y `app-site-footer`. Antes era la última sección de la landing;
  * `/#mentions-legales` redirige aquí.
  */
 @Component({
   selector: 'app-legal',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, SiteHeaderComponent, SiteFooterComponent],
   templateUrl: './legal.component.html',
-  styleUrls: ['../styles/accueil-base.css', './legal.component.css'],
+  styleUrls: ['../styles/accueil-core.css', '../styles/accueil-base.css', './legal.component.css'],
   host: { class: 'e3-legal e3-accueil' },
 })
 export class LegalComponent {
@@ -30,15 +30,7 @@ export class LegalComponent {
   private destroyRef = inject(DestroyRef);
   private host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
 
-  readonly lang = inject(LangService);
-  readonly langs = this.lang.langs;
-  readonly langNames = LANG_NAMES;
-  /** Menú de la cabecera por debajo de 1360 px. */
-  readonly menu = mobileMenu();
-
-  readonly media = MEDIA;
   readonly phone = PHONE;
-  readonly email = EMAIL;
   readonly blocks = LEGAL_BLOCKS;
 
   constructor() {
@@ -48,13 +40,6 @@ export class LegalComponent {
     this.viewportScroller.setOffset(() => [0, this.headerHeight()]);
     this.destroyRef.onDestroy(() => this.viewportScroller.setOffset([0, 0]));
     scrollOnArrival();
-  }
-
-  setLang(l: Lang): void { this.lang.set(l); }
-
-  onLangChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value as Lang;
-    if (this.langs.includes(value)) this.setLang(value);
   }
 
   /** Índice de la página: desplazamiento suave a un bloque, dentro del host. */

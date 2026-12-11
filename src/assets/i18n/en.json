@@ -1810,7 +1810,9 @@
     "footer": {
       "service": "A Hygienaction inc. service · Montréal",
       "rbq": "RBQ licence: 5646-6089-01",
-      "nav_aria": "Footer"
+      "nav_aria": "Footer",
+      "home": "Home",
+      "instagram_aria": "Estimation3D on Instagram (opens in a new tab)"
     },
     "mobile": {
       "call": "Call"

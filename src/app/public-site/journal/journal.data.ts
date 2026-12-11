@@ -5,7 +5,7 @@
  * comparten las claves `home.*` y `landing.*` de la landing.
  */
 
-export { EMAIL, LANG_NAMES, MEDIA, PHONE } from '../../landing-page/landing.data';
+export { PHONE } from '../../landing-page/landing.data';
 
 /**
  * Imagen de la ficha destacada: plano 3D de un dossier real (Outremont), sin

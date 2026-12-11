@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, ElementRef, Signal, afterNextRender, inject, signal } from '@angular/core';
 
-/** Desde este ancho los enlaces van en la cabecera y el menú no existe (accueil-base.css). */
+/** Desde este ancho los enlaces van en la cabecera y el menú no existe (site-header.component.css). */
 const DESKTOP = '(min-width: 1360px)';
 
 export interface MobileMenu {
@@ -12,10 +12,10 @@ export interface MobileMenu {
 /**
  * Menú de la cabecera de las páginas públicas por debajo de 1360 px: el botón
  * `.hdr-menu-btn` despliega `.navlinks` como panel bajo la cabecera (estilos en
- * `styles/accueil-base.css`). Se cierra al elegir una opción, al pulsar fuera,
+ * `site-header.component.css`). Se cierra al elegir una opción, al pulsar fuera,
  * con Escape (el foco vuelve al botón) y al pasar a ancho de escritorio.
  *
- * Se llama en el contexto de inyección del componente de la página.
+ * Se llama en el contexto de inyección de la cabecera.
  */
 export function mobileMenu(): MobileMenu {
   const open = signal(false);

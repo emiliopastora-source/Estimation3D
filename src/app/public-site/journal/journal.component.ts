@@ -1,20 +1,18 @@
 import {
-  ChangeDetectionStrategy, Component, ViewEncapsulation, computed, inject, signal,
+  ChangeDetectionStrategy, Component, ViewEncapsulation, computed, signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { Lang, LangService } from '../../services/lang.service';
-import { mobileMenu } from '../mobile-menu';
 import { scrollOnArrival } from '../scroll-on-arrival';
-import {
-  EMAIL, FEATURED_IMAGE, JOURNAL_CARDS, JOURNAL_CATS, JournalCat, LANG_NAMES, MEDIA, PHONE,
-} from './journal.data';
+import { SiteFooterComponent } from '../site-footer/site-footer.component';
+import { SiteHeaderComponent } from '../site-header/site-header.component';
+import { FEATURED_IMAGE, JOURNAL_CARDS, JOURNAL_CATS, JournalCat, PHONE } from './journal.data';
 
 /**
  * Le Journal — página pública (sin guard), con el diseño de la landing
- * («Estimation3D - Accueil»): cabecera, pie, botones y llamada final vienen de
- * `../styles/accueil-base.css`.
+ * («Estimation3D - Accueil»): cabecera y pie son `app-site-header` y
+ * `app-site-footer`; botones y llamada final vienen de `../styles/`.
  *
  * El filtro por categoría del original ocultaba fichas con `style.display`;
  * aquí es una signal derivada, así que la rejilla sólo contiene las fichas
@@ -28,22 +26,14 @@ import {
   selector: 'app-journal',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.Emulated,
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, SiteHeaderComponent, SiteFooterComponent],
   templateUrl: './journal.component.html',
-  styleUrls: ['../styles/accueil-base.css', './journal.component.css'],
+  styleUrls: ['../styles/accueil-core.css', '../styles/accueil-base.css', './journal.component.css'],
   host: { class: 'e3-journal e3-accueil' },
 })
 export class JournalComponent {
-  readonly lang = inject(LangService);
-  readonly langs = this.lang.langs;
-  readonly langNames = LANG_NAMES;
-  /** Menú de la cabecera por debajo de 1360 px. */
-  readonly menu = mobileMenu();
-
-  readonly media = MEDIA;
   readonly featuredImage = FEATURED_IMAGE;
   readonly phone = PHONE;
-  readonly email = EMAIL;
 
   readonly cats = JOURNAL_CATS;
   readonly activeCat = signal<JournalCat>('all');
@@ -58,11 +48,4 @@ export class JournalComponent {
   }
 
   setCat(cat: JournalCat): void { this.activeCat.set(cat); }
-
-  setLang(l: Lang): void { this.lang.set(l); }
-
-  onLangChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value as Lang;
-    if (this.langs.includes(value)) this.setLang(value);
-  }
 }

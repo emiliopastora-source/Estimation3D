@@ -11,13 +11,14 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PROVINCIAS_CANADA, SERVICIOS_FALLBACK, Servicio } from '../models';
 import { AuthSupabaseService } from '../services/auth-supabase.service';
 import { EdgeErrorService } from '../services/edge-error.service';
-import { Lang, LangService } from '../services/lang.service';
+import { LangService } from '../services/lang.service';
 import { SolicitudLandingService } from '../services/solicitud-landing.service';
-import { mobileMenu } from '../public-site/mobile-menu';
 import { scrollOnArrival } from '../public-site/scroll-on-arrival';
+import { SiteFooterComponent } from '../public-site/site-footer/site-footer.component';
+import { SiteHeaderComponent } from '../public-site/site-header/site-header.component';
 import { CAMPOS_FALTANTES } from '../shared/ui/campos-faltantes/campos-faltantes.component';
 import {
-  BENEFITS, EMAIL, FAQ, HERO_CHIPS, LANDING_SERVICES, LANG_NAMES, MEASURES, MEDIA,
+  BENEFITS, EMAIL, FAQ, HERO_CHIPS, LANDING_SERVICES, MEASURES, MEDIA,
   PHONE, PROPERTY_TYPES, PRO_FEATURES, STEPS,
 } from './landing.data';
 
@@ -36,11 +37,16 @@ const LEGAL_FRAGMENT = 'mentions-legales';
   // Encapsulación emulada: la paleta y las tipografías de la landing no salen
   // de este componente ni chocan con Bootstrap ni con el design system de la app.
   encapsulation: ViewEncapsulation.Emulated,
-  imports: [RouterLink, TranslatePipe, ReactiveFormsModule, ...CAMPOS_FALTANTES],
+  imports: [RouterLink, TranslatePipe, ReactiveFormsModule, SiteHeaderComponent, SiteFooterComponent, ...CAMPOS_FALTANTES],
   templateUrl: './landing-page.component.html',
-  // La base común (tokens, cabecera, pie, botones, campos) va primero: la
-  // landing la completa y, donde hace falta, la sobrescribe.
-  styleUrls: ['../public-site/styles/accueil-base.css', './landing-page.component.css'],
+  // Primero la base común (reinicio y botones; tokens, secciones y campos): la
+  // landing la completa y, donde hace falta, la sobrescribe. Cabecera y pie
+  // son app-site-header y app-site-footer.
+  styleUrls: [
+    '../public-site/styles/accueil-core.css',
+    '../public-site/styles/accueil-base.css',
+    './landing-page.component.css',
+  ],
   host: { class: 'e3-home e3-accueil' },
 })
 export class LandingPageComponent implements OnInit {
@@ -56,10 +62,6 @@ export class LandingPageComponent implements OnInit {
   private edgeErrors = inject(EdgeErrorService);
 
   readonly lang = inject(LangService);
-  readonly langs = this.lang.langs;
-  readonly langNames = LANG_NAMES;
-  /** Menú de la cabecera por debajo de 1360 px. */
-  readonly menu = mobileMenu();
 
   // ── Datos estructurales ───────────────────────────────────────────────────
   readonly media = MEDIA;
@@ -195,28 +197,12 @@ export class LandingPageComponent implements OnInit {
 
   // ── Navegación ────────────────────────────────────────────────────────────
 
-  setLang(l: Lang): void { this.lang.set(l); }
-
-  onLangChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value as Lang;
-    if (this.langs.includes(value)) this.setLang(value);
-  }
-
   /** Desplazamiento suave a una sección de la propia landing. */
   goTo(id: string, event?: Event): void {
     event?.preventDefault();
     const el = this.host.querySelector<HTMLElement>('#' + id);
     if (!el) return;
     el.scrollIntoView({ behavior: this.reducedMotion() ? 'auto' : 'smooth', block: 'start' });
-  }
-
-  /**
-   * Vuelve al principio de la landing. Hace falta además del `routerLink="/"`:
-   * al estar ya en `/` el router ignora la navegación y el scroll no se movería.
-   */
-  goTop(event?: Event): void {
-    event?.preventDefault();
-    window.scrollTo({ top: 0, behavior: this.reducedMotion() ? 'auto' : 'smooth' });
   }
 
   // ── Diálogo del formulario ────────────────────────────────────────────────

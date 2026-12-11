@@ -1,12 +1,12 @@
 /* Hallmark · sistema compartido del sitio público (port del diseño «Estimation3D - Accueil») · tone: utilitarian-warm · anchor hue: amber
  *
- * Base común de las páginas públicas (/, /entrepreneurs, /journal y
- * /mentions-legales): tipografías, tokens --lp-*, cabecera con menú desplegable
- * por debajo de 1360 px (lógica en ../mobile-menu.ts), pie, botones, piezas de
- * sección, FAQ, llamada final y campos de formulario. Cada página lo declara como primer `styleUrl` y
- * añade después sus propias piezas. Con encapsulación emulada estas reglas se
- * aplican por separado a cada componente; no tocan el resto de la aplicación
- * ni el design system de src/styles/tokens.css.
+ * Base de las páginas públicas (/, /entrepreneurs, /journal y
+ * /mentions-legales): tipografías, tokens --lp-*, piezas de sección, FAQ,
+ * llamada final y campos de formulario. Cada página declara primero
+ * accueil-core.css (reinicio y botones, compartido con la cabecera y el pie),
+ * después esta hoja y por último sus propias piezas. Con encapsulación emulada
+ * estas reglas se aplican por separado a cada componente; no tocan el resto de
+ * la aplicación ni el design system de src/styles/tokens.css.
  *
  * Ajustes de contraste respecto al diseño original: eyebrow #8E6A3E → #88663C
  * y borde de campo #B9A88F → #9B8D78 (WCAG AA, 4.5:1 y 3:1).
@@ -91,97 +91,7 @@
   -webkit-font-smoothing: antialiased;
 }
 
-/* ── Base (neutraliza el reboot de Bootstrap dentro de la landing) ────────── */
-*, *::before, *::after { box-sizing: border-box; }
-h1, h2, h3, p, ul, ol, dl, dd, figure, hgroup { margin: 0; }
-ul, ol { padding: 0; list-style: none; }
-img, video { display: block; max-width: 100%; }
-button, input, select, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-a { color: var(--lp-ink); }
-a:hover { color: var(--lp-brown-hover); }
-:focus-visible { outline: 3px solid var(--lp-ink); outline-offset: 3px; }
-.dark :focus-visible { outline-color: var(--lp-gold); }
-.dark a:hover { color: var(--lp-gold); }
-
-/* El diseño mide 1280 px de contenido sin contar el relleno (content-box). */
-.wrap {
-  max-width: 1360px;
-  margin-left: auto;
-  margin-right: auto;
-  padding-left: 40px;
-  padding-right: 40px;
-}
 section[id] { scroll-margin-top: var(--lp-header-h); }
-
-/* ── Botones ──────────────────────────────────────────────────────────────── */
-.cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  border: none;
-  background: var(--lp-gold);
-  color: var(--lp-ink);
-  font-family: var(--lp-font-display);
-  font-weight: 700;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: transform 0.15s var(--lp-ease), background-color 0.15s var(--lp-ease);
-}
-.cta:hover { background: var(--lp-gold-2); color: var(--lp-ink); transform: translateY(-2px); }
-/* `.dark a:hover` pesa más que `.cta:hover` y dejaría un <a class="cta"> en
-   dorado sobre dorado dentro de las bandas oscuras. */
-.dark a.cta:hover { color: var(--lp-ink); }
-.cta:active { transform: translateY(0); }
-.cta-sm { height: 44px; padding: 0 18px; border-radius: 6px; font-size: 16px; }
-.cta-md { min-height: 56px; padding: 0 28px; border-radius: 6px; font-size: 18px; letter-spacing: -0.005em; }
-.cta-xl {
-  min-height: 72px;
-  padding: 0 36px;
-  gap: 14px;
-  border-radius: 999px;
-  font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-.cta-dark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 64px;
-  padding: 0 36px;
-  border: none;
-  border-radius: 6px;
-  background: var(--lp-ink);
-  color: var(--lp-paper);
-  font-family: var(--lp-font-display);
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  transition: background-color 0.15s var(--lp-ease);
-}
-.cta-dark:hover { background: var(--lp-ink-3); }
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 44px;
-  height: 44px;
-  border: 1.5px solid var(--lp-paper);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--lp-paper);
-  font-family: var(--lp-font-display);
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: background-color 0.15s var(--lp-ease), color 0.15s var(--lp-ease);
-}
-.pill:hover { background: var(--lp-on-dark-tint); color: var(--lp-gold); }
 
 /* Enlaces de texto */
 .ul-link {
@@ -212,54 +122,6 @@ section[id] { scroll-margin-top: var(--lp-header-h); }
   text-underline-offset: 5px;
 }
 .tel-plain { color: var(--lp-ink); white-space: nowrap; }
-
-/* ── Cabecera ─────────────────────────────────────────────────────────────── */
-.hdr {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: var(--lp-ink);
-}
-.hdr-in {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-.hdr-logo { display: flex; flex: none; }
-.logo { height: 64px; width: auto; }
-.hdr-nav { display: flex; align-items: center; gap: 24px; }
-.navlinks { display: flex; align-items: center; gap: 24px; }
-.navlinks a {
-  font-family: var(--lp-font-display);
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--lp-paper);
-  text-decoration: none;
-  white-space: nowrap;
-}
-/* Pestaña de la página actual. */
-.navlinks a[aria-current='page'] { color: var(--lp-gold); }
-.hdr-cta { flex: none; }
-.hdr-tools { display: flex; align-items: center; gap: 8px; flex: none; }
-.lang-wrap { position: relative; display: inline-flex; }
-.lang {
-  appearance: none;
-  -webkit-appearance: none;
-  padding: 0 26px 0 14px;
-  cursor: pointer;
-}
-.lang option { color: var(--lp-ink); background: var(--lp-card); }
-.lang-chev {
-  position: absolute;
-  right: 11px;
-  top: 50%;
-  margin-top: -5px;
-  color: var(--lp-paper);
-  pointer-events: none;
-}
 
 /* Realces de titular: texto dorado (fondo oscuro) y subrayado de rotulador (fondo claro). */
 .hl-d { color: var(--lp-gold); }
@@ -444,50 +306,6 @@ section[id] { scroll-margin-top: var(--lp-header-h); }
 }
 .final a:hover { color: var(--lp-ink-3); }
 
-/* ── Pie de página ────────────────────────────────────────────────────────── */
-.ftr { background: var(--lp-ink); }
-.ftr-in {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-top: 28px;
-  padding-bottom: 28px;
-}
-.ftr-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; min-width: 0; }
-.ftr-logo { height: 84px; width: auto; }
-.ftr-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-family: var(--lp-font-display);
-  font-size: 15px;
-  line-height: 1.4;
-  font-weight: 500;
-  color: var(--lp-on-dark-muted);
-}
-.ftr-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
-.ftr-nav a, .ftr-lang {
-  font-family: var(--lp-font-display);
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--lp-paper);
-  white-space: nowrap;
-}
-.ftr-lang {
-  padding: 0;
-  border: none;
-  background: transparent;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.ftr-lang:hover { color: var(--lp-gold); }
-.ftr-nav .ftr-tel { font-size: 20px; font-weight: 800; color: var(--lp-gold); text-decoration: none; }
-
-/* ── Barra móvil ──────────────────────────────────────────────────────────── */
-.mcta { display: none; }
-
 /* ── Campos de formulario ─────────────────────────────────────────────────── */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field label, .field-set legend {
@@ -541,176 +359,12 @@ textarea.input { height: auto; min-height: 104px; padding: 12px 14px; line-heigh
 .input.lp-invalid { border-color: var(--lp-error); }
 .field-err { font-size: 15px; color: var(--lp-error); }
 
-/* ── Menú de la cabecera ──────────────────────────────────────────────────── */
-/* Acceso e idioma dentro del panel, cuando la cabecera no da para ellos (≤900 px). */
-.navlinks .menu-login {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  font-size: 18px;
-  font-weight: 600;
-}
-.menu-langs { display: flex; gap: 4px; }
-.menu-lang {
-  min-width: 44px;
-  height: 44px;
-  padding: 0 8px;
-  border: 1.5px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--lp-on-dark-muted);
-  font-family: var(--lp-font-display);
-  font-size: 15px;
-  font-weight: 700;
-  transition: color 0.15s var(--lp-ease);
-}
-.menu-lang:hover { color: var(--lp-gold); }
-.menu-lang[aria-pressed='true'] { border-color: var(--lp-paper); color: var(--lp-paper); }
-@keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } }
-
 /* ── Responsive ───────────────────────────────────────────────────────────── */
-/* Cuatro enlaces + CTA + teléfono + acceso + idioma piden ~1260 px en francés:
-   por debajo de 1360 px los enlaces pasan al menú desplegable (mobile-menu.ts).
-   El teléfono va siempre como botón redondo: enlace tel:, número en el título. */
-.hdr-menu-btn, .menu-extra { display: none; }
-@media (min-width: 1360px) {
-  .navlinks { gap: 20px; }
-}
-@media (max-width: 1359px) {
-  /* Va antes del panel en el DOM (orden del foco) y se pinta al final. */
-  .hdr-menu-btn { display: inline-flex; order: 1; margin-left: -16px; }
-  .hdr-menu-btn[aria-expanded='true'] { background: var(--lp-paper); color: var(--lp-ink); }
-  .hdr-menu-btn[aria-expanded='true']:hover { background: var(--lp-gold); border-color: var(--lp-gold); }
-
-  /* Velo sobre la página: z-index -1 dentro del contexto de apilamiento de la
-     cabecera, así queda por encima de la página y por debajo de la cabecera.
-     Un clic en él cierra el menú. */
-  .menu-open::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: var(--lp-overlay);
-  }
-  .navlinks {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0;
-    max-height: calc(100dvh - var(--lp-header-h));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 8px 40px 24px;
-    border-top: 1px solid var(--lp-on-dark-line);
-    /* Sobre el hero, también en tinta, el filete marca dónde acaba el panel. */
-    border-bottom: 2px solid var(--lp-gold);
-    background: var(--lp-ink);
-  }
-  .menu-open .navlinks { display: flex; animation: menu-in 0.18s var(--lp-ease); }
-  .navlinks > a {
-    display: flex;
-    align-items: center;
-    min-height: 64px;
-    border-bottom: 1px solid var(--lp-on-dark-line);
-    font-size: 26px;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-  }
-  /* El filete dorado del panel ya cierra la lista. */
-  .navlinks > a:last-of-type { border-bottom: 0; }
-  .navlinks a:focus-visible { outline-offset: -3px; }
-}
-/* De 761 a 768 px el logo, el botón de visita, el teléfono, el acceso, el
-   idioma y el menú no caben en francés ni en español: acceso e idioma pasan
-   al panel. */
-@media (max-width: 900px) {
-  .hdr-login, .hdr-tools .lang-wrap { display: none; }
-  .navlinks > a:last-of-type { border-bottom: 1px solid var(--lp-on-dark-line); }
-  .menu-extra {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px 16px;
-    padding-top: 16px;
-  }
-}
 @media (max-width: 760px) {
   :host { --lp-header-h: 64px; }
-  .wrap { padding-left: 20px; padding-right: 20px; }
-  .tap { display: inline-flex; align-items: center; min-height: 44px; }
-
-  .hdr-cta { display: none; }
-  .logo { height: 48px; }
-
-  /* Con la barra de abajo fija, el panel se queda por encima de ella. */
-  .navlinks {
-    max-height: calc(100dvh - var(--lp-header-h) - 68px - env(safe-area-inset-bottom));
-    padding: 4px 20px 24px;
-  }
-  .navlinks > a { min-height: 56px; font-size: 22px; }
 
   .sec { padding-top: 56px; padding-bottom: 56px; }
-  /* Botones: nunca más anchos que la pantalla; si el texto no cabe, se parte. */
-  .cta, .cta-dark { max-width: 100%; white-space: normal; text-align: center; }
   .faq-more .cta { flex: 1 1 100%; }
 
   .final { padding: 72px 20px 80px; }
-
-  .ftr { padding-bottom: 68px; }
-  .ftr-logo { height: 64px; }
-
-  .mcta {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 30;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-    background: var(--lp-ink);
-  }
-  .mcta-call {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 48px;
-    border: 1.5px solid var(--lp-paper);
-    border-radius: 6px;
-    font-family: var(--lp-font-display);
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--lp-paper);
-    text-decoration: none;
-  }
-  .mcta-call:hover { color: var(--lp-gold); border-color: var(--lp-gold); }
-  .mcta-cta { flex: 1.4; height: 48px; border-radius: 6px; font-size: 17px; }
-}
-@media (max-width: 400px) {
-  .logo { height: 40px; }
-  .hdr-in { gap: 12px; }
-  .cta-xl { min-height: 64px; padding: 0 22px; font-size: 19px; }
-  .cta-md { padding: 0 20px; font-size: 17px; }
-  .cta-dark { padding: 0 22px; font-size: 18px; }
-}
-/* A 320 px «Demander une visite» / «Solicitar una visita» no cabía en una
-   línea: el botón gana ancho a costa de «Appeler», que es corto. */
-@media (max-width: 360px) {
-  .mcta { gap: 8px; padding-left: 12px; padding-right: 12px; }
-  .mcta-cta { flex: 1.8; font-size: 16px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cta, .cta:hover { transition: none; transform: none; }
-  .menu-open .navlinks { animation: none; }
-  .menu-lang { transition: none; }
 }

@@ -1,0 +1,108 @@
+/* Hallmark · component: pie y barra móvil del sitio público (site-footer) · theme: studied-DNA «Estimation3D - Accueil»
+ * states: default · hover · focus — sin disabled / loading / error / success:
+ *   solo enlaces y botones de idioma.
+ * contrast: papel y dorado sobre tinta, ≥ 7:1.
+ *
+ * Pie con datos, Instagram, enlaces e idiomas; por debajo de 761 px, barra fija con
+ * «Appeler» y el botón de la página. Los tokens --lp-* llegan heredados.
+ */
+
+:host { display: contents; }
+
+/* ── Pie de página ────────────────────────────────────────────────────────── */
+.ftr { background: var(--lp-ink); }
+.ftr-in {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 28px;
+  padding-bottom: 28px;
+}
+.ftr-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; min-width: 0; }
+.ftr-logo { height: 84px; width: auto; }
+.ftr-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--lp-font-display);
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: var(--lp-on-dark-muted);
+}
+.ftr-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.ftr-nav a, .ftr-lang {
+  font-family: var(--lp-font-display);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--lp-paper);
+  white-space: nowrap;
+}
+.ftr-lang {
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ftr-lang:hover { color: var(--lp-gold); }
+.ftr-nav .ftr-tel { font-size: 20px; font-weight: 800; color: var(--lp-gold); text-decoration: none; }
+/* Icono de Instagram: zona táctil de 44 px; el margen negativo deja la fila con
+   la misma altura y separación que los enlaces de texto. */
+.ftr-nav .ftr-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px;
+  border-radius: 6px;
+}
+.ftr-social svg { display: block; }
+
+/* ── Barra móvil ──────────────────────────────────────────────────────────── */
+.mcta { display: none; }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .ftr { padding-bottom: 68px; }
+  .ftr-logo { height: 64px; }
+
+  .mcta {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--lp-ink);
+  }
+  .mcta-call {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+    border: 1.5px solid var(--lp-paper);
+    border-radius: 6px;
+    font-family: var(--lp-font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--lp-paper);
+    text-decoration: none;
+  }
+  .mcta-call:hover { color: var(--lp-gold); border-color: var(--lp-gold); }
+  .mcta-cta { flex: 1.4; height: 48px; border-radius: 6px; font-size: 17px; }
+}
+/* A 320 px «Demander une visite» / «Solicitar una visita» no cabía en una
+   línea: el botón gana ancho a costa de «Appeler», que es corto. */
+@media (max-width: 360px) {
+  .mcta { gap: 8px; padding-left: 12px; padding-right: 12px; }
+  .mcta-cta { flex: 1.8; font-size: 16px; }
+}

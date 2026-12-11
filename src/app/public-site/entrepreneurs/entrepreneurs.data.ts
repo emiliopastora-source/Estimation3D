@@ -5,7 +5,7 @@
  * `landing.*` de la landing.
  */
 
-export { EMAIL, LANG_NAMES, MEDIA, PHONE } from '../../landing-page/landing.data';
+export { EMAIL, PHONE } from '../../landing-page/landing.data';
 
 /** Imagen del hero: plano 3D de un dossier real (Jolicoeur). */
 export const PLAN_IMAGE = 'assets/landing/accueil/plan-3d-jolicoeur.webp';

@@ -13,12 +13,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { SERVICIOS_FALLBACK, Servicio } from '../../models';
 import { AuthSupabaseService } from '../../services/auth-supabase.service';
 import { EdgeErrorService } from '../../services/edge-error.service';
-import { Lang, LangService } from '../../services/lang.service';
+import { LangService } from '../../services/lang.service';
 import { SolicitudConstructorService } from '../../services/solicitud-constructor.service';
-import { mobileMenu } from '../mobile-menu';
 import { scrollOnArrival } from '../scroll-on-arrival';
+import { SiteFooterComponent } from '../site-footer/site-footer.component';
+import { SiteHeaderComponent } from '../site-header/site-header.component';
 import {
-  BENEFITS, EMAIL, FAQ_IDS, LANG_NAMES, MEDIA, PHONE, PLAN_IMAGE, PROBLEM_CELLS, REQUIREMENTS,
+  BENEFITS, EMAIL, FAQ_IDS, PHONE, PLAN_IMAGE, PROBLEM_CELLS, REQUIREMENTS,
   SPECIALTY_SLOTS, STEPS,
 } from './entrepreneurs.data';
 import { CAMPOS_FALTANTES } from '../../shared/ui/campos-faltantes/campos-faltantes.component';
@@ -40,8 +41,9 @@ function especialidadRequerida(ctrl: AbstractControl): ValidationErrors | null {
 
 /**
  * Entrepreneurs — página pública (sin guard). Comparte el diseño de la landing
- * («Estimation3D - Accueil»): la base visual vive en
- * `../styles/accueil-base.css` y esta página sólo añade sus piezas.
+ * («Estimation3D - Accueil»): la base visual vive en `../styles/`, cabecera y
+ * pie son `app-site-header` y `app-site-footer`, y esta página sólo añade sus
+ * piezas.
  *
  * El formulario es reactivo y valida en el cliente antes de enviar; la FAQ usa
  * `<details>` nativo, igual que la landing, sin estado en TypeScript.
@@ -50,9 +52,9 @@ function especialidadRequerida(ctrl: AbstractControl): ValidationErrors | null {
     selector: 'app-entrepreneurs',
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.Emulated,
-    imports: [RouterLink, TranslatePipe, ReactiveFormsModule, ...CAMPOS_FALTANTES],
+    imports: [RouterLink, TranslatePipe, ReactiveFormsModule, SiteHeaderComponent, SiteFooterComponent, ...CAMPOS_FALTANTES],
     templateUrl: './entrepreneurs.component.html',
-    styleUrls: ['../styles/accueil-base.css', './entrepreneurs.component.css'],
+    styleUrls: ['../styles/accueil-core.css', '../styles/accueil-base.css', './entrepreneurs.component.css'],
     host: { class: 'e3-pros e3-accueil' },
 })
 export class EntrepreneursComponent implements OnInit {
@@ -65,12 +67,7 @@ export class EntrepreneursComponent implements OnInit {
   private host = inject(ElementRef<HTMLElement>).nativeElement as HTMLElement;
 
   readonly lang = inject(LangService);
-  readonly langs = this.lang.langs;
-  readonly langNames = LANG_NAMES;
-  /** Menú de la cabecera por debajo de 1360 px. */
-  readonly menu = mobileMenu();
 
-  readonly media = MEDIA;
   readonly planImage = PLAN_IMAGE;
   readonly phone = PHONE;
   readonly email = EMAIL;
@@ -165,13 +162,6 @@ export class EntrepreneursComponent implements OnInit {
   }
 
   // ── Navegación ────────────────────────────────────────────────────────────
-
-  setLang(l: Lang): void { this.lang.set(l); }
-
-  onLangChange(event: Event): void {
-    const value = (event.target as HTMLSelectElement).value as Lang;
-    if (this.langs.includes(value)) this.setLang(value);
-  }
 
   /**
    * Desplazamiento suave a una sección de la propia página. Se busca dentro del

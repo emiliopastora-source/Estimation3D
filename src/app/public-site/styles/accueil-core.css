@@ -1,0 +1,99 @@
+/* Hallmark · base común del sitio público «Estimation3D - Accueil» · tone: utilitarian-warm · anchor hue: amber
+ *
+ * Lo que comparten las páginas públicas (/, /entrepreneurs, /journal,
+ * /mentions-legales) y su cabecera y pie (site-header, site-footer): reinicio
+ * frente al reboot de Bootstrap, enlaces y foco, bandas oscuras, `.wrap`,
+ * botones y `.tap`. Va siempre como primer `styleUrl`. Sin `:host`: los tokens
+ * --lp-* los define la página (accueil-base.css) y la cabecera y el pie los
+ * heredan.
+ */
+
+/* ── Base (neutraliza el reboot de Bootstrap) ────────── */
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, hgroup { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+img, video { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--lp-ink); }
+a:hover { color: var(--lp-brown-hover); }
+:focus-visible { outline: 3px solid var(--lp-ink); outline-offset: 3px; }
+.dark :focus-visible { outline-color: var(--lp-gold); }
+.dark a:hover { color: var(--lp-gold); }
+
+/* El diseño mide 1280 px de contenido sin contar el relleno (content-box). */
+.wrap {
+  max-width: 1360px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 40px;
+  padding-right: 40px;
+}
+/* ── Botones ──────────────────────────────────────────────────────────────── */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: none;
+  background: var(--lp-gold);
+  color: var(--lp-ink);
+  font-family: var(--lp-font-display);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s var(--lp-ease), background-color 0.15s var(--lp-ease);
+}
+.cta:hover { background: var(--lp-gold-2); color: var(--lp-ink); transform: translateY(-2px); }
+/* `.dark a:hover` pesa más que `.cta:hover` y dejaría un <a class="cta"> en
+   dorado sobre dorado dentro de las bandas oscuras. */
+.dark a.cta:hover { color: var(--lp-ink); }
+.cta:active { transform: translateY(0); }
+.cta-sm { height: 44px; padding: 0 18px; border-radius: 6px; font-size: 16px; }
+.cta-md { min-height: 56px; padding: 0 28px; border-radius: 6px; font-size: 18px; letter-spacing: -0.005em; }
+.cta-xl {
+  min-height: 72px;
+  padding: 0 36px;
+  gap: 14px;
+  border-radius: 999px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.cta-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 0 36px;
+  border: none;
+  border-radius: 6px;
+  background: var(--lp-ink);
+  color: var(--lp-paper);
+  font-family: var(--lp-font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition: background-color 0.15s var(--lp-ease);
+}
+.cta-dark:hover { background: var(--lp-ink-3); }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .wrap { padding-left: 20px; padding-right: 20px; }
+  .tap { display: inline-flex; align-items: center; min-height: 44px; }
+
+  /* Botones: nunca más anchos que la pantalla; si el texto no cabe, se parte. */
+  .cta, .cta-dark { max-width: 100%; white-space: normal; text-align: center; }
+}
+@media (max-width: 400px) {
+  .cta-xl { min-height: 64px; padding: 0 22px; font-size: 19px; }
+  .cta-md { padding: 0 20px; font-size: 17px; }
+  .cta-dark { padding: 0 22px; font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta, .cta:hover { transition: none; transform: none; }
+}

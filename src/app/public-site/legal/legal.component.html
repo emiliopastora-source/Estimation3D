@@ -6,69 +6,7 @@
      y `legal.*`; la cabecera y el pie reutilizan `home.*` y `landing.*`.
      ═══════════════════════════════════════════════════════════════════════════ -->
 
-<!-- ─────────── CABECERA ─────────── -->
-<header class="hdr dark" [class.menu-open]="menu.open()">
-  <div class="wrap hdr-in">
-    <a routerLink="/" class="hdr-logo" [attr.aria-label]="'home.nav.home_aria' | translate">
-      <img class="logo" [src]="media.logo" [alt]="'home.nav.logo_alt' | translate" width="640" height="175" />
-    </a>
-
-    <nav class="hdr-nav" [attr.aria-label]="'home.nav.primary_aria' | translate">
-      <!-- Por debajo de 1360 px. Va antes del panel en el DOM para que el foco
-           pase del botón a las opciones; visualmente queda al final (order). -->
-      <button type="button" class="pill hdr-menu-btn" aria-controls="hdr-menu"
-              [attr.aria-expanded]="menu.open()" [attr.aria-label]="'landing.nav.menu' | translate"
-              (click)="menu.toggle()">
-        @if (menu.open()) {
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
-        } @else {
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-        }
-      </button>
-      <div class="navlinks" id="hdr-menu">
-        <a routerLink="/" fragment="processus">{{ 'home.nav.how' | translate }}</a>
-        <a routerLink="/" fragment="services">{{ 'home.nav.services' | translate }}</a>
-        <a routerLink="/entrepreneurs">{{ 'home.nav.contractors' | translate }}</a>
-        <a routerLink="/mentions-legales" aria-current="page">{{ 'home.legal.title' | translate }}</a>
-        <!-- Solo en el panel por debajo de 900 px, donde la cabecera no tiene sitio para ellos. -->
-        <div class="menu-extra">
-          <a routerLink="/login" class="menu-login">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
-            {{ 'landing.nav.login' | translate }}
-          </a>
-          <div class="menu-langs" role="group" [attr.aria-label]="'home.nav.lang_aria' | translate">
-            @for (l of langs; track l) {
-              <button type="button" class="menu-lang" [attr.lang]="l" [attr.aria-label]="langNames[l]"
-                      [attr.aria-pressed]="lang.current() === l" (click)="setLang(l)">{{ l.toUpperCase() }}</button>
-            }
-          </div>
-        </div>
-      </div>
-      <!-- `/#dossier` abre el formulario de visita de la landing. -->
-      <a routerLink="/" fragment="dossier" class="cta cta-sm hdr-cta">{{ 'home.nav.cta' | translate }}</a>
-
-      <div class="hdr-tools">
-        <a class="pill hdr-tel-ic" [href]="phone.href"
-           [attr.aria-label]="'landing.nav.phone_aria' | translate" [title]="phone.label">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-        </a>
-        <a routerLink="/login" class="pill hdr-login"
-           [attr.aria-label]="'landing.nav.login' | translate" [title]="'landing.nav.login' | translate">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
-        </a>
-        <span class="lang-wrap">
-          <select class="pill lang" (change)="onLangChange($event)"
-                  [attr.aria-label]="'home.nav.lang_aria' | translate">
-            @for (l of langs; track l) {
-              <option [value]="l" [selected]="lang.current() === l" [attr.lang]="l">{{ l.toUpperCase() }}</option>
-            }
-          </select>
-          <svg class="lang-chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5l3 3 3-3"/></svg>
-        </span>
-      </div>
-    </nav>
-  </div>
-</header>
+<app-site-header page="legal" />
 
 <main>
 
@@ -137,35 +75,5 @@
   </div>
 </main>
 
-<!-- ─────────── PIE ─────────── -->
-<footer class="ftr dark">
-  <div class="wrap ftr-in">
-    <div class="ftr-brand">
-      <img class="ftr-logo" [src]="media.logo" alt="Estimation3D" width="640" height="175" loading="lazy" />
-      <p class="ftr-meta">
-        <span>{{ 'home.footer.service' | translate }}</span>
-        <span>{{ 'home.footer.rbq' | translate }}</span>
-      </p>
-    </div>
-
-    <nav class="ftr-nav" [attr.aria-label]="'home.footer.nav_aria' | translate">
-      <a class="ftr-tel tap" [href]="phone.href">{{ phone.label }}</a>
-      <a class="tap" [href]="'mailto:' + email">{{ email }}</a>
-      <a class="tap" routerLink="/">{{ 'legal.crumbs.home' | translate }}</a>
-      <a class="tap" routerLink="/journal">{{ 'landing.nav.journal' | translate }}</a>
-      <a class="tap" routerLink="/entrepreneurs">{{ 'landing.nav.contractors' | translate }}</a>
-      <a class="tap" routerLink="/login">{{ 'landing.nav.login' | translate }}</a>
-      @for (l of langs; track l) {
-        @if (l !== lang.current()) {
-          <button type="button" class="ftr-lang tap" [attr.lang]="l" (click)="setLang(l)">{{ langNames[l] }}</button>
-        }
-      }
-    </nav>
-  </div>
-</footer>
-
-<!-- ─────────── BARRA MÓVIL ─────────── -->
-<div class="mcta">
-  <a class="mcta-call" [href]="phone.href" [attr.aria-label]="'landing.nav.phone_aria' | translate">{{ 'home.mobile.call' | translate }}</a>
-  <a routerLink="/" fragment="dossier" class="cta mcta-cta">{{ 'home.nav.cta' | translate }}</a>
-</div>
+<!-- Pie y barra fija del móvil. -->
+<app-site-footer page="legal" />

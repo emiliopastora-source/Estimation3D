@@ -2,8 +2,9 @@
  * pre-emit critique: P4 H4 E4 S4 R4 V3
  *
  * Sólo las piezas propias de esta página. Tokens --lp-*, tipografías,
- * cabecera, pie, botones, pasos, FAQ, llamada final y campos llegan de
- * ../styles/accueil-base.css, que se carga antes que este archivo.
+ * botones, pasos, FAQ, llamada final y campos llegan de ../styles/
+ * (accueil-core.css y accueil-base.css), que se cargan antes que este archivo;
+ * cabecera y pie son app-site-header y app-site-footer.
  * Ritmo de bandas: hero oscuro · problema y proceso en papel · ventajas en
  * oscuro · exigencias (caja) y dominios en papel · FAQ · candidatura en oscuro
  * · llamada final dorada · pie oscuro.

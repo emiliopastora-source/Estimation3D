@@ -1,9 +1,10 @@
 /* Hallmark · redesign: Le Journal sobre el sistema de la landing («Estimation3D - Accueil») · tone: editorial-warm · anchor hue: amber
  * pre-emit critique: P4 H4 E4 S4 R5 V3
  *
- * Sólo las piezas propias de esta página. Tokens --lp-*, tipografías,
- * cabecera, pie, botones, llamada final y barra móvil llegan de
- * ../styles/accueil-base.css, que se carga antes que este archivo.
+ * Sólo las piezas propias de esta página. Tokens --lp-*, tipografías, botones
+ * y llamada final llegan de ../styles/ (accueil-core.css y accueil-base.css),
+ * que se cargan antes que este archivo; cabecera, pie y barra móvil son
+ * app-site-header y app-site-footer.
  * Ritmo de bandas: cabecera de revista en tinta · filtro y fichas en papel ·
  * ficha destacada en tinta 2 · llamada final dorada · pie oscuro.
  */

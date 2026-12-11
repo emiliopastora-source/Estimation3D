@@ -17,6 +17,7 @@ export const MEDIA = {
 
 export const PHONE = { href: 'tel:+15145108819', label: '514 510-8819' } as const;
 export const EMAIL = 'info@estimation3d.com';
+export const INSTAGRAM = 'https://www.instagram.com/estimation3d/';
 
 export type ServiceKey = 'mold' | 'asbestos' | 'water' | 'demolition' | 'insulation' | 'renovation';
 

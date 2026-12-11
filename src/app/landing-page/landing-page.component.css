@@ -2,9 +2,9 @@
  *
  * Piezas propias de la landing (hero con escaneo, ejemplo, servicios,
  * entrepreneurs, diálogo del formulario). Las mentions légales tienen página
- * propia (/mentions-legales). Tokens,
- * tipografías, cabecera, pie, botones y campos llegan de
- * ../public-site/styles/accueil-base.css, que se carga antes que este archivo.
+ * propia (/mentions-legales). Tokens, tipografías, botones y campos llegan de
+ * ../public-site/styles/ (accueil-core.css y accueil-base.css), que se cargan
+ * antes que este archivo; cabecera y pie son app-site-header y app-site-footer.
  */
 
 /* Radio de la máscara que descubre el modelo 3D en el hero (animable). */

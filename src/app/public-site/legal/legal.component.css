@@ -1,9 +1,10 @@
 /* Hallmark · page: Mentions légales sobre el sistema de la landing («Estimation3D - Accueil») · tone: utilitarian-warm · anchor hue: amber
  * pre-emit critique: P4 H4 E4 S4 R5 V3
  *
- * Sólo las piezas propias de esta página. Tokens --lp-*, tipografías,
- * cabecera, pie y barra móvil llegan de ../styles/accueil-base.css, que se
- * carga antes que este archivo.
+ * Sólo las piezas propias de esta página. Tokens --lp-* y tipografías llegan
+ * de ../styles/ (accueil-core.css y accueil-base.css), que se cargan antes que
+ * este archivo; cabecera, pie y barra móvil son app-site-header y
+ * app-site-footer.
  * Ritmo: título y datos de la empresa en tinta (los datos son lo que se viene
  * a buscar) · índice fijo + bloques de lectura en papel · pie oscuro. Sin
  * llamada final dorada: es una página de consulta, no de venta.

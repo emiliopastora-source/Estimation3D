@@ -1,0 +1,198 @@
+/* Hallmark · component: cabecera del sitio público (site-header) · theme: studied-DNA «Estimation3D - Accueil»
+ * states: default · hover · focus · current (aria-current) · menu open (aria-expanded) — sin
+ *   disabled / loading / error / success: la cabecera no lanza acciones asíncronas.
+ * contrast: papel y dorado sobre tinta, ≥ 7:1.
+ *
+ * Logo, enlaces, botón de la página, teléfono, acceso, idioma y, por debajo de
+ * 1360 px, el menú desplegable (mobile-menu.ts). Los tokens --lp-* llegan
+ * heredados de la página.
+ */
+
+/* Sin caja propia: la cabecera queda pegada (sticky) a lo largo de toda la página. */
+:host { display: contents; }
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--lp-paper);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lp-paper);
+  font-family: var(--lp-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.15s var(--lp-ease), color 0.15s var(--lp-ease);
+}
+.pill:hover { background: var(--lp-on-dark-tint); color: var(--lp-gold); }
+
+/* ── Cabecera ─────────────────────────────────────────────────────────────── */
+.hdr {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--lp-ink);
+}
+.hdr-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.hdr-logo { display: flex; flex: none; }
+.logo { height: 64px; width: auto; }
+.hdr-nav { display: flex; align-items: center; gap: 24px; }
+.navlinks { display: flex; align-items: center; gap: 24px; }
+.navlinks a {
+  font-family: var(--lp-font-display);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--lp-paper);
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* Pestaña de la página actual. */
+.navlinks a[aria-current='page'] { color: var(--lp-gold); }
+.hdr-cta { flex: none; }
+.hdr-tools { display: flex; align-items: center; gap: 8px; flex: none; }
+.lang-wrap { position: relative; display: inline-flex; }
+.lang {
+  appearance: none;
+  -webkit-appearance: none;
+  padding: 0 26px 0 14px;
+  cursor: pointer;
+}
+.lang option { color: var(--lp-ink); background: var(--lp-card); }
+.lang-chev {
+  position: absolute;
+  right: 11px;
+  top: 50%;
+  margin-top: -5px;
+  color: var(--lp-paper);
+  pointer-events: none;
+}
+
+/* ── Menú de la cabecera ──────────────────────────────────────────────────── */
+/* Acceso e idioma dentro del panel, cuando la cabecera no da para ellos (≤900 px). */
+.navlinks .menu-login {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.menu-langs { display: flex; gap: 4px; }
+.menu-lang {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lp-on-dark-muted);
+  font-family: var(--lp-font-display);
+  font-size: 15px;
+  font-weight: 700;
+  transition: color 0.15s var(--lp-ease);
+}
+.menu-lang:hover { color: var(--lp-gold); }
+.menu-lang[aria-pressed='true'] { border-color: var(--lp-paper); color: var(--lp-paper); }
+@keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } }
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+/* Cuatro enlaces + CTA + teléfono + acceso + idioma piden ~1260 px en francés:
+   por debajo de 1360 px los enlaces pasan al menú desplegable (mobile-menu.ts).
+   El teléfono va siempre como botón redondo: enlace tel:, número en el título. */
+.hdr-menu-btn, .menu-extra { display: none; }
+@media (min-width: 1360px) {
+  .navlinks { gap: 20px; }
+}
+@media (max-width: 1359px) {
+  /* Va antes del panel en el DOM (orden del foco) y se pinta al final. */
+  .hdr-menu-btn { display: inline-flex; order: 1; margin-left: -16px; }
+  .hdr-menu-btn[aria-expanded='true'] { background: var(--lp-paper); color: var(--lp-ink); }
+  .hdr-menu-btn[aria-expanded='true']:hover { background: var(--lp-gold); border-color: var(--lp-gold); }
+
+  /* Velo sobre la página: z-index -1 dentro del contexto de apilamiento de la
+     cabecera, así queda por encima de la página y por debajo de la cabecera.
+     Un clic en él cierra el menú. */
+  .menu-open::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--lp-overlay);
+  }
+  .navlinks {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    max-height: calc(100dvh - var(--lp-header-h));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px 40px 24px;
+    border-top: 1px solid var(--lp-on-dark-line);
+    /* Sobre el hero, también en tinta, el filete marca dónde acaba el panel. */
+    border-bottom: 2px solid var(--lp-gold);
+    background: var(--lp-ink);
+  }
+  .menu-open .navlinks { display: flex; animation: menu-in 0.18s var(--lp-ease); }
+  .navlinks > a {
+    display: flex;
+    align-items: center;
+    min-height: 64px;
+    border-bottom: 1px solid var(--lp-on-dark-line);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  /* El filete dorado del panel ya cierra la lista. */
+  .navlinks > a:last-of-type { border-bottom: 0; }
+  .navlinks a:focus-visible { outline-offset: -3px; }
+}
+/* De 761 a 768 px el logo, el botón de visita, el teléfono, el acceso, el
+   idioma y el menú no caben en francés ni en español: acceso e idioma pasan
+   al panel. */
+@media (max-width: 900px) {
+  .hdr-login, .hdr-tools .lang-wrap { display: none; }
+  .navlinks > a:last-of-type { border-bottom: 1px solid var(--lp-on-dark-line); }
+  .menu-extra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-top: 16px;
+  }
+}
+@media (max-width: 760px) {
+  .hdr-cta { display: none; }
+  .logo { height: 48px; }
+
+  /* Con la barra de abajo fija, el panel se queda por encima de ella. */
+  .navlinks {
+    max-height: calc(100dvh - var(--lp-header-h) - 68px - env(safe-area-inset-bottom));
+    padding: 4px 20px 24px;
+  }
+  .navlinks > a { min-height: 56px; font-size: 22px; }
+}
+@media (max-width: 400px) {
+  .logo { height: 40px; }
+  .hdr-in { gap: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-open .navlinks { animation: none; }
+  .menu-lang { transition: none; }
+}

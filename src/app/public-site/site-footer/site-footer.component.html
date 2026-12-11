@@ -1,0 +1,41 @@
+<footer class="ftr dark">
+  <div class="wrap ftr-in">
+    <div class="ftr-brand">
+      <img class="ftr-logo" [src]="media.logo" alt="Estimation3D" width="640" height="175" loading="lazy" />
+      <p class="ftr-meta">
+        <span>{{ 'home.footer.service' | translate }}</span>
+        <span>{{ 'home.footer.rbq' | translate }}</span>
+      </p>
+    </div>
+
+    <nav class="ftr-nav" [attr.aria-label]="'home.footer.nav_aria' | translate">
+      <a class="ftr-tel tap" [href]="phone.href">{{ phone.label }}</a>
+      <a class="tap" [href]="'mailto:' + email">{{ email }}</a>
+      <a class="ftr-social tap" [href]="instagram" target="_blank" rel="noopener noreferrer"
+         [attr.aria-label]="'home.footer.instagram_aria' | translate" title="Instagram">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
+      </a>
+      @for (link of links(); track link.path) {
+        <a class="tap" [routerLink]="link.path">{{ link.label | translate }}</a>
+      }
+      @for (l of langs; track l) {
+        @if (l !== lang.current()) {
+          <button type="button" class="ftr-lang tap" [attr.lang]="l" (click)="setLang(l)">{{ langNames[l] }}</button>
+        }
+      }
+    </nav>
+  </div>
+</footer>
+
+<!-- Barra fija del móvil (≤760 px): llamar y el botón principal de la página. -->
+<div class="mcta">
+  <a class="mcta-call" [href]="phone.href" [attr.aria-label]="'landing.nav.phone_aria' | translate">{{ 'home.mobile.call' | translate }}</a>
+  @let c = cta();
+  @if (c.kind === 'visit') {
+    <button type="button" class="cta mcta-cta" (click)="visit.emit()">{{ c.label | translate }}</button>
+  } @else if (c.kind === 'section') {
+    <a [href]="'#' + c.id" class="cta mcta-cta" (click)="scrollTo(c.id, $event)">{{ c.label | translate }}</a>
+  } @else {
+    <a [routerLink]="c.path" [fragment]="c.fragment" class="cta mcta-cta">{{ c.label | translate }}</a>
+  }
+</div>
