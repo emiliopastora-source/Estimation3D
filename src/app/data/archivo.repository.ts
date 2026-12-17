@@ -128,6 +128,20 @@ export class ArchivoRepository {
     if (error) throw new Error(error.message);
   }
 
+  // ── Verificación del contrato del constructor (solo administradores, RLS) ───
+
+  /** Marcar dos veces no falla ni cambia quién lo verificó primero. */
+  async marcarVerificado(archivoId: string): Promise<void> {
+    const { error } = await this.db.from('archivo_verificacion')
+      .upsert({ archivo_id: archivoId }, { onConflict: 'archivo_id', ignoreDuplicates: true });
+    if (error) throw new Error(error.message);
+  }
+
+  async quitarVerificacion(archivoId: string): Promise<void> {
+    const { error } = await this.db.from('archivo_verificacion').delete().eq('archivo_id', archivoId);
+    if (error) throw new Error(error.message);
+  }
+
   // ── Storage operations ──────────────────────────────────────────────────────
 
   async uploadToStorage(path: string, file: File): Promise<void> {

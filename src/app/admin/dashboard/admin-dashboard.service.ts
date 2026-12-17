@@ -1,15 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthSupabaseService } from '../../services/auth-supabase.service';
 import { matterportThumbFromTour } from '../../shared/util/matterport';
-import { faseObra } from '../../shared/util/avance-expediente';
-
-export interface DashboardStats {
-  expedientes:  { total: number; porEstado: Record<string, number> };
-  estimaciones: { total: number; promedioMin: number | null; promedioMax: number | null };
-  ofertas:      { total: number; porEstado: Record<string, number>; constructoresActivos: number };
-  contratos:    { total: number; porEstado: Record<string, number>; valorTotal: number };
-  obras:        { total: number; porEstado: Record<string, number>; avanceMedio: number };
-}
+import { Cartera, ContratoPropio, ExpedienteCartera, PersonaCartera, clasificarCartera } from './cartera';
 
 export interface TimelineEvent {
   id:         string;
@@ -32,69 +24,104 @@ export class AdminDashboardService {
   private auth = inject(AuthSupabaseService);
   private get db() { return this.auth.client; }
 
-  async getStats(): Promise<DashboardStats> {
-    const [expsR, estsR, ofersR, ctrsR] = await Promise.all([
-      this.db.from('expediente').select('estado'),
-      this.db.from('estimacion').select('costo_estimado, costo_estimado_max'),
-      this.db.from('oferta').select('estado, constructor_id'),
-      this.db.from('contrato').select('estado, precio_final, seguimiento:seguimiento_obra ( estado, porcentaje_avance )'),
-    ]);
+  /**
+   * Cartera viva clasificada: volumen por etapa, excepciones y lo que avanza.
+   * Una sola consulta con todo embebido; los archivados no son negocio vivo y
+   * no se traen. Un fallo se propaga: un cero por error de lectura diría «todo
+   * en orden» justo cuando no se sabe.
+   */
+  async getCartera(): Promise<Cartera> {
+    const ahora = new Date();
+    const { data, error } = await this.db
+      .from('expediente')
+      .select(`
+        id, numero, estado, fecha_visita, creado_en, actualizado_en,
+        cliente:cliente_id ( id, nombre, apellido, telefono, email ),
+        estimador:estimador_id ( id, nombre, apellido ),
+        estimacion ( costo_estimado, costo_estimado_max, actualizado_en ),
+        ofertas:oferta (
+          id, estado, precio, servicio_ids, fecha_inicio, creado_en, eliminada_en,
+          constructor:constructor_id ( id, nombre, apellido, compania_nombre, rbq ),
+          archivos:archivo ( id, es_contrato, nombre_archivo, url_storage, verificacion:archivo_verificacion ( archivo_id ) )
+        ),
+        contratos:contrato (
+          id, oferta_id, estado, precio_final, url_pdf, generado_en, firmado_en,
+          obra:seguimiento_obra ( estado, porcentaje_avance, fecha_inicio_confirmada, actualizado_en )
+        )
+      `)
+      .not('estado', 'in', '(archivado,cancelado)')
+      .order('creado_en', { ascending: false });
+    if (error) throw new Error(error.message);
+    const filas = (data ?? []) as unknown as any[];
 
-    // ── Expedientes ───────────────────────────────────────────────────────────
-    const exps = expsR.data ?? [];
-    const expsPorEstado: Record<string, number> = {};
-    for (const e of exps) {
-      expsPorEstado[e.estado as string] = (expsPorEstado[e.estado as string] ?? 0) + 1;
+    const desde = await this.ultimosCambios(
+      filas.flatMap(e => e.ofertas).filter(o => o.estado === 'pendiente' && !o.eliminada_en).map(o => o.id),
+    );
+    return clasificarCartera(filas.map(e => this.aCartera(e, desde)), ahora);
+  }
+
+  /**
+   * Último cambio de estado auditado de cada oferta. `oferta.actualizado_en` no
+   * sirve para contar las 72 h (ningún trigger lo mueve): sin esto, una oferta
+   * reactivada hoy saldría con los días desde que se creó.
+   */
+  private async ultimosCambios(ofertaIds: string[]): Promise<Map<string, string>> {
+    const ultimos = new Map<string, string>();
+    if (!ofertaIds.length) return ultimos;
+    const { data, error } = await this.db
+      .from('oferta_auditoria' as never)
+      .select('oferta_id, creado_en')
+      .in('oferta_id', ofertaIds)
+      .order('creado_en', { ascending: true });
+    if (error) throw new Error(error.message);
+    for (const a of (data ?? []) as unknown as { oferta_id: string; creado_en: string }[]) {
+      ultimos.set(a.oferta_id, a.creado_en);
     }
+    return ultimos;
+  }
 
-    // ── Estimaciones ──────────────────────────────────────────────────────────
-    const ests   = estsR.data ?? [];
-    const mins   = ests.map(e => e.costo_estimado).filter((v): v is number => v !== null);
-    const maxs   = ests.map(e => e.costo_estimado_max).filter((v): v is number => v !== null);
-    const promedioMin = mins.length ? mins.reduce((a, b) => a + b, 0) / mins.length : null;
-    const promedioMax = maxs.length ? maxs.reduce((a, b) => a + b, 0) / maxs.length : null;
+  private aCartera(e: any, desde: Map<string, string>): ExpedienteCartera {
+    // PostgREST devuelve objeto o lista según cómo deduzca la relación 1 a 1.
+    const uno    = (v: any) => (Array.isArray(v) ? v[0] : v) ?? null;
+    const num    = (v: any) => (v == null ? null : Number(v));
+    const nombre = (p: any) => `${p?.nombre ?? ''} ${p?.apellido ?? ''}`.trim() || '—';
+    const est    = uno(e.estimacion);
+    const cliente: PersonaCartera = {
+      id: e.cliente?.id ?? '', nombre: nombre(e.cliente),
+      telefono: e.cliente?.telefono || null, email: e.cliente?.email || null,
+    };
 
-    // ── Ofertas ───────────────────────────────────────────────────────────────
-    const ofers = ofersR.data ?? [];
-    const ofersPorEstado: Record<string, number> = {};
-    const constructores = new Set<string>();
-    for (const o of ofers) {
-      ofersPorEstado[o.estado as string] = (ofersPorEstado[o.estado as string] ?? 0) + 1;
-      constructores.add(o.constructor_id);
+    const propios = new Map<string, ContratoPropio>();
+    for (const o of e.ofertas) {
+      const a = o.archivos.find((x: any) => x.es_contrato);
+      if (a) propios.set(o.id, { archivo_id: a.id, nombre: a.nombre_archivo, ruta: a.url_storage, verificado: !!uno(a.verificacion) });
     }
-
-    // ── Contratos ─────────────────────────────────────────────────────────────
-    const ctrs = ctrsR.data ?? [];
-    const ctrsPorEstado: Record<string, number> = {};
-    let valorTotal = 0;
-    for (const c of ctrs) {
-      ctrsPorEstado[c.estado as string] = (ctrsPorEstado[c.estado as string] ?? 0) + 1;
-      if ((c.estado as string) !== 'cancelado') valorTotal += (c.precio_final ?? 0);
-    }
-
-    // ── Obras (seguimiento) ───────────────────────────────────────────────────
-    // Por fase de obra (contrato + seguimiento), el mismo criterio que filtra la
-    // lista de seguimiento a la que enlaza cada contador. El avance medio es el
-    // de las obras EN CURSO: sin las no iniciadas (0 %), las pausadas ni las
-    // terminadas, que lo distorsionaban.
-    const obrasPorEstado: Record<string, number> = {};
-    let obrasTotal = 0, avanceSum = 0, enCurso = 0;
-    for (const c of ctrs as any[]) {
-      const seg = Array.isArray(c.seguimiento) ? c.seguimiento[0] : c.seguimiento;
-      const f = faseObra(c.estado as string, seg?.estado);
-      if (!f) continue;
-      obrasTotal++;
-      obrasPorEstado[f] = (obrasPorEstado[f] ?? 0) + 1;
-      if (f === 'en_curso') { enCurso++; avanceSum += Number(seg?.porcentaje_avance ?? 0); }
-    }
-    const avanceMedio = enCurso ? Math.round(avanceSum / enCurso) : 0;
-
     return {
-      expedientes:  { total: exps.length,  porEstado: expsPorEstado },
-      estimaciones: { total: ests.length,  promedioMin, promedioMax },
-      ofertas:      { total: ofers.length, porEstado: ofersPorEstado, constructoresActivos: constructores.size },
-      contratos:    { total: ctrs.length,  porEstado: ctrsPorEstado, valorTotal },
-      obras:        { total: obrasTotal, porEstado: obrasPorEstado, avanceMedio },
+      id: e.id, numero: e.numero, estado: e.estado, fecha_visita: e.fecha_visita,
+      creado_en: e.creado_en, actualizado_en: e.actualizado_en,
+      cliente,
+      estimador:  e.estimador ? { id: e.estimador.id, nombre: nombre(e.estimador) } : null,
+      estimacion: est ? { min: num(est.costo_estimado), max: num(est.costo_estimado_max), actualizado_en: est.actualizado_en } : null,
+      ofertas: e.ofertas.map((o: any) => ({
+        id: o.id, estado: o.estado, precio: Number(o.precio), servicios: o.servicio_ids?.length ?? 0,
+        desde: desde.get(o.id) ?? o.creado_en, fecha_inicio: o.fecha_inicio,
+        constructor_id:     o.constructor?.id ?? '',
+        constructor_nombre: o.constructor?.compania_nombre?.trim() || nombre(o.constructor),
+        constructor_rbq:    o.constructor?.rbq ?? null,
+        contrato_propio: propios.get(o.id) ?? null, eliminada: !!o.eliminada_en,
+      })),
+      contratos: e.contratos.map((c: any) => {
+        const obra = uno(c.obra);
+        return {
+          id: c.id, oferta_id: c.oferta_id, estado: c.estado, precio: Number(c.precio_final),
+          tiene_pdf: !!c.url_pdf || propios.has(c.oferta_id),
+          generado_en: c.generado_en, firmado_en: c.firmado_en,
+          obra: obra && {
+            estado: obra.estado, avance: Number(obra.porcentaje_avance ?? 0),
+            inicio_confirmado: obra.fecha_inicio_confirmada, actualizado_en: obra.actualizado_en,
+          },
+        };
+      }),
     };
   }
 

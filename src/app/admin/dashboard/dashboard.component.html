@@ -1,7 +1,7 @@
 <div class="adm-root">
 
   <!-- ══════════════════════════════════════════════════════════
-       HEADER — sticky, KPI band inline
+       HEADER — sticky
        ══════════════════════════════════════════════════════════ -->
   <header class="adm-header">
 
@@ -16,30 +16,6 @@
           : ('admin_dashboard.title' | translate) }}
       </h1>
     </div>
-
-    @if (!cargando() && !error() && stats()) {
-      <div class="adm-kpi-band" role="region" aria-label="Métricas principales">
-        <a class="adm-kpi adm-kpi--link" routerLink="/admin/file">
-          <span class="adm-kpi__n">{{ stats()!.expedientes.total }}</span>
-          <span class="adm-kpi__l">{{ 'admin_dashboard.kpi_exp' | translate }}</span>
-        </a>
-        <div class="adm-kpi-sep" aria-hidden="true"></div>
-        <a class="adm-kpi adm-kpi--link" routerLink="/admin/to-estimate">
-          <span class="adm-kpi__n">{{ stats()!.estimaciones.total }}</span>
-          <span class="adm-kpi__l">{{ 'admin_dashboard.kpi_est' | translate }}</span>
-        </a>
-        <div class="adm-kpi-sep" aria-hidden="true"></div>
-        <a class="adm-kpi adm-kpi--link" routerLink="/admin/user" [queryParams]="{rol: 'constructor'}">
-          <span class="adm-kpi__n">{{ stats()!.ofertas.constructoresActivos }}</span>
-          <span class="adm-kpi__l">{{ 'admin_dashboard.kpi_con' | translate }}</span>
-        </a>
-        <div class="adm-kpi-sep" aria-hidden="true"></div>
-        <div class="adm-kpi">
-          <span class="adm-kpi__n adm-kpi__n--gold">{{ formatPrecio(stats()!.contratos.valorTotal) }}</span>
-          <span class="adm-kpi__l">{{ 'admin_dashboard.mini_contract_value' | translate }}</span>
-        </div>
-      </div>
-    }
 
     <div class="adm-header__right">
       @if (refreshedAt()) {
@@ -64,18 +40,14 @@
 
     <!-- ── Skeleton ────────────────────────────────────────── -->
     @if (cargando()) {
-      <div class="adm-grid">
-        <div class="adm-skel adm-skel--exp"></div>
-        <div class="adm-skel adm-skel--est"></div>
-        <div class="adm-skel adm-skel--con"></div>
-        <div class="adm-skel adm-skel--ctr"></div>
-      </div>
+      <div class="adm-skel adm-skel--vol"></div>
+      <div class="adm-skel adm-skel--exc"></div>
       <div class="adm-skel adm-skel--tl"></div>
 
     <!-- ── Error ───────────────────────────────────────────── -->
     } @else if (error()) {
       <div class="adm-error" role="alert">
-        <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
         <span>{{ error() }}</span>
         <button class="adm-btn-refresh adm-btn-refresh--inline"
                 (click)="recargar()"
@@ -88,359 +60,283 @@
     <!-- ── Contenido ───────────────────────────────────────── -->
     } @else {
 
-      <!-- Grid de 4 paneles -->
-      <div class="adm-grid" role="region" aria-label="Paneles de métricas">
+      @if (cartera(); as c) {
 
-        <!-- ── EXPEDIENTES ───────────────────────────────── -->
-        <section class="adm-panel adm-panel--exp" aria-labelledby="panel-exp-title">
-          <div class="adm-panel__header adm-panel__header--exp">
-            <div class="adm-panel__header-icon adm-panel__header-icon--exp" aria-hidden="true">
-              <i class="bi bi-folder2-open"></i>
+        <!-- ── Volumen de negocio vivo ─────────────────────────── -->
+        <section class="adm-vol" aria-labelledby="vol-title">
+          <div class="adm-vol__top">
+            <div class="adm-vol__total">
+              <h2 class="adm-vol__title" id="vol-title">{{ 'admin_dashboard.vol_title' | translate }}</h2>
+              <p class="adm-vol__n">{{ formatTotal(c.valor) }}</p>
+              <p class="adm-vol__sub">{{ 'admin_dashboard.vol_sub' | translate: { n: c.expedientes, exc: c.conExcepcion } }}</p>
             </div>
-            <div class="adm-panel__header-text">
-              <h2 class="adm-panel__title" id="panel-exp-title">
-                {{ 'admin_dashboard.panel_exp' | translate }}
-              </h2>
-              <p class="adm-panel__subtitle">
-                {{ stats()!.expedientes.total }} {{ 'admin_dashboard.panel_total_suffix' | translate }}
-              </p>
-            </div>
+            <dl class="adm-vol__cifras">
+              <div>
+                <dt>{{ 'admin_dashboard.vol_firmado' | translate }}</dt>
+                <dd>{{ formatTotal(c.valorFirmado) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin_dashboard.vol_sin_firmar' | translate }}</dt>
+                <dd>{{ formatTotal(c.valor - c.valorFirmado) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'admin_dashboard.vol_terminado' | translate: { n: c.terminados.expedientes } }}</dt>
+                <dd class="adm-vol__fuera">{{ formatTotal(c.terminados.valor) }}</dd>
+              </div>
+            </dl>
           </div>
 
-          <div class="adm-panel__body">
-            <div class="adm-funnel" role="list">
-              @for (item of funnelExp(); track item.estado) {
-                <div class="adm-funnel-row" role="listitem">
-                  <div class="adm-funnel-label">
-                    <span class="adm-dot adm-dot--exp-{{ item.estado }}" aria-hidden="true"></span>
-                    <span class="adm-funnel-name">{{ 'admin_file.status_' + item.estado | translate }}</span>
-                  </div>
-                  <div class="adm-funnel-track" role="progressbar"
-                       [attr.aria-valuenow]="barWidth(item.count, stats()!.expedientes.total)"
-                       aria-valuemin="0" aria-valuemax="100">
-                    <div class="adm-funnel-fill adm-funnel-fill--exp-{{ item.estado }}"
-                         [style.width.%]="barWidth(item.count, stats()!.expedientes.total)"></div>
-                  </div>
-                  <span class="adm-funnel-num">{{ item.count }}</span>
-                </div>
-              }
-              @if (expCancelados() > 0) {
-                <div class="adm-funnel-sep" aria-hidden="true"></div>
-                <div class="adm-funnel-row adm-funnel-row--muted" role="listitem">
-                  <div class="adm-funnel-label">
-                    <span class="adm-dot adm-dot--cancelado" aria-hidden="true"></span>
-                    <span class="adm-funnel-name">{{ 'admin_file.status_cancelado' | translate }}</span>
-                  </div>
-                  <div class="adm-funnel-track">
-                    <div class="adm-funnel-fill adm-funnel-fill--cancelado"
-                         [style.width.%]="barWidth(expCancelados(), stats()!.expedientes.total)"></div>
-                  </div>
-                  <span class="adm-funnel-num">{{ expCancelados() }}</span>
-                </div>
+          @if (tramos().length) {
+            <div class="adm-vol__barra" aria-hidden="true">
+              @for (t of tramos(); track t.etapa) {
+                <span class="adm-etapa-color--{{ t.etapa }}" [style.flex-grow]="t.pct"></span>
               }
             </div>
-          </div>
-        </section>
+          }
 
-        <!-- ── ESTIMACIONES ──────────────────────────────── -->
-        <section class="adm-panel adm-panel--est" aria-labelledby="panel-est-title">
-          <div class="adm-panel__header adm-panel__header--est">
-            <div class="adm-panel__header-icon adm-panel__header-icon--est" aria-hidden="true">
-              <i class="bi bi-clipboard-data"></i>
-            </div>
-            <div class="adm-panel__header-text">
-              <h2 class="adm-panel__title" id="panel-est-title">
-                {{ 'admin_dashboard.panel_est' | translate }}
-              </h2>
-              <p class="adm-panel__subtitle">
-                {{ stats()!.estimaciones.total }} {{ 'admin_dashboard.panel_completed_suffix' | translate }}
-              </p>
-            </div>
-          </div>
-
-          <div class="adm-panel__body">
-
-            <div class="adm-stat-row">
-              <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
-                   (click)="irAEstimaciones('nuevo')"
-                   (keydown.enter)="irAEstimaciones('nuevo')"
-                   (keydown.space)="$event.preventDefault(); irAEstimaciones('nuevo')">
-                <span class="adm-stat__n">{{ expSinAsignar() }}</span>
-                <span class="adm-stat__l">{{ 'admin_dashboard.mini_unassigned' | translate }}</span>
-              </div>
-              <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
-                   (click)="irAEstimaciones('en_estimacion')"
-                   (keydown.enter)="irAEstimaciones('en_estimacion')"
-                   (keydown.space)="$event.preventDefault(); irAEstimaciones('en_estimacion')">
-                <span class="adm-stat__n">{{ expEnEstimacion() }}</span>
-                <span class="adm-stat__l">{{ 'admin_dashboard.mini_in_progress' | translate }}</span>
-              </div>
-              <div class="adm-stat-box adm-stat-box--highlight adm-stat-box--clickable" role="button" tabindex="0"
-                   (click)="irAEstimaciones('estimado')"
-                   (keydown.enter)="irAEstimaciones('estimado')"
-                   (keydown.space)="$event.preventDefault(); irAEstimaciones('estimado')">
-                <span class="adm-stat__n adm-stat__n--accent">{{ stats()!.estimaciones.total }}</span>
-                <span class="adm-stat__l">{{ 'admin_dashboard.mini_completed' | translate }}</span>
-              </div>
-            </div>
-
-            @if (stats()!.estimaciones.promedioMin) {
-              <div class="adm-cost-band">
-                <span class="adm-cost-band__lbl">{{ 'admin_dashboard.cost_avg' | translate }}</span>
-                <span class="adm-cost-band__val">
-                  {{ formatPrecio(stats()!.estimaciones.promedioMin) }}
-                  @if (stats()!.estimaciones.promedioMax) {
-                    &nbsp;–&nbsp;{{ formatPrecio(stats()!.estimaciones.promedioMax) }}
-                  }
-                </span>
-              </div>
+          <ol class="adm-etapas" [attr.aria-label]="'admin_dashboard.vol_etapas' | translate">
+            @for (e of c.etapas; track e.etapa) {
+              <li>
+                <a class="adm-etapa" [routerLink]="rutaEtapa[e.etapa].ruta" [queryParams]="rutaEtapa[e.etapa].query ?? null">
+                  <span class="adm-etapa__name">
+                    <span class="adm-etapa__dot adm-etapa-color--{{ e.etapa }}" aria-hidden="true"></span>
+                    {{ 'admin_dashboard.etapa_' + e.etapa | translate }}
+                  </span>
+                  <span class="adm-etapa__datos">
+                    <span class="adm-etapa__n">{{ e.expedientes }}</span>
+                    <span class="adm-etapa__valor">
+                      @if (e.valor) { {{ formatPrecio(e.valor) }} }
+                      @if (e.sinValor) {
+                        <span class="adm-etapa__nota">{{ 'admin_dashboard.etapa_sin_valor' | translate: { n: e.sinValor } }}</span>
+                      }
+                    </span>
+                    @if (e.conExcepcion) {
+                      <span class="adm-etapa__nota">{{ 'admin_dashboard.etapa_excepcion' | translate: { n: e.conExcepcion } }}</span>
+                    }
+                    @if (e.etapa === 'en_obra') {
+                      @for (f of fasesObra(); track f.fase) {
+                        <span class="adm-etapa__nota">{{ 'admin_dashboard.etapa_fase' | translate: { fase: ('fase_obra.' + f.fase | translate), n: f.n } }}</span>
+                      }
+                      @if (c.obras.avanceMedio !== null) {
+                        <span class="adm-etapa__nota">{{ 'admin_dashboard.etapa_avance' | translate: { pct: c.obras.avanceMedio } }}</span>
+                      }
+                    }
+                  </span>
+                </a>
+              </li>
             }
-
-            <div class="adm-funnel" role="list">
-              <div class="adm-funnel-row adm-funnel-row--clickable" role="button" tabindex="0"
-                   (click)="irAEstimaciones('nuevo')"
-                   (keydown.enter)="irAEstimaciones('nuevo')"
-                   (keydown.space)="$event.preventDefault(); irAEstimaciones('nuevo')">
-                <div class="adm-funnel-label">
-                  <span class="adm-dot adm-dot--exp-nuevo" aria-hidden="true"></span>
-                  <span class="adm-funnel-name">{{ 'admin_dashboard.est_label_unassigned' | translate }}</span>
-                </div>
-                <div class="adm-funnel-track">
-                  <div class="adm-funnel-fill adm-funnel-fill--exp-nuevo"
-                       [style.width.%]="barWidth(expSinAsignar(), stats()!.expedientes.total)"></div>
-                </div>
-                <span class="adm-funnel-num">{{ expSinAsignar() }}</span>
-              </div>
-              <div class="adm-funnel-row adm-funnel-row--clickable" role="button" tabindex="0"
-                   (click)="irAEstimaciones('en_estimacion')"
-                   (keydown.enter)="irAEstimaciones('en_estimacion')"
-                   (keydown.space)="$event.preventDefault(); irAEstimaciones('en_estimacion')">
-                <div class="adm-funnel-label">
-                  <span class="adm-dot adm-dot--exp-en_estimacion" aria-hidden="true"></span>
-                  <span class="adm-funnel-name">{{ 'admin_dashboard.est_label_in_estimation' | translate }}</span>
-                </div>
-                <div class="adm-funnel-track">
-                  <div class="adm-funnel-fill adm-funnel-fill--exp-en_estimacion"
-                       [style.width.%]="barWidth(expEnEstimacion(), stats()!.expedientes.total)"></div>
-                </div>
-                <span class="adm-funnel-num">{{ expEnEstimacion() }}</span>
-              </div>
-              <div class="adm-funnel-row adm-funnel-row--clickable" role="button" tabindex="0"
-                   (click)="irAEstimaciones('estimado')"
-                   (keydown.enter)="irAEstimaciones('estimado')"
-                   (keydown.space)="$event.preventDefault(); irAEstimaciones('estimado')">
-                <div class="adm-funnel-label">
-                  <span class="adm-dot adm-dot--exp-contratado" aria-hidden="true"></span>
-                  <span class="adm-funnel-name">{{ 'admin_dashboard.est_label_estimated' | translate }}</span>
-                </div>
-                <div class="adm-funnel-track">
-                  <div class="adm-funnel-fill adm-funnel-fill--exp-contratado"
-                       [style.width.%]="barWidth(stats()!.estimaciones.total, stats()!.expedientes.total)"></div>
-                </div>
-                <span class="adm-funnel-num">{{ stats()!.estimaciones.total }}</span>
-              </div>
-            </div>
-
-          </div>
+          </ol>
         </section>
 
-        <!-- ── CONTRATOS ─────────────────────────────────── -->
-        <section class="adm-panel adm-panel--ctr" aria-labelledby="panel-ctr-title">
-          <div class="adm-panel__header adm-panel__header--ctr">
-            <div class="adm-panel__header-icon adm-panel__header-icon--ctr" aria-hidden="true">
-              <i class="bi bi-file-earmark-check"></i>
-            </div>
-            <div class="adm-panel__header-text">
-              <h2 class="adm-panel__title" id="panel-ctr-title">
-                {{ 'admin_dashboard.panel_ctr' | translate }}
-              </h2>
-              <p class="adm-panel__subtitle">
-                {{ stats()!.contratos.total }} {{ 'admin_dashboard.panel_total_suffix' | translate }}
-              </p>
-            </div>
+        <!-- ── Excepciones ─────────────────────────────────────── -->
+        <section class="adm-exc" aria-labelledby="exc-title">
+          <div class="adm-exc__head">
+            <h2 class="adm-exc__title" id="exc-title">{{ 'admin_dashboard.exc_title' | translate }}</h2>
+            <p class="adm-exc__sub">{{ 'admin_dashboard.exc_sub' | translate }}</p>
           </div>
 
-          <div class="adm-panel__body">
-
-            <div class="adm-valor-box">
-              <span class="adm-valor__n">{{ formatPrecio(stats()!.contratos.valorTotal) }}</span>
-              <span class="adm-valor__l">{{ 'admin_dashboard.mini_contract_value' | translate }}</span>
-            </div>
-
-            <div class="adm-funnel" role="list">
-              @for (item of funnelCtr(); track item.estado) {
-                <div class="adm-funnel-row" role="listitem">
-                  <div class="adm-funnel-label">
-                    <span class="adm-dot adm-dot--ctr-{{ item.estado }}" aria-hidden="true"></span>
-                    <span class="adm-funnel-name">{{ 'admin_dashboard.contract_' + item.estado | translate }}</span>
-                  </div>
-                  <div class="adm-funnel-track">
-                    <div class="adm-funnel-fill adm-funnel-fill--ctr-{{ item.estado }}"
-                         [style.width.%]="barWidth(item.count, stats()!.contratos.total)"></div>
-                  </div>
-                  <span class="adm-funnel-num">{{ item.count }}</span>
+          @for (g of c.excepciones; track g.situacion) {
+            <section class="adm-grupo" [attr.aria-labelledby]="'grupo-' + g.situacion">
+              <div class="adm-grupo__head">
+                <span class="adm-prio adm-prio--{{ g.casos.length ? g.prioridad : 'vacia' }}">{{ 'admin_dashboard.prio_' + g.prioridad | translate }}</span>
+                <div class="adm-grupo__txt">
+                  <h3 class="adm-grupo__title" tabindex="-1" [id]="'grupo-' + g.situacion">{{ 'admin_dashboard.sit_' + g.situacion | translate: umbrales }}</h3>
+                  <p class="adm-grupo__hint">{{ 'admin_dashboard.sit_' + g.situacion + '_hint' | translate: umbrales }}</p>
                 </div>
-              }
-            </div>
-
-          </div>
-        </section>
-
-        <!-- ── CONSTRUCTORES & OFERTAS ───────────────────── -->
-        <section class="adm-panel adm-panel--con" aria-labelledby="panel-con-title">
-          <div class="adm-panel__header adm-panel__header--con">
-            <div class="adm-panel__header-icon adm-panel__header-icon--con" aria-hidden="true">
-              <i class="bi bi-person-workspace"></i>
-            </div>
-            <div class="adm-panel__header-text">
-              <h2 class="adm-panel__title" id="panel-con-title">
-                {{ 'admin_dashboard.panel_con' | translate }}
-              </h2>
-              <p class="adm-panel__subtitle">
-                {{ stats()!.ofertas.constructoresActivos }} {{ 'admin_dashboard.panel_active_suffix' | translate }}
-              </p>
-            </div>
-          </div>
-
-          <div class="adm-panel__body">
-
-            <div class="adm-stat-row">
-              <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
-                   (click)="irAConstructoresActivos()"
-                   (keydown.enter)="irAConstructoresActivos()"
-                   (keydown.space)="$event.preventDefault(); irAConstructoresActivos()">
-                <span class="adm-stat__n">{{ stats()!.ofertas.constructoresActivos }}</span>
-                <span class="adm-stat__l">{{ 'admin_dashboard.mini_builders' | translate }}</span>
-              </div>
-              <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
-                   (click)="irAOfertas('en_oferta')"
-                   (keydown.enter)="irAOfertas('en_oferta')"
-                   (keydown.space)="$event.preventDefault(); irAOfertas('en_oferta')">
-                <span class="adm-stat__n">{{ stats()!.ofertas.total }}</span>
-                <span class="adm-stat__l">{{ 'admin_dashboard.mini_offers_total' | translate }}</span>
-              </div>
-              <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
-                   (click)="irAOfertas('estimado')"
-                   (keydown.enter)="irAOfertas('estimado')"
-                   (keydown.space)="$event.preventDefault(); irAOfertas('estimado')">
-                <span class="adm-stat__n">{{ stats()!.expedientes.porEstado['en_oferta'] }}</span>
-                <span class="adm-stat__l">{{ 'admin_dashboard.mini_files_on_offer' | translate }}</span>
-              </div>
-            </div>
-
-            <div class="adm-funnel" role="list">
-              @for (item of funnelOfe(); track item.estado) {
-                <div class="adm-funnel-row" role="listitem">
-                  <div class="adm-funnel-label">
-                    <span class="adm-dot adm-dot--ofe-{{ item.estado }}" aria-hidden="true"></span>
-                    <span class="adm-funnel-name">{{ 'state.' + item.estado | translate }}</span>
-                  </div>
-                  <div class="adm-funnel-track">
-                    <div class="adm-funnel-fill adm-funnel-fill--ofe-{{ item.estado }}"
-                         [style.width.%]="barWidth(item.count, stats()!.ofertas.total)"></div>
-                  </div>
-                  <span class="adm-funnel-num">{{ item.count }}</span>
-                </div>
-              }
-            </div>
-
-          </div>
-        </section>
-
-      </div><!-- /adm-grid -->
-
-      <!-- ── SEGUIMIENTO DE OBRA — avance de los trabajos ──── -->
-      @if (obrasTotal() > 0) {
-        <section class="adm-panel adm-obra-panel" aria-labelledby="panel-obra-title">
-          <div class="adm-panel__header adm-panel__header--obra">
-            <div class="adm-panel__header-icon adm-panel__header-icon--obra" aria-hidden="true">
-              <i class="bi bi-hammer"></i>
-            </div>
-            <div class="adm-panel__header-text">
-              <h2 class="adm-panel__title" id="panel-obra-title">
-                {{ 'admin_dashboard.panel_obra' | translate }}
-              </h2>
-              <p class="adm-panel__subtitle">
-                {{ obrasTotal() }} {{ 'admin_dashboard.panel_total_suffix' | translate }}
-              </p>
-            </div>
-          </div>
-
-          <div class="adm-panel__body adm-obra-body">
-
-            <!-- Avance medio como métrica hero -->
-            <div class="adm-obra-hero">
-              <span class="adm-obra-hero__pct">{{ avanceMedioObra() }}<span>%</span></span>
-              <span class="adm-obra-hero__lbl">{{ 'admin_dashboard.obra_avg' | translate }}</span>
-              <div class="adm-obra-hero__track" role="progressbar"
-                   [attr.aria-valuenow]="avanceMedioObra()" aria-valuemin="0" aria-valuemax="100">
-                <span class="adm-obra-hero__fill" [style.width.%]="avanceMedioObra()"></span>
-              </div>
-            </div>
-
-            <!-- Desglose -->
-            <div class="adm-obra-right">
-              <div class="adm-stat-row">
-                <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
-                     (click)="irASeguimientoObra('todos')"
-                     (keydown.enter)="irASeguimientoObra('todos')"
-                     (keydown.space)="$event.preventDefault(); irASeguimientoObra('todos')">
-                  <span class="adm-stat__n">{{ obrasTotal() }}</span>
-                  <span class="adm-stat__l">{{ 'admin_dashboard.obra_total' | translate }}</span>
-                </div>
-                <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
-                     [attr.title]="'fase_obra_desc.no_iniciada' | translate"
-                     (click)="irASeguimientoObra('no_iniciada')"
-                     (keydown.enter)="irASeguimientoObra('no_iniciada')"
-                     (keydown.space)="$event.preventDefault(); irASeguimientoObra('no_iniciada')">
-                  <span class="adm-stat__n">{{ obrasNoIniciadas() }}</span>
-                  <span class="adm-stat__l">{{ 'fase_obra.no_iniciada' | translate }}</span>
-                </div>
-                <div class="adm-stat-box adm-stat-box--clickable" role="button" tabindex="0"
-                     [attr.title]="'fase_obra_desc.en_curso' | translate"
-                     (click)="irASeguimientoObra('en_curso')"
-                     (keydown.enter)="irASeguimientoObra('en_curso')"
-                     (keydown.space)="$event.preventDefault(); irASeguimientoObra('en_curso')">
-                  <span class="adm-stat__n">{{ obrasEnProgreso() }}</span>
-                  <span class="adm-stat__l">{{ 'fase_obra.en_curso' | translate }}</span>
-                </div>
-                <div class="adm-stat-box adm-stat-box--highlight adm-stat-box--clickable" role="button" tabindex="0"
-                     [attr.title]="'fase_obra_desc.completada' | translate"
-                     (click)="irASeguimientoObra('completada')"
-                     (keydown.enter)="irASeguimientoObra('completada')"
-                     (keydown.space)="$event.preventDefault(); irASeguimientoObra('completada')">
-                  <span class="adm-stat__n adm-stat__n--accent">{{ obrasCompletadas() }}</span>
-                  <span class="adm-stat__l">{{ 'fase_obra.completada' | translate }}</span>
-                </div>
-              </div>
-
-              <div class="adm-obra-estados" role="list">
-                @for (item of funnelObra(); track item.estado) {
-                  <div role="listitem">
-                  <a class="adm-obra-estado adm-obra-estado--link"
-                     routerLink="/admin/construction-monitoring/list"
-                     [queryParams]="{ estado: item.estado }">
-                    <span class="adm-dot adm-dot--obra-{{ item.estado }}" aria-hidden="true"></span>
-                    <div class="adm-obra-estado__main">
-                      <div class="adm-obra-estado__top">
-                        <span class="adm-obra-estado__name">{{ 'fase_obra.' + item.estado | translate }}</span>
-                        <span class="adm-obra-estado__count">{{ item.count }}</span>
-                      </div>
-                      <p class="adm-obra-estado__desc">{{ 'fase_obra_desc.' + item.estado | translate }}</p>
-                      <div class="adm-obra-estado__track" role="progressbar"
-                           [attr.aria-valuenow]="barWidth(item.count, obrasTotal())"
-                           aria-valuemin="0" aria-valuemax="100">
-                        <div class="adm-funnel-fill adm-funnel-fill--obra-{{ item.estado }}"
-                             [style.width.%]="barWidth(item.count, obrasTotal())"></div>
-                      </div>
-                    </div>
-                  </a>
-                  </div>
+                @if (g.casos.length) {
+                  <span class="adm-grupo__n">{{ g.casos.length }}</span>
+                  <span class="adm-grupo__valor">{{ formatPrecio(g.valor) }}</span>
+                } @else {
+                  <span class="adm-grupo__vacio">
+                    <i class="bi bi-check2" aria-hidden="true"></i>{{ 'admin_dashboard.sin_casos' | translate }}
+                  </span>
                 }
               </div>
-            </div>
 
-          </div>
+              @if (g.casos.length) {
+                <ul class="adm-casos" [id]="'casos-' + g.situacion">
+                  @for (x of casosVisibles(g); track x.id) {
+                    <li class="adm-caso">
+                      <div class="adm-caso__quien">
+                        <a class="adm-caso__num" [routerLink]="['/admin/file/edit', x.id]">{{ x.numero }}</a>
+                        <span class="adm-caso__cliente">{{ x.cliente.nombre }}</span>
+                      </div>
+
+                      <ul class="adm-caso__motivos">
+                        @for (m of x.motivos; track $index) {
+                          <li><a [routerLink]="m.ruta">{{ claveMotivo(m) | translate: paramsMotivo(m) }}</a></li>
+                        }
+                        @if (g.accion === 'reasignar') {
+                          <li class="adm-caso__nota">
+                            {{ (x.estimador ? 'admin_dashboard.asignado_a' : 'admin_dashboard.sin_estimador') | translate: { nombre: x.estimador?.nombre } }}
+                          </li>
+                        }
+                        @if (g.accion === 'contactar' && telefono(x); as tel) {
+                          <li>
+                            <a class="adm-caso__tel" [href]="tel">
+                              <i class="bi bi-telephone" aria-hidden="true"></i>{{ x.cliente.telefono }}
+                            </a>
+                          </li>
+                        }
+                      </ul>
+
+                      <span class="adm-caso__valor">{{ formatPrecio(x.valor) }}</span>
+
+                      <div class="adm-caso__accion">
+                        @if (g.accion === 'reasignar') {
+                          <button type="button" class="btn btn-outline-primary btn-sm" [id]="'reasignar-' + x.id"
+                                  [attr.aria-expanded]="reasignandoId() === x.id"
+                                  [attr.aria-label]="('admin_dashboard.acc_reasignar' | translate) + ' ' + x.numero"
+                                  (click)="reasignandoId() === x.id ? cancelarReasignar() : abrirReasignar(x)">
+                            {{ 'admin_dashboard.acc_reasignar' | translate }}
+                          </button>
+                        } @else if (g.accion === 'revisar' && porVerificar(x).length) {
+                          <button type="button" class="btn btn-outline-primary btn-sm"
+                                  [attr.aria-expanded]="revisandoId() === x.id"
+                                  [attr.aria-label]="('admin_dashboard.acc_revisar' | translate) + ' ' + x.numero"
+                                  (click)="alternarRevision(x)">
+                            {{ 'admin_dashboard.acc_revisar' | translate }}
+                          </button>
+                        } @else if (g.accion === 'contactar' && contacto(x); as href) {
+                          <a class="btn btn-outline-primary btn-sm" [href]="href"
+                             [attr.aria-label]="('admin_dashboard.acc_contactar' | translate) + ' ' + x.cliente.nombre">
+                            {{ 'admin_dashboard.acc_contactar' | translate }}
+                          </a>
+                        } @else {
+                          <a class="btn btn-outline-primary btn-sm" [routerLink]="x.motivos[0].ruta"
+                             [attr.aria-label]="('admin_dashboard.acc_' + g.accion | translate) + ' ' + x.numero">
+                            {{ 'admin_dashboard.acc_' + g.accion | translate }}
+                          </a>
+                        }
+                      </div>
+
+                      @if (revisandoId() === x.id && g.accion === 'revisar') {
+                        <div class="adm-ficha">
+                          <ul class="adm-docs">
+                            @for (m of porVerificar(x); track m.contrato!.archivo_id) {
+                              <li class="adm-doc">
+                                <span class="adm-doc__txt">
+                                  <span class="adm-doc__nombre">{{ m.contrato!.nombre }}</span>
+                                  <span class="adm-caso__nota">{{ m.constructor_nombre }}</span>
+                                </span>
+                                <a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" [href]="urlContrato(m)">
+                                  {{ 'offer_contract.view' | translate }}
+                                  <span class="visually-hidden">{{ m.constructor_nombre }}</span>
+                                </a>
+                                <button type="button" class="btn btn-primary btn-sm" [disabled]="guardandoVerif()"
+                                        [attr.aria-busy]="guardandoVerif()" (click)="verificar(x, m)">
+                                  {{ 'admin_dashboard.marcar_verificada' | translate }}
+                                  <span class="visually-hidden">{{ m.constructor_nombre }}</span>
+                                </button>
+                              </li>
+                            }
+                          </ul>
+                          <p class="adm-caso__nota mb-0">{{ 'admin_dashboard.verificar_nota' | translate }}</p>
+                          @if (errorVerif(); as msg) { <p class="adm-ficha__error" role="alert">{{ msg }}</p> }
+                        </div>
+                      }
+
+                      @if (reasignandoId() === x.id && g.accion === 'reasignar') {
+                        <form class="adm-ficha" (submit)="$event.preventDefault(); confirmarReasignar(x)">
+                          <label class="form-label" [for]="'est-' + x.id">{{ 'admin_dashboard.nuevo_estimador' | translate }}</label>
+                          <div class="adm-ficha__fila">
+                            <select class="form-select" [id]="'est-' + x.id"
+                                    [disabled]="!estimadores() || guardandoEst()"
+                                    [value]="nuevoEstimador()"
+                                    (change)="nuevoEstimador.set($any($event.target).value)">
+                              <option value="">{{ (estimadores() || errorReasignar() ? 'admin_dashboard.elegir_estimador' : 'common.loading') | translate }}</option>
+                              @for (p of estimadores() ?? []; track p.id) {
+                                @if (p.id !== x.estimador?.id) {
+                                  <option [value]="p.id">{{ p.nombre }} {{ p.apellido }}</option>
+                                }
+                              }
+                            </select>
+                            <button type="submit" class="btn btn-primary" [disabled]="!nuevoEstimador() || guardandoEst()"
+                                    [attr.aria-busy]="guardandoEst()">
+                              @if (guardandoEst()) { <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> }
+                              {{ 'admin_dashboard.confirmar_reasignar' | translate }}
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" [disabled]="guardandoEst()" (click)="cancelarReasignar()">
+                              {{ 'common.cancel' | translate }}
+                            </button>
+                          </div>
+                          @if (errorReasignar(); as msg) { <p class="adm-ficha__error" role="alert">{{ msg }}</p> }
+                        </form>
+                      }
+                    </li>
+                  }
+                </ul>
+                @if (g.casos.length > CASOS_VISIBLES) {
+                  <button type="button" class="adm-mas" [attr.aria-expanded]="abierta(g.situacion)"
+                          [attr.aria-controls]="'casos-' + g.situacion" (click)="alternar(g.situacion)">
+                    {{ (abierta(g.situacion) ? 'admin_dashboard.ver_menos' : 'admin_dashboard.ver_todos') | translate: { n: g.casos.length } }}
+                    <i class="bi" [class.bi-chevron-down]="!abierta(g.situacion)" [class.bi-chevron-up]="abierta(g.situacion)" aria-hidden="true"></i>
+                  </button>
+                }
+              }
+
+              @if (g.accion === 'revisar') {
+                <p class="adm-exc__aviso" role="status">
+                  @if (avisoVerificado(); as a) {
+                    <i class="bi bi-check2" aria-hidden="true"></i>
+                    {{ 'admin_dashboard.verificado' | translate: a }}
+                    <button type="button" class="adm-mas" [disabled]="guardandoVerif()" (click)="deshacerVerificacion(a.archivoId)">
+                      {{ 'admin_dashboard.deshacer' | translate }}
+                    </button>
+                  }
+                </p>
+                @if (errorVerif() && avisoVerificado()) { <p class="adm-ficha__error" role="alert">{{ errorVerif() }}</p> }
+              }
+              @if (g.accion === 'reasignar') {
+                <p class="adm-exc__aviso" role="status">
+                  @if (avisoReasignado(); as a) {
+                    <i class="bi bi-check2" aria-hidden="true"></i>
+                    {{ 'admin_dashboard.reasignado' | translate: a }}
+                  }
+                </p>
+              }
+            </section>
+          }
+
+          <!-- Lo que no necesita a nadie: plegado -->
+          <section class="adm-grupo" aria-labelledby="grupo-normal">
+            <div class="adm-grupo__head">
+              <span class="adm-prio adm-prio--normal">{{ 'admin_dashboard.prio_normal' | translate }}</span>
+              <div class="adm-grupo__txt">
+                <h3 class="adm-grupo__title" id="grupo-normal">{{ 'admin_dashboard.sit_normal' | translate }}</h3>
+                <p class="adm-grupo__hint">{{ 'admin_dashboard.sit_normal_hint' | translate: umbrales }}</p>
+              </div>
+              <span class="adm-grupo__n">{{ c.normales.length }}</span>
+              <span class="adm-grupo__auto">{{ 'admin_dashboard.acc_automatico' | translate }}</span>
+            </div>
+            @if (c.normales.length) {
+              <button type="button" class="adm-mas" [attr.aria-expanded]="abierta('normal')"
+                      aria-controls="casos-normal" (click)="alternar('normal')">
+                {{ (abierta('normal') ? 'admin_dashboard.ver_menos' : 'admin_dashboard.ver_todos') | translate: { n: c.normales.length } }}
+                <i class="bi" [class.bi-chevron-down]="!abierta('normal')" [class.bi-chevron-up]="abierta('normal')" aria-hidden="true"></i>
+              </button>
+              <ul class="adm-casos" id="casos-normal" [hidden]="!abierta('normal')">
+                @for (x of c.normales; track x.id) {
+                  <li class="adm-caso">
+                    <div class="adm-caso__quien">
+                      <a class="adm-caso__num" [routerLink]="['/admin/file/edit', x.id]">{{ x.numero }}</a>
+                      <span class="adm-caso__cliente">{{ x.cliente.nombre }}</span>
+                    </div>
+                    <ul class="adm-caso__motivos">
+                      <li><a [routerLink]="x.proxima.ruta">{{ 'resumen.accion.' + x.proxima.codigo | translate }}</a></li>
+                      @if (x.proxima.rol) {
+                        <li class="adm-caso__nota">
+                          {{ 'resumen.le_toca' | translate: { nombre: x.proxima.nombre || ('resumen.rol.' + x.proxima.rol | translate) } }}
+                        </li>
+                      }
+                    </ul>
+                    <span class="adm-caso__valor">{{ formatPrecio(x.valor) }}</span>
+                    <span class="adm-caso__accion adm-caso__nota">{{ 'admin_dashboard.etapa_' + x.etapa | translate }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
         </section>
       }
 

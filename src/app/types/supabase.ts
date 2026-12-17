@@ -362,6 +362,39 @@ export type Database = {
           },
         ]
       }
+      archivo_verificacion: {
+        Row: {
+          archivo_id: string
+          verificado_en: string
+          verificado_por: string | null
+        }
+        Insert: {
+          archivo_id: string
+          verificado_en?: string
+          verificado_por?: string | null
+        }
+        Update: {
+          archivo_id?: string
+          verificado_en?: string
+          verificado_por?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "archivo_verificacion_archivo_id_fkey"
+            columns: ["archivo_id"]
+            isOneToOne: true
+            referencedRelation: "archivo"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "archivo_verificacion_verificado_por_fkey"
+            columns: ["verificado_por"]
+            isOneToOne: false
+            referencedRelation: "perfil"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contrato: {
         Row: {
           actualizado_en: string

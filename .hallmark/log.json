@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-16",
+    "scope": "app",
+    "macrostructure": "Stat-Led + lista de triaje (admin/dashboard · volumen vivo con barra por etapa → excepciones por prioridad → actividad reciente)",
+    "theme": "custom (locked: design.md · warm editorial · beige paper · gold accent)",
+    "theme_axes": "light / serif-display / warm-gold",
+    "enrichment": "none",
+    "brief": "admin/dashboard: el CEO ve primero el volumen de negocio vivo (total, firmado / sin firmar, cinco etapas con rampa dorada única) y debajo las excepciones en el orden en que se atienden: prioridad, situación, casos, importe y acción. Lo que avanza solo queda plegado al final. Sustituye la banda de KPI y los cinco paneles. La prioridad se distingue por intensidad, no solo por color; sin casos, la etiqueta queda en contorno."
+  },
+  {
     "date": "2026-12-10",
     "scope": "public-site",
     "macrostructure": "Ficha registral + documento con índice (título y datos de la empresa en tinta · índice fijo a la izquierda + bloques de lectura en papel · sin llamada final)",
