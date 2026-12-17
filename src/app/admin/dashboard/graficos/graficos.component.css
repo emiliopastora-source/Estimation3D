@@ -1,0 +1,329 @@
+/* Hallmark · genre: editorial · component: gráficos de la cartera (barras por etapa, barras por prioridad, columnas por mes) · design-system: design.md
+ * pre-emit critique: P5 H4 E4 S5 R5 V4 · contrast: pass (40–41) · tokens: pass (48) · mobile: pass (34, 49, 50–57)
+ * Un solo dorado para las magnitudes (la rampa de etapas es demasiado clara para
+ * barras); los tonos de prioridad, solo donde el color significa prioridad. */
+
+:host {
+  --gra-color: var(--ds-gold-active);
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--ds-space-4);
+}
+
+.gra {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-4);
+  min-width: 0;
+  padding: var(--ds-space-5) var(--ds-space-6);
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+  box-shadow: var(--ds-shadow-xs);
+}
+.gra--ancho { grid-column: 1 / -1; }
+
+.gra__title {
+  font-family: var(--ds-font-display);
+  font-size: var(--ds-text-xl);
+  font-weight: var(--ds-weight-regular);
+  letter-spacing: var(--ds-tracking-tight);
+  line-height: var(--ds-leading-snug);
+  overflow-wrap: anywhere;
+  color: var(--ds-ink);
+  margin: 0;
+}
+.gra__sub,
+.gra__vacio {
+  font-size: var(--ds-text-sm);
+  color: var(--ds-ink-secondary);
+  margin: var(--ds-space-1) 0 0;
+}
+
+/* ── Filas de barras ─────────────────────────────────────────────────────── */
+.gra-filas--etapas {
+  --gra-columnas: 9rem minmax(0, 2fr) minmax(0, 3fr);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.gra-cab,
+.gra-filas--etapas .gra-fila {
+  display: grid;
+  grid-template-columns: var(--gra-columnas);
+  column-gap: var(--ds-space-4);
+  align-items: center;
+}
+.gra-cab {
+  font-size: var(--ds-text-xs);
+  font-weight: var(--ds-weight-medium);
+  color: var(--ds-ink-muted);
+  padding-bottom: var(--ds-space-1);
+}
+
+/* Las filas se reparten la altura: las dos tarjetas acaban a la vez. */
+.gra-lista {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: 1fr;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.gra-lista li { display: grid; min-width: 0; }
+
+.gra-fila {
+  position: relative;
+  min-height: 2.75rem;
+  margin: 0 calc(-1 * var(--ds-space-2));   /* el hover sobresale sin desalinear el texto */
+  padding: 0 var(--ds-space-2);
+  border: 0;
+  border-radius: var(--ds-radius-md);
+  background: none;
+  color: var(--ds-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-out);
+}
+.gra-cab { margin: 0; }
+.gra-fila:hover         { background: var(--ds-gold-faint); color: var(--ds-ink); }
+.gra-fila:active        { background: var(--ds-gold-soft); }
+.gra-fila:focus-visible { outline: 2px solid var(--ds-gold-ink); outline-offset: -2px; }
+
+.gra-fila__nombre {
+  font-size: var(--ds-text-sm);
+  line-height: var(--ds-leading-snug);
+  color: var(--ds-ink-secondary);
+}
+.gra-filas--exc .gra-fila {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;                                 /* el nombre, pegado a su barra */
+  padding-block: var(--ds-space-2);
+}
+
+/* La cifra va fuera de la barra, en su propio hueco: nunca se recorta. */
+.gra-barra {
+  --cifra: 2rem;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
+  align-self: stretch;
+  min-width: 0;
+  line-height: 1;
+}
+.gra-barra--importe { --cifra: 5.5rem; }
+.gra-filas--etapas .gra-barra { border-left: 1px solid var(--ds-border-strong); }
+.gra-barra__b {
+  flex: none;
+  width: calc((100% - var(--cifra)) * var(--largo));
+  height: 14px;
+  border-radius: 0 var(--ds-radius-sm) var(--ds-radius-sm) 0;
+  background: var(--gra-color);
+}
+.gra-barra__v {
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ds-ink);
+}
+
+/* ── Prioridad ───────────────────────────────────────────────────────────── */
+.gra-prio--critica { background: var(--ds-danger); }
+.gra-prio--alta    { background: var(--ds-warning); }
+.gra-prio--media   { background: var(--ds-gold); }
+.gra-prio--normal  { background: var(--ds-success); }
+
+.gra-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ds-space-1) var(--ds-space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--ds-text-xs);
+  color: var(--ds-ink-secondary);
+}
+.gra-leyenda li { display: inline-flex; align-items: center; gap: var(--ds-space-2); }
+.gra-muestra { width: 10px; height: 10px; border-radius: 2px; }
+
+/* ── Detalle al señalar ──────────────────────────────────────────────────── */
+.gra-detalle {
+  position: absolute;
+  z-index: var(--ds-z-base);
+  right: var(--ds-space-2);
+  bottom: calc(100% - var(--ds-space-1));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100% - var(--ds-space-4));
+  padding: var(--ds-space-2) var(--ds-space-3);
+  background: var(--ds-surface-elevated);
+  border: 1px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius-md);
+  box-shadow: var(--ds-shadow-md);
+  font-size: var(--ds-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-ink);
+  pointer-events: none;
+}
+.gra-detalle__t { font-weight: var(--ds-weight-semibold); }
+
+/* ── Paneles por mes ─────────────────────────────────────────────────────── */
+.gra-paneles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ds-space-5) var(--ds-space-6);
+  border-radius: var(--ds-radius-md);
+}
+.gra-paneles:focus         { outline: none; }
+.gra-paneles:focus-visible { outline: 2px solid var(--ds-gold-ink); outline-offset: var(--ds-space-2); }
+
+/* Cinco filas compartidas: si un nombre ocupa dos líneas, los ejes siguen a la par. */
+.gra-panel {
+  --eje: 1.5rem;
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);   /* con 12 meses, los rótulos no ensanchan el panel */
+  row-gap: 0;
+  min-width: 0;
+}
+.gra-panel--importe { --eje: 3.5rem; }
+.gra-panel p { margin: 0; }
+.gra-panel__nombre { font-size: var(--ds-text-sm); color: var(--ds-ink-secondary); }
+.gra-panel__n {
+  font-size: var(--ds-text-xl);
+  font-weight: var(--ds-weight-semibold);
+  line-height: var(--ds-leading-snug);
+  color: var(--ds-ink);
+}
+.gra-panel__cuando { font-size: var(--ds-text-xs); color: var(--ds-ink-muted); }
+
+.gra-plot {
+  position: relative;
+  height: 112px;
+  margin: var(--ds-space-4) 0 0 var(--eje);
+}
+.gra-marca {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--ds-border);
+}
+.gra-marca:first-child { border-color: var(--ds-border-strong); }
+.gra-marca span {
+  position: absolute;
+  right: calc(100% + var(--ds-space-2));
+  top: 0;
+  transform: translateY(-50%);
+  font-size: var(--ds-text-2xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ds-ink-muted);
+}
+.gra-columnas {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+/* Se señala el hueco entero del mes, no solo lo pintado. */
+.gra-columna {
+  flex: 1 1 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+}
+.gra-columna__b {
+  width: min(24px, 64%);
+  border-radius: var(--ds-radius-sm) var(--ds-radius-sm) 0 0;
+  background: var(--gra-color);
+  transition: background-color var(--ds-duration-fast) var(--ds-ease-out);
+}
+.gra-columna--activa { background: var(--ds-gold-faint); }
+.gra-columna--activa .gra-columna__b { background: var(--ds-gold-ink); }
+
+.gra-eje {
+  display: flex;
+  margin: var(--ds-space-1) 0 0 var(--eje);
+  font-size: var(--ds-text-2xs);
+  color: var(--ds-ink-muted);
+}
+.gra-eje span {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  white-space: nowrap;
+}
+.gra-eje__sin { visibility: hidden; }
+
+/* ── Los mismos datos en tabla ───────────────────────────────────────────── */
+.gra-datos summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-1);
+  padding: var(--ds-space-1) 0;
+  border-radius: var(--ds-radius-sm);
+  font-size: var(--ds-text-sm);
+  font-weight: var(--ds-weight-medium);
+  color: var(--ds-gold-ink);
+  cursor: pointer;
+  list-style: none;
+}
+.gra-datos summary::-webkit-details-marker { display: none; }
+.gra-datos summary:hover         { color: var(--ds-ink); }
+.gra-datos summary:active        { color: var(--ds-ink-secondary); }
+.gra-datos summary:focus-visible { outline: 2px solid var(--ds-gold-ink); outline-offset: 2px; }
+.gra-datos[open] summary i { transform: rotate(180deg); }
+.gra-datos__scroll { overflow-x: auto; }
+.gra-datos table {
+  width: 100%;
+  margin-top: var(--ds-space-2);
+  font-size: var(--ds-text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-ink);
+}
+.gra-datos :is(th, td) {
+  padding: var(--ds-space-2) var(--ds-space-3) var(--ds-space-2) 0;
+  border-bottom: 1px solid var(--ds-border-subtle);
+  text-align: right;
+  vertical-align: bottom;
+}
+.gra-datos :is(th, td):first-child { text-align: left; }
+.gra-datos :is(th, td):last-child  { padding-right: 0; }
+.gra-datos thead th   { font-size: var(--ds-text-xs); font-weight: var(--ds-weight-medium); color: var(--ds-ink-muted); }
+.gra-datos tbody th   { font-weight: var(--ds-weight-regular); }
+.gra-datos tfoot      { font-weight: var(--ds-weight-semibold); }
+.gra-datos tfoot > tr > * { border-bottom: 0; }
+
+/* ── Adaptación ──────────────────────────────────────────────────────────── */
+@media (max-width: 1199px) {
+  :host        { grid-template-columns: minmax(0, 1fr); }
+  .gra-paneles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gra-lista   { grid-auto-rows: auto; }   /* ya no hay tarjeta al lado que igualar */
+}
+@media (max-width: 575px) {
+  .gra { padding: var(--ds-space-4); }
+  .gra-paneles { column-gap: var(--ds-space-4); }
+  .gra-plot    { height: 88px; }
+  /* No caben todos los meses: quedan el primero y el actual. */
+  .gra-eje { justify-content: space-between; }
+  .gra-eje span { flex: none; visibility: visible; }
+  .gra-eje span:not(:first-child, :last-child) { display: none; }
+  /* El nombre pasa a su propia línea y las dos barras se reparten el ancho. */
+  .gra-filas--etapas { --gra-columnas: minmax(0, 2fr) minmax(0, 3fr); }
+  .gra-cab > :first-child { display: none; }
+  .gra-filas--etapas .gra-fila { row-gap: var(--ds-space-1); padding-block: var(--ds-space-2); }
+  .gra-filas--etapas .gra-fila__nombre { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gra-fila,
+  .gra-columna__b { transition: none; }
+}

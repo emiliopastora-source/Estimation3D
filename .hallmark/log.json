@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-16",
+    "scope": "component",
+    "macrostructure": "Gráficos de la cartera (admin/dashboard/graficos · barras por etapa + barras por prioridad + cuatro paneles de columnas por mes)",
+    "theme": "custom (locked: design.md · warm editorial · beige paper · gold accent)",
+    "theme_axes": "light / serif-display / warm-gold",
+    "enrichment": "none",
+    "brief": "Entre el volumen vivo y la lista de excepciones. Un solo dorado (--ds-gold-active) para las magnitudes, porque la rampa de etapas no llega a 2:1 sobre la tarjeta; los tonos de prioridad solo donde significan prioridad, con leyenda y nombre. Nunca dos escalas en un gráfico: recuentos con escala común e importe en su propio panel. El mes señalado se lee en los cuatro a la vez; los mismos datos, en tabla."
+  },
+  {
+    "date": "2026-12-16",
     "scope": "app",
     "macrostructure": "Stat-Led + lista de triaje (admin/dashboard · volumen vivo con barra por etapa → excepciones por prioridad → actividad reciente)",
     "theme": "custom (locked: design.md · warm editorial · beige paper · gold accent)",

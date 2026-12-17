@@ -1,0 +1,174 @@
+<!-- ── Expedientes e importe por etapa ─────────────────────── -->
+<section class="gra" aria-labelledby="gra-etapas">
+  <div class="gra__head">
+    <h2 class="gra__title" id="gra-etapas">{{ 'admin_dashboard.gra_etapas_title' | translate }}</h2>
+    @if (cartera().expedientes) { <p class="gra__sub">{{ 'admin_dashboard.gra_etapas_sub' | translate }}</p> }
+  </div>
+
+  @if (cartera().expedientes) {
+    <div class="gra-filas gra-filas--etapas">
+      <div class="gra-cab" aria-hidden="true">
+        <span></span>
+        <span>{{ 'admin_dashboard.gra_expedientes' | translate }}</span>
+        <span>{{ 'admin_dashboard.gra_importe' | translate }}</span>
+      </div>
+      <ul class="gra-lista">
+        @for (e of etapas(); track e.etapa) {
+          <li>
+            <a class="gra-fila" [routerLink]="e.ruta" [queryParams]="e.query ?? null"
+               (pointerenter)="detalle.set(e.etapa)" (pointerleave)="detalle.set(null)"
+               (focus)="detalle.set(e.etapa)" (blur)="detalle.set(null)">
+              <span class="gra-fila__nombre">{{ 'admin_dashboard.etapa_' + e.etapa | translate }}</span>
+              <span class="gra-barra">
+                <span class="gra-barra__b" [style.--largo]="e.largoN"></span>
+                <span class="visually-hidden">{{ 'admin_dashboard.gra_expedientes' | translate }}:</span>
+                <span class="gra-barra__v">{{ e.expedientes }}</span>
+              </span>
+              <span class="gra-barra gra-barra--importe">
+                <span class="gra-barra__b" [style.--largo]="e.largoValor"></span>
+                <span class="visually-hidden">{{ 'admin_dashboard.gra_importe' | translate }}:</span>
+                <span class="gra-barra__v">{{ importe(e.valor) }}</span>
+              </span>
+              @if (detalle() === e.etapa) {
+                <span class="gra-detalle">
+                  <span class="gra-detalle__t" aria-hidden="true">{{ 'admin_dashboard.etapa_' + e.etapa | translate }}</span>
+                  <span>{{ 'admin_dashboard.gra_pct_exp' | translate: { pct: e.pctN } }}</span>
+                  <span>{{ 'admin_dashboard.gra_pct_valor' | translate: { pct: e.pctValor } }}</span>
+                  @if (e.conExcepcion) { <span>{{ 'admin_dashboard.etapa_excepcion' | translate: { n: e.conExcepcion } }}</span> }
+                  @if (e.sinValor) { <span>{{ 'admin_dashboard.etapa_sin_valor' | translate: { n: e.sinValor } }}</span> }
+                </span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+    </div>
+  } @else {
+    <p class="gra__vacio">{{ 'admin_dashboard.gra_vacio' | translate }}</p>
+  }
+</section>
+
+<!-- ── Excepciones por situación ───────────────────────────── -->
+<section class="gra" aria-labelledby="gra-exc">
+  <div class="gra__head">
+    <h2 class="gra__title" id="gra-exc">{{ 'admin_dashboard.gra_exc_title' | translate }}</h2>
+    @if (cartera().expedientes) { <p class="gra__sub">{{ 'admin_dashboard.gra_exc_sub' | translate }}</p> }
+  </div>
+
+  @if (cartera().expedientes) {
+    <ul class="gra-leyenda" aria-hidden="true">
+      @for (p of prioridades; track p) {
+        <li><span class="gra-muestra gra-prio--{{ p }}"></span>{{ 'admin_dashboard.prio_' + p | translate }}</li>
+      }
+    </ul>
+    <ul class="gra-lista gra-filas--exc">
+      @for (s of situaciones(); track s.situacion) {
+        <li>
+          <button type="button" class="gra-fila" (click)="verCasos.emit(s.situacion)"
+                  (pointerenter)="detalle.set(s.situacion)" (pointerleave)="detalle.set(null)"
+                  (focus)="detalle.set(s.situacion)" (blur)="detalle.set(null)">
+            <span class="gra-fila__nombre">{{ 'admin_dashboard.sit_' + s.situacion | translate: umbrales }}</span>
+            <span class="visually-hidden">({{ 'admin_dashboard.prio_' + s.prioridad | translate }})</span>
+            <span class="gra-barra">
+              <span class="gra-barra__b gra-prio--{{ s.prioridad }}" [style.--largo]="s.largo"></span>
+              <span class="gra-barra__v">{{ s.n }}</span>
+            </span>
+            @if (detalle() === s.situacion) {
+              <span class="gra-detalle">
+                <span class="gra-detalle__t" aria-hidden="true">{{ 'admin_dashboard.prio_' + s.prioridad | translate }}</span>
+                <span>{{ 'admin_dashboard.gra_casos' | translate: { n: s.n } }}</span>
+                <span>{{ 'admin_dashboard.gra_casos_valor' | translate: { valor: importe(s.valor) } }}</span>
+              </span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="gra__vacio">{{ 'admin_dashboard.gra_vacio' | translate }}</p>
+  }
+</section>
+
+<!-- ── Evolución por mes ───────────────────────────────────── -->
+<section class="gra gra--ancho" aria-labelledby="gra-mes">
+  <div class="gra__head">
+    <h2 class="gra__title" id="gra-mes">{{ 'admin_dashboard.gra_mes_title' | translate }}</h2>
+    @if (hayActividad()) { <p class="gra__sub">{{ 'admin_dashboard.gra_mes_sub' | translate }}</p> }
+  </div>
+
+  @if (hayActividad()) {
+    <div class="gra-paneles" tabindex="0" role="group" [attr.aria-label]="'admin_dashboard.gra_teclas' | translate"
+         (pointerleave)="mes.set(null)" (focus)="entrarMes()" (blur)="mes.set(null)"
+         (keydown.arrowleft)="moverMes($event, -1)" (keydown.arrowright)="moverMes($event, 1)"
+         (keydown.escape)="mes.set(null)">
+      @for (p of paneles(); track p.serie) {
+        <div class="gra-panel" [class.gra-panel--importe]="p.serie === 'importe'">
+          <p class="gra-panel__nombre">{{ p.nombre | translate }}</p>
+          <p class="gra-panel__n">{{ formato(p.serie, mes() === null ? p.total : p.valores[mes()!]) }}</p>
+          <p class="gra-panel__cuando">
+            @if (mes() === null) {
+              {{ 'admin_dashboard.gra_desde' | translate: { mes: meses()[0].largo } }}
+            } @else if (meses()[mes()!].en_curso) {
+              {{ 'admin_dashboard.gra_en_curso' | translate: { mes: meses()[mes()!].largo } }}
+            } @else {
+              {{ meses()[mes()!].largo }}
+            }
+          </p>
+
+          <div class="gra-plot" aria-hidden="true">
+            @for (m of p.marcas; track $index) {
+              <span class="gra-marca" [style.bottom.%]="m.alto"><span>{{ m.texto }}</span></span>
+            }
+            <div class="gra-columnas">
+              @for (alto of p.altos; track $index) {
+                <span class="gra-columna" [class.gra-columna--activa]="mes() === $index"
+                      (pointerenter)="mes.set($index)" (click)="mes.set($index)">
+                  <span class="gra-columna__b" [style.height.%]="alto"></span>
+                </span>
+              }
+            </div>
+          </div>
+          <div class="gra-eje" aria-hidden="true">
+            @for (m of meses(); track m.mes) { <span [class.gra-eje__sin]="!m.rotulado">{{ m.corto }}</span> }
+          </div>
+        </div>
+      }
+    </div>
+    <p class="visually-hidden" aria-live="polite">
+      @if (mes() !== null) {
+        {{ meses()[mes()!].largo }}:
+        @for (p of paneles(); track p.serie) { {{ p.nombre | translate }} {{ formato(p.serie, p.valores[mes()!]) }}. }
+      }
+    </p>
+
+    <details class="gra-datos">
+      <summary>{{ 'admin_dashboard.gra_tabla' | translate }}<i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+      <div class="gra-datos__scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'admin_dashboard.gra_mes' | translate }}</th>
+              @for (p of paneles(); track p.serie) { <th scope="col">{{ p.nombre | translate }}</th> }
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of meses(); track m.mes) {
+              <tr>
+                <th scope="row">{{ m.largo }}</th>
+                @for (p of paneles(); track p.serie) { <td>{{ formato(p.serie, m[p.serie]) }}</td> }
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <th scope="row">{{ 'admin_dashboard.gra_total' | translate }}</th>
+              @for (p of paneles(); track p.serie) { <td>{{ formato(p.serie, p.total) }}</td> }
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </details>
+  } @else {
+    <p class="gra__vacio">{{ 'admin_dashboard.gra_vacio' | translate }}</p>
+  }
+</section>

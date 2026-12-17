@@ -125,6 +125,7 @@
   animation: adm-skel-pulse 1.4s var(--ds-ease-in-out) infinite;
 }
 .adm-skel--vol { min-height: 300px; }
+.adm-skel--gra { min-height: 420px; }
 .adm-skel--exc { min-height: 420px; }
 .adm-skel--tl  { min-height: 160px; }
 
@@ -365,6 +366,7 @@
   color: var(--ds-ink);
   margin: 0;
 }
+.adm-grupo__title { scroll-margin-top: 9rem; }   /* bajo la cabecera fija */
 .adm-grupo__title:focus         { outline: none; }
 .adm-grupo__title:focus-visible { border-radius: var(--ds-radius-sm); box-shadow: var(--ds-focus-ring); }
 .adm-grupo__hint {

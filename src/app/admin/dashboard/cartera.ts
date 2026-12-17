@@ -45,6 +45,7 @@ export interface OfertaCartera {
   servicios:    number;
   /** Desde cuándo está en su estado actual: creación o último cambio auditado. */
   desde:        string;
+  creado_en:    string;
   fecha_inicio: string | null;
   constructor_id:     string;
   constructor_nombre: string;
@@ -158,6 +159,16 @@ export interface CasoNormal {
   proxima: ProximaAccion;
 }
 
+/** Lo que entró y lo que se firmó en un mes de Montreal. */
+export interface MesCartera {
+  /** AAAA-MM */
+  mes:      string;
+  creados:  number;
+  ofertas:  number;
+  firmados: number;
+  importe:  number;
+}
+
 export interface Cartera {
   expedientes:  number;
   valor:        number;
@@ -170,6 +181,8 @@ export interface Cartera {
   /** Expedientes distintos con al menos una excepción. */
   conExcepcion: number;
   normales:     CasoNormal[];
+  /** Vivos y terminados, del mes más antiguo al actual. Vacío si no hay ninguno. */
+  mensual:      MesCartera[];
 }
 
 // ── Fechas ───────────────────────────────────────────────────────────────────
@@ -340,6 +353,50 @@ function motivosDe(e: ExpedienteCartera, ahora: Date): Partial<Record<Situacion,
   return { documentacion: doc, contrato_vencido: vencidos, oferta_pendiente: ofertas, estimacion_retrasada: estimacion };
 }
 
+// ── Evolución ────────────────────────────────────────────────────────────────
+
+const MESES_MIN = 6;
+const MESES_MAX = 12;
+
+const mesDe = (ts: string) => diaMontreal(new Date(ts)).slice(0, 7);
+
+/** El mes AAAA-MM situado `n` meses antes. */
+function mesesAntes(mes: string, n: number): string {
+  const [a, m] = mes.split('-').map(Number);
+  return new Date(Date.UTC(a, m - 1 - n, 1)).toISOString().slice(0, 7);
+}
+
+/**
+ * Actividad por mes con los mismos expedientes que el resto del panel: lo
+ * firmado aquí cuadra con «firmado» + «terminado». Desde el primer mes con
+ * datos, entre 6 y 12 meses; los meses sin nada salen a cero, no desaparecen.
+ */
+function porMes(todos: readonly ExpedienteCartera[], ahora: Date): MesCartera[] {
+  const creados  = todos.map(e => mesDe(e.creado_en));
+  const ofertas  = todos.flatMap(e => e.ofertas).filter(o => !o.eliminada).map(o => mesDe(o.creado_en));
+  const firmados = todos.flatMap(e => e.contratos)
+    .filter(c => c.firmado_en && [...CONTRATO_FIRMADO, 'completado'].includes(c.estado))
+    .map(c => ({ mes: mesDe(c.firmado_en!), precio: c.precio }));
+  if (!creados.length) return [];
+
+  const actual  = mesDe(ahora.toISOString());
+  const primero = creados.reduce((a, b) => (a < b ? a : b));
+  const meses: MesCartera[] = [];
+  for (let i = 0; i < MESES_MAX; i++) {
+    const mes = mesesAntes(actual, i);
+    if (i >= MESES_MIN && mes < primero) break;
+    const delMes = firmados.filter(f => f.mes === mes);
+    meses.unshift({
+      mes,
+      creados:  creados.filter(m => m === mes).length,
+      ofertas:  ofertas.filter(m => m === mes).length,
+      firmados: delMes.length,
+      importe:  suma(delMes.map(f => f.precio)),
+    });
+  }
+  return meses;
+}
+
 // ── Cartera ──────────────────────────────────────────────────────────────────
 
 const suma = (valores: (number | null)[]) => valores.reduce<number>((s, v) => s + (v ?? 0), 0);
@@ -418,5 +475,6 @@ export function clasificarCartera(todos: readonly ExpedienteCartera[], ahora: Da
     })),
     conExcepcion: conExcepcion.size,
     normales,
+    mensual: porMes(todos, ahora),
   };
 }

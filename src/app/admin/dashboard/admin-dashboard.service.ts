@@ -104,7 +104,7 @@ export class AdminDashboardService {
       estimacion: est ? { min: num(est.costo_estimado), max: num(est.costo_estimado_max), actualizado_en: est.actualizado_en } : null,
       ofertas: e.ofertas.map((o: any) => ({
         id: o.id, estado: o.estado, precio: Number(o.precio), servicios: o.servicio_ids?.length ?? 0,
-        desde: desde.get(o.id) ?? o.creado_en, fecha_inicio: o.fecha_inicio,
+        desde: desde.get(o.id) ?? o.creado_en, creado_en: o.creado_en, fecha_inicio: o.fecha_inicio,
         constructor_id:     o.constructor?.id ?? '',
         constructor_nombre: o.constructor?.compania_nombre?.trim() || nombre(o.constructor),
         constructor_rbq:    o.constructor?.rbq ?? null,

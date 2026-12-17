@@ -11,6 +11,7 @@ import { AdminDashboardService, TimelineEvent } from './admin-dashboard.service'
 import {
   CasoCartera, Cartera, DIAS_ESTIMACION, DIAS_PARADO, Etapa, HORAS_OFERTA, Motivo, Situacion,
 } from './cartera';
+import { CarteraGraficosComponent } from './graficos/graficos.component';
 import { nombreServicio } from '../../models';
 import { FASES_OBRA } from '../../shared/util/avance-expediente';
 
@@ -28,7 +29,7 @@ const RUTA_ETAPA: Record<Etapa, { ruta: string; query?: Record<string, string> }
 @Component({
     selector: 'app-admin-dashboard',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [TranslatePipe, PaginationComponent, RouterLink],
+    imports: [TranslatePipe, PaginationComponent, RouterLink, CarteraGraficosComponent],
     templateUrl: './dashboard.component.html',
     styleUrl: './dashboard.component.css'
 })
@@ -117,6 +118,14 @@ export class AdminDashboardComponent implements OnInit {
 
   casosVisibles(g: { situacion: Situacion; casos: CasoCartera[] }): CasoCartera[] {
     return this.abierta(g.situacion) ? g.casos : g.casos.slice(0, this.CASOS_VISIBLES);
+  }
+
+  /** Del gráfico a sus casos: los abre y deja el foco en el título del grupo. */
+  irASituacion(s: Situacion | 'normal'): void {
+    if (!this.abierta(s)) this.alternar(s);
+    const titulo = document.getElementById(`grupo-${s}`);
+    titulo?.focus({ preventScroll: true });
+    titulo?.scrollIntoView({ block: 'start' });
   }
 
   /** Datos del motivo listos para su traducción. */

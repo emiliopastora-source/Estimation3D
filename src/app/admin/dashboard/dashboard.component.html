@@ -41,6 +41,7 @@
     <!-- ── Skeleton ────────────────────────────────────────── -->
     @if (cargando()) {
       <div class="adm-skel adm-skel--vol"></div>
+      <div class="adm-skel adm-skel--gra"></div>
       <div class="adm-skel adm-skel--exc"></div>
       <div class="adm-skel adm-skel--tl"></div>
 
@@ -127,6 +128,8 @@
             }
           </ol>
         </section>
+
+        <app-cartera-graficos [cartera]="c" [rutas]="rutaEtapa" (verCasos)="irASituacion($event)" />
 
         <!-- ── Excepciones ─────────────────────────────────────── -->
         <section class="adm-exc" aria-labelledby="exc-title">
@@ -303,7 +306,7 @@
             <div class="adm-grupo__head">
               <span class="adm-prio adm-prio--normal">{{ 'admin_dashboard.prio_normal' | translate }}</span>
               <div class="adm-grupo__txt">
-                <h3 class="adm-grupo__title" id="grupo-normal">{{ 'admin_dashboard.sit_normal' | translate }}</h3>
+                <h3 class="adm-grupo__title" tabindex="-1" id="grupo-normal">{{ 'admin_dashboard.sit_normal' | translate }}</h3>
                 <p class="adm-grupo__hint">{{ 'admin_dashboard.sit_normal_hint' | translate: umbrales }}</p>
               </div>
               <span class="adm-grupo__n">{{ c.normales.length }}</span>

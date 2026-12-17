@@ -7,7 +7,7 @@ const AHORA = new Date('2026-12-16T17:00:00Z');   // mediodía en Montreal
 const hace  = (horas: number) => new Date(AHORA.getTime() - horas * 3_600_000).toISOString();
 
 const oferta = (o: Partial<OfertaCartera> = {}): OfertaCartera => ({
-  id: 'o1', estado: 'pendiente', precio: 1000, servicios: 1, desde: hace(1), fecha_inicio: '2027-01-10',
+  id: 'o1', estado: 'pendiente', precio: 1000, servicios: 1, desde: hace(1), creado_en: hace(1), fecha_inicio: '2027-01-10',
   constructor_id: 'k1', constructor_nombre: 'Bâtir inc.', constructor_rbq: '1234-5678-01',
   contrato_propio: null, eliminada: false, ...o,
 });
@@ -252,5 +252,44 @@ describe('cartera', () => {
     expect(proximaAccion(e)).toEqual(jasmine.objectContaining({ codigo: 'firmar_contrato', rol: 'cliente', nombre: 'Ana Roy' }));
     expect(proximaAccion(expediente({ estimador: null })).codigo).toBe('tomar_expediente');
     expect(proximaAccion(expediente({ estado: 'en_oferta' })).codigo).toBe('esperar_ofertas');
+  });
+
+  describe('evolución por mes', () => {
+    const mes = (c: Cartera, m: string) => c.mensual.find(x => x.mes === m)!;
+
+    it('al menos seis meses, hasta el actual, con los vacíos a cero', () => {
+      const c = clasificar(expediente({ creado_en: '2026-11-10T15:00:00Z' }));
+      expect(c.mensual.map(m => m.mes)).toEqual(['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12']);
+      expect(mes(c, '2026-11').creados).toBe(1);
+      expect(mes(c, '2026-12')).toEqual({ mes: '2026-12', creados: 0, ofertas: 0, firmados: 0, importe: 0 });
+    });
+
+    it('crece desde el primer expediente y se queda en doce', () => {
+      expect(clasificar(expediente({ creado_en: '2026-03-10T15:00:00Z' })).mensual[0].mes).toBe('2026-03');
+      const viejo = clasificar(expediente({ creado_en: '2024-01-10T15:00:00Z' }));
+      expect(viejo.mensual.length).toBe(12);
+      expect(viejo.mensual[0].mes).toBe('2026-01');
+    });
+
+    it('el mes es el de Montreal, no el de UTC', () => {
+      const c = clasificar(expediente({ creado_en: '2026-12-01T03:00:00Z' }));   // 30 de noviembre, 22:00
+      expect(mes(c, '2026-11').creados).toBe(1);
+    });
+
+    it('lo firmado cuadra con lo firmado vivo más lo terminado', () => {
+      const c = clasificar(
+        expediente({ id: 'a', estado: 'contratado', contratos: [contrato({ estado: 'firmado', precio: 700, firmado_en: '2026-10-05T15:00:00Z', obra: obra() })] }),
+        expediente({ id: 'b', estado: 'contratado', contratos: [contrato({ estado: 'completado', precio: 300, firmado_en: '2026-10-20T15:00:00Z' })] }),
+        expediente({ id: 'c', estado: 'adjudicado', contratos: [contrato({ precio: 9000 }), contrato({ id: 'c2', estado: 'cancelado', precio: 50, firmado_en: '2026-10-21T15:00:00Z' })] }),
+      );
+      expect(mes(c, '2026-10')).toEqual(jasmine.objectContaining({ firmados: 2, importe: 1000 }));
+      expect(c.mensual.reduce((s, m) => s + m.importe, 0)).toBe(c.valorFirmado + c.terminados.valor);
+    });
+
+    it('no cuenta las ofertas eliminadas y sin expedientes no hay nada que dibujar', () => {
+      const c = clasificar(expediente({ ofertas: [oferta(), oferta({ id: 'o2', eliminada: true })] }));
+      expect(mes(c, '2026-12').ofertas).toBe(1);
+      expect(clasificar().mensual).toEqual([]);
+    });
   });
 });
